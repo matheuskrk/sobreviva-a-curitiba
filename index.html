@@ -404,12 +404,12 @@ const LIMIT = 1180;
 const assetsReq = fetch('assets.glb').then(r => { if (!r.ok) throw new Error('assets.glb ' + r.status); return r.arrayBuffer(); });
 assetsReq.catch(() => {}); // o erro é tratado lá embaixo, no await
 let D;
-// ?percurso=infinito: sem mapa fixo, a pista e a cidade são sorteadas durante a corrida (&semente=123 repete um percurso).
-// Sem isso, o jogo usa o mapa de Curitiba.
+// Por padrão não há mapa fixo: a pista e a cidade são sorteadas durante a corrida, sempre começando no Parque Barigui
+// (?semente=123 repete um percurso). Com ?percurso=curitiba, o jogo usa o mapa fixo de Curitiba.
 const PARAMS = new URLSearchParams(location.search);
 let MUNDO = null, SEMENTE = null;
 try {
-  if (PARAMS.get('percurso') === 'infinito') {
+  if (PARAMS.get('percurso') !== 'curitiba') {
     MUNDO = await import('./infinito.js');
     SEMENTE = PARAMS.has('semente') ? Number(PARAMS.get('semente')) : MUNDO.novaSemente();
     D = {b: [], r: [], p: [], w: [], n: []};
@@ -810,7 +810,7 @@ function buildRoute() {
 }
 // sorteia o percurso de novo se sobrar alguma meia-volta
 const TRK = MUNDO ? MUNDO.criaTrilha(SEMENTE) : (() => { let r; for (let k = 0; k < 12; k++) { r = buildRoute(); if (!r.rev) break; } return r; })();
-if (MUNDO) console.log('Percurso sem fim, semente ' + TRK.semente + ' (para repetir: ?percurso=infinito&semente=' + TRK.semente + ')');
+if (MUNDO) console.log('Percurso sem fim, semente ' + TRK.semente + ' (para repetir: ?semente=' + TRK.semente + ')');
 const routeNear = TRK.near;
 window.__TRK = TRK;
 // empurra para fora do corredor qualquer vértice de prédio que invada as 3 faixas
@@ -1838,7 +1838,7 @@ function avancaMundo(s) {
 function reiniciaMundo(semente) {
   TRK.reinicia(semente); checkpoints.length = 0; CURVAS.length = 0;
   Object.assign(feito, {pracas: 0, curvas: 0, fimPlaca: 0, chao: ''});
-  console.log('Percurso sem fim, semente ' + TRK.semente + ' (para repetir: ?percurso=infinito&semente=' + TRK.semente + ')');
+  console.log('Percurso sem fim, semente ' + TRK.semente + ' (para repetir: ?semente=' + TRK.semente + ')');
 }
 // colisão: os prédios entram e saem da grade junto com o trecho
 const celulas = (c, usa) => { for (let cx = toCell(c.minx); cx <= toCell(c.maxx); cx++) for (let cz = toCell(c.minz); cz <= toCell(c.maxz); cz++) usa(cellKey(cx, cz)); };

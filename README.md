@@ -4,6 +4,8 @@
 
 O Parque Barigui alagou. Uma capivara de colete sobe no jet ski e foge de uma onda pelas ruas alagadas do centro de Curitiba, para curtir o fim de semana num lugar seco. As ruas e os prédios são reais, tirados do OpenStreetMap; o percurso é sorteado a cada partida entre praças e pontos da cidade.
 
+Cada corrida sorteia um percurso novo, sempre começando no Parque Barigui (`?semente=123` repete um percurso). O mapa fixo de Curitiba continua em `?percurso=curitiba`.
+
 Corrida infinita em 3 faixas, feita para o celular (tela em pé, 9:16): deslize ou toque no lado da tela para trocar de faixa. No computador, use ← →.
 
 ## O que tem no jogo
