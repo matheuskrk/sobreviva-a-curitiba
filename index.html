@@ -498,10 +498,10 @@ composer.addPass(new RenderPass(scene, camera));
 // SSR simples: cada pixel de água reflete o raio da câmera para cima, anda pela tela comparando com a profundidade
 // e, se encontra um prédio ou objeto, mistura a cor dele (com fresnel, marola e esmaecendo nas bordas e na distância)
 const ssrPass = new ShaderPass({
-  uniforms: {tDiffuse: {value: null}, tDepth: {value: null}, uProj: {value: new THREE.Matrix4()}, uInvProj: {value: new THREE.Matrix4()}, uView: {value: new THREE.Matrix4()}, uInvView: {value: new THREE.Matrix4()}, uNivel: {value: 0}, uCam: {value: new THREE.Vector3()}, uTime: {value: 0}, uStr: {value: 0.6}},
+  uniforms: {tDiffuse: {value: null}, tDepth: {value: null}, uProj: {value: new THREE.Matrix4()}, uInvProj: {value: new THREE.Matrix4()}, uView: {value: new THREE.Matrix4()}, uInvView: {value: new THREE.Matrix4()}, uNivel: {value: 0}, uPassos: {value: 16}, uCresce: {value: 1.38}, uCam: {value: new THREE.Vector3()}, uTime: {value: 0}, uStr: {value: 0.6}},
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth;
-uniform mat4 uProj, uInvProj, uView, uInvView; uniform vec3 uCam; uniform float uTime, uStr, uNivel;
+uniform mat4 uProj, uInvProj, uView, uInvView; uniform vec3 uCam; uniform float uTime, uStr, uNivel, uPassos, uCresce;
 varying vec2 vUv;
 vec3 viewPos(vec2 uv, float d){ vec4 p = uInvProj * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
 // a conversão linear -> sRGB que o OutputPass fazia num passe separado. Feita aqui, economiza
@@ -519,7 +519,8 @@ void main(){
   vec3 R = reflect(V, n);
   float dist = 0.35, lo = 0., hitT = -1.; vec2 huv = vec2(0.);
   for(int i = 0; i < 16; i++){
-    lo = dist; dist *= 1.38;
+    if(float(i) >= uPassos) break; // com o aparelho devagar, menos passos (e mais longos) por pixel
+    lo = dist; dist *= uCresce;
     vec4 vr = uView * vec4(wp + R * dist, 1.), cl = uProj * vr;
     if(cl.w <= 0.) break;
     vec2 uv = cl.xy / cl.w * .5 + .5;
@@ -555,6 +556,8 @@ void main(){
     u.uProj.value.copy(camera.projectionMatrix); u.uInvProj.value.copy(camera.projectionMatrixInverse);
     u.uView.value.copy(camera.matrixWorldInverse); u.uInvView.value.copy(camera.matrixWorld);
     u.uCam.value.setFromMatrixPosition(camera.matrixWorld); u.uTime.value = uTime.value; u.uNivel.value = NIVEL_U.value;
+    // reflexo mais barato quando a resolução já teve que cair: 16 passos (normal), 11 ou 8, cobrindo o mesmo alcance
+    const lento = QUAL < 0.75 ? 2 : QUAL < 0.9 ? 1 : 0; u.uPassos.value = [16, 11, 8][lento]; u.uCresce.value = [1.38, 1.6, 1.9][lento];
     if (!rb.depthTexture) u.uStr.value = 0;
     baseRender(r, wb, rb, dt, mask);
   };
@@ -1601,6 +1604,18 @@ GEO.salgueiro = montaArvore([
     return [[sai, dobra, .12, .2], [dobra, meio, .2, .24], [meio, ponta, .24, .02]].map(p => [galho(...p, 4, true), cor]); // ramos de 4 lados, sem tampas: são muitos
   }).flat(),
 ]);
+// versão leve do salgueiro, para as árvores distantes (a mais de ~120 m): menos ramos, de dois pedaços e mais grossos, que de longe
+// ocupam o mesmo espaço na tela. Passa de 1708 para ~500 triângulos
+GEO.salgueiro_lod = montaArvore([
+  [galho([0, 0, 0], [.25, 3.8, 0], .55, .34), 0x6b5236],
+  [tufo(0, 6.6, 0, 2.4, .72), 0x8fb447], [tufo(-1.4, 6.1, .8, 1.7, .72), 0x7da23c], [tufo(1.5, 6.2, -.7, 1.7, .72), 0x9cbf52], [tufo(.2, 6.0, -1.5, 1.6, .72), 0x86ab42], [tufo(-.3, 6.0, 1.6, 1.6, .72), 0x93b84a],
+  ...Array.from({length: 24}, (_, i) => {
+    const a = i * 2.39996 * 2.67, r = 1.7 + hash(i * 5.7) * 1.5, cor = [0x93b84a, 0x7fa83e, 0xa6c65a][i % 3];
+    const ponto = (raio, y, torce = 0) => [Math.cos(a + torce) * raio, y, Math.sin(a + torce) * raio];
+    const sai = ponto(r * .55, 7.2 - r * .3), dobra = ponto(r, 6.2 - r * .3), ponta = ponto(r + .12, 1.5 + hash(i * 9.1) * 2.1, .06);
+    return [[sai, dobra, .2, .32], [dobra, ponta, .32, .04]].map(p => [galho(...p, 4, true), cor]);
+  }).flat(),
+]);
 // quem corta árvore: gente com EPI (capacete, abafador, viseira, colete com faixas refletivas, luvas e botas). Olha para +z
 const caixaCor = (l, a, p, x, y, z, cor) => [new THREE.BoxGeometry(l, a, p).translate(x, y, z), cor];
 const pessoaEPI = (capacete, maos) => {
@@ -2097,7 +2112,7 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
     const lista = plantadas.filter(a => a[3] === especie); if (!lista.length) continue;
     const im = new THREE.InstancedMesh(GEO[especie], VC, lista.length), M = new THREE.Matrix4(), giro = new THREE.Quaternion();
     lista.forEach(([x, z, e], i) => { giro.setFromAxisAngle(UP, hash(i * 3.3 + k) * 6.3); M.compose(new THREE.Vector3(x, alt ? Math.max(-0.3, alt(x, z) - 0.35) : -0.3, z), giro, new THREE.Vector3(e, e, e)); im.setMatrixAt(i, M); });
-    keep(im);
+    comLod(ch, im, especie); keep(im);
   }
   // ruas que cruzam, no chão
   const P = [], C = [], faixa = (s, largura, de, ate, y, cor) => {
@@ -2112,9 +2127,21 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
   for (const s of travessas) if (s >= MUNDO.PARQUE_FIM) faixa(s, 9, 8.4, 90, 0.314, lin(LEITO));
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); ch.geos.push(g); keep(new THREE.Mesh(g, PISO_MAT)).renderOrder = -2; }
 }
+// árvores com versão leve para a distância: o trecho inteiro troca de modelo quando está longe da câmera
+function comLod(ch, im, nome) { if (!GEO[nome + '_lod']) return; im.userData.lod = {alto: GEO[nome], baixo: GEO[nome + '_lod'], longe: false}; ch.lods.push(im); }
+let lodCont = 0;
+function atualizaLods() {
+  if (++lodCont % 6) return; // a cada 6 quadros basta
+  const cx = camera.position.x, cz = camera.position.z;
+  for (const ch of chunks.values()) for (const im of ch.lods) {
+    if (!im.boundingSphere) im.computeBoundingSphere();
+    const c = im.boundingSphere.center, d = Math.hypot(c.x - cx, c.z - cz) - im.boundingSphere.radius, u = im.userData.lod;
+    if (!u.longe && d > 130) { im.geometry = u.baixo; u.longe = true; } else if (u.longe && d < 110) { im.geometry = u.alto; u.longe = false; }
+  }
+}
 function buildChunk(k) {
   const s0 = k * CHUNK, s1 = Math.min(TRK.len - 2, s0 + CHUNK);
-  const ch = {objs: [], geos: [], mats: [], texs: [], slots: [], fios: [], colisores: [], marcos: []};
+  const ch = {objs: [], geos: [], mats: [], texs: [], slots: [], fios: [], colisores: [], marcos: [], lods: []};
   const keep = o => { scene.add(o); ch.objs.push(o); return o; };
   if (MUNDO) cidadeDoPedaco(k, ch, s0, s1, keep); // primeiro os prédios: postes, árvores e placas desviam deles
   // faixas: divisores tracejados, bordas contínuas e o leito
@@ -2261,7 +2288,7 @@ function buildChunk(k) {
   for (const [name, list] of Object.entries(buckets)) {
     const im = new THREE.InstancedMesh(GEO[name], VC, list.length);
     list.forEach((m, i) => im.setMatrixAt(i, m));
-    keep(im);
+    comLod(ch, im, name); keep(im);
   }
   chunks.set(k, ch);
 }
@@ -2562,6 +2589,7 @@ function updateWeather(dt, running) {
     FOG.multiplyScalar(1 - 0.6 * ko); scene.fog.color.copy(FOG); scene.background.copy(FOG); window.__sky.material.uniforms.uTop.value.multiplyScalar(1 - 0.6 * ko);
     LAMP_GLOW.opacity *= 1 - ko;
   }
+  LAMP_GLOW.visible = LAMP_GLOW.opacity > 0.01; STAR_MAT.visible = STAR_MAT.opacity > 0.01; // invisíveis não viram chamadas de desenho (de dia eram ~160 sprites de luminária)
   fogUniforms.uOut.value = ko; fogUniforms.uOutR.value = 1e5; // janelas da cidade apagadas
   // farol liga logo depois que a luz cai e desliga quando ela volta
   const hOn = BO.t > 0 && BO.t < BO_DUR - 0.3 ? 1 : 0; BO.head += (hOn - BO.head) * Math.min(1, dt * (hOn ? 10 : 4));
@@ -4788,7 +4816,7 @@ function heroFerias(S = 640) {
 }
 
 // resolução adaptativa: mede o tempo real entre quadros durante a corrida; se passar de ~20 ms (abaixo de 50 fps)
-// por 1 s, baixa a resolução interna um degrau (até 60%); se ficar abaixo de ~15 ms por 5 s, sobe um degrau
+// por 1 s, baixa a resolução interna um degrau (até 50%); se ficar abaixo de ~15 ms por 5 s, sobe um degrau
 const RES = {acc: 0, n: 0, good: 0, last: 0};
 function stepRes() {
   const now = performance.now(), ft = now - RES.last; RES.last = now;
@@ -4797,7 +4825,7 @@ function stepRes() {
   if (RES.acc < 1000) return;
   const avg = RES.acc / RES.n; RES.acc = RES.n = 0;
   let q = QUAL;
-  if (avg > 20) { q = Math.max(0.6, QUAL - 0.1); RES.good = 0; }
+  if (avg > 20) { q = Math.max(0.5, QUAL - (avg > 30 ? 0.2 : 0.1)); RES.good = 0; } // muito devagar: desce dois degraus de uma vez
   else if (avg < 15 && QUAL < 1) { if (++RES.good >= 5) { q = Math.min(1, QUAL + 0.1); RES.good = 0; } }
   else RES.good = 0;
   if (q !== QUAL) { QUAL = +q.toFixed(2); aplicaRes(); }
@@ -4811,7 +4839,7 @@ function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   if (!G.paused) { uTime.value += dt; if (G.state === 'intro') runIntro(dt); else { step(dt); stepSpeedWind(dt); stepVida(dt); } }
   stepHudKm(dt);
-  if (G.state === 'intro') renderIntro(); else composer.render();
+  if (G.state === 'intro') renderIntro(); else { if (MUNDO) atualizaLods(); composer.render(); }
   // rede de segurança: se a placa de vídeo reclamar de algo nos primeiros quadros, desliga o reflexo em vez de deixar a tela preta
   if (ssrCheck > 0) {
     const gl = renderer.getContext(), erro = gl.getError() !== gl.NO_ERROR; // ler o erro também o apaga
