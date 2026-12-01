@@ -424,11 +424,15 @@ try {
   const gltf = await new GLTFLoader().parseAsync(glb, '');
   gltf.scene.traverse(o => { if (o.isMesh) GEO[o.name] = o.geometry; });
 } catch (e) { clearInterval(window.__piadas); $('loading').textContent = 'Não consegui carregar os modelos 3D (assets.glb). Recarregue a página. ' + CTA; throw e; }
+// nível da água: quando chove ela sobe (o alagamento dobra) e depois desce de volta. NIVEL_Y é a altura extra, em metros
+const NIVEL_NORMAL = 0.3, NIVEL_U = {value: 0};
+let NIVEL_Y = 0, nivelK = 0;
 const VC = new THREE.MeshLambertMaterial({vertexColors: true});
 // objetos com a base submersa: tom de água funda abaixo da linha d'água e uma faixa molhada logo acima
 VC.onBeforeCompile = sh => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY;')
-    .replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n  wq = instanceMatrix * wq;\n#endif\n  vWY = (modelMatrix * wq).y;');
+  sh.uniforms.uNivel = NIVEL_U;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY; uniform float uNivel;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n  wq = instanceMatrix * wq;\n#endif\n  vWY = (modelMatrix * wq).y - uNivel;'); // altura em relação à água
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWY;')
     .replace('#include <fog_fragment>', 'float sb = 1. - smoothstep(-0.1, 1.0, vWY);\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.083, 0.086, 0.053), sb * 0.78);\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.13, 0.11, 0.055), 0.3 * smoothstep(0.9, 1.05, vWY) * (1. - smoothstep(1.05, 1.5, vWY)));\n#include <fog_fragment>');
 };
@@ -437,8 +441,9 @@ VC.onBeforeCompile = sh => {
 // mas com os tons de laranja e âmbar mais vivos, um leve brilho próprio e a água encobrindo só o pé
 const VC_SINAL = new THREE.MeshLambertMaterial({vertexColors: true});
 VC_SINAL.onBeforeCompile = sh => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY;')
-    .replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n  wq = instanceMatrix * wq;\n#endif\n  vWY = (modelMatrix * wq).y;');
+  sh.uniforms.uNivel = NIVEL_U;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY; uniform float uNivel;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n  wq = instanceMatrix * wq;\n#endif\n  vWY = (modelMatrix * wq).y - uNivel;'); // altura em relação à água
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWY;')
     .replace('#include <color_fragment>', '#include <color_fragment>\n  float quente = step(.5, vColor.r) * step(vColor.b, .12) * step(vColor.g, .75 * vColor.r);\n  diffuseColor.rgb = mix(diffuseColor.rgb, vColor.g < .43 ? vec3(0.817, 0.143, 0.009) : vec3(0.889, 0.471, 0.015), quente);')
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += quente * .3 * diffuseColor.rgb;')
@@ -449,7 +454,7 @@ VC_SINAL.onBeforeCompile = sh => {
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 let AMP = 1;
 function wave(x, z, t) {
-  return AMP * (Math.sin(x * 0.11 + t * 1.1) * 0.10 + Math.sin(z * 0.17 - t * 1.4) * 0.08 + Math.sin((x - z) * 0.31 + t * 2.1) * 0.04);
+  return NIVEL_Y + AMP * (Math.sin(x * 0.11 + t * 1.1) * 0.10 + Math.sin(z * 0.17 - t * 1.4) * 0.08 + Math.sin((x - z) * 0.31 + t * 2.1) * 0.04);
 }
 function pip(x, z, pts) {
   let ins = false;
@@ -493,10 +498,10 @@ composer.addPass(new RenderPass(scene, camera));
 // SSR simples: cada pixel de água reflete o raio da câmera para cima, anda pela tela comparando com a profundidade
 // e, se encontra um prédio ou objeto, mistura a cor dele (com fresnel, marola e esmaecendo nas bordas e na distância)
 const ssrPass = new ShaderPass({
-  uniforms: {tDiffuse: {value: null}, tDepth: {value: null}, uProj: {value: new THREE.Matrix4()}, uInvProj: {value: new THREE.Matrix4()}, uView: {value: new THREE.Matrix4()}, uInvView: {value: new THREE.Matrix4()}, uCam: {value: new THREE.Vector3()}, uTime: {value: 0}, uStr: {value: 0.6}},
+  uniforms: {tDiffuse: {value: null}, tDepth: {value: null}, uProj: {value: new THREE.Matrix4()}, uInvProj: {value: new THREE.Matrix4()}, uView: {value: new THREE.Matrix4()}, uInvView: {value: new THREE.Matrix4()}, uNivel: {value: 0}, uCam: {value: new THREE.Vector3()}, uTime: {value: 0}, uStr: {value: 0.6}},
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth;
-uniform mat4 uProj, uInvProj, uView, uInvView; uniform vec3 uCam; uniform float uTime, uStr;
+uniform mat4 uProj, uInvProj, uView, uInvView; uniform vec3 uCam; uniform float uTime, uStr, uNivel;
 varying vec2 vUv;
 vec3 viewPos(vec2 uv, float d){ vec4 p = uInvProj * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
 // a conversão linear -> sRGB que o OutputPass fazia num passe separado. Feita aqui, economiza
@@ -507,7 +512,7 @@ void main(){
   float d = texture2D(tDepth, vUv).r;
   if(d >= 0.99999 || uStr <= 0.){ gl_FragColor = saida(base); return; }
   vec3 wp = (uInvView * vec4(viewPos(vUv, d), 1.)).xyz;
-  if(wp.y > 0.45){ gl_FragColor = saida(base); return; } // só a superfície da água reflete
+  if(wp.y > 0.45 + uNivel){ gl_FragColor = saida(base); return; } // só a superfície da água reflete
   vec3 V = normalize(wp - uCam);
   // normal da água com marolas leves (o reflexo tremula)
   vec3 n = normalize(vec3(sin(wp.x * 1.3 + uTime * 1.5) * .025 + sin((wp.x + wp.z) * 2.7 - uTime * 2.2) * .015, 1., sin(wp.z * 1.6 - uTime * 1.2) * .025));
@@ -530,7 +535,7 @@ void main(){
       }
       vec4 v3 = uView * vec4(wp + R * b, 1.), c3 = uProj * v3; huv = c3.xy / c3.w * .5 + .5;
       float hd = texture2D(tDepth, huv).r;
-      if(hd < 0.99999 && (uInvView * vec4(viewPos(huv, hd), 1.)).y > 0.45) hitT = b; // não reflete a própria água
+      if(hd < 0.99999 && (uInvView * vec4(viewPos(huv, hd), 1.)).y > 0.45 + uNivel) hitT = b; // não reflete a própria água
       break;
     }
   }
@@ -549,7 +554,7 @@ void main(){
     u.tDepth.value = rb.depthTexture;
     u.uProj.value.copy(camera.projectionMatrix); u.uInvProj.value.copy(camera.projectionMatrixInverse);
     u.uView.value.copy(camera.matrixWorldInverse); u.uInvView.value.copy(camera.matrixWorld);
-    u.uCam.value.setFromMatrixPosition(camera.matrixWorld); u.uTime.value = uTime.value;
+    u.uCam.value.setFromMatrixPosition(camera.matrixWorld); u.uTime.value = uTime.value; u.uNivel.value = NIVEL_U.value;
     if (!rb.depthTexture) u.uStr.value = 0;
     baseRender(r, wb, rb, dt, mask);
   };
@@ -576,7 +581,7 @@ ps2Pass.enabled = false; composer.addPass(ps2Pass);
 const syncPs2 = () => { const v = new THREE.Vector2(); renderer.getDrawingBufferSize(v); ps2Pass.uniforms.uRes.value.copy(v); };
 syncPs2();
 
-const fogUniforms = {uFogColor: {value: FOG}, uFogNear: {value: FOG_NEAR}, uFogFar: {value: FOG_FAR}, uLight: {value: 1}, uAmp: {value: 1}, uNight: {value: 0}, uOut: {value: 0}, uOutR: {value: 190}, uOutC: {value: new THREE.Vector2()}, uHP: {value: new THREE.Vector3()}, uHD: {value: new THREE.Vector3(0, 0, -1)}, uHOn: {value: 0}, uSkiP: {value: new THREE.Vector2(1e5, 1e5)}, uSkiD: {value: new THREE.Vector2(0, -1)}, uTop: {value: new THREE.Color(0x8ec5e6)}, uCeu: {value: MUNDO ? 1 : 0}};
+const fogUniforms = {uFogColor: {value: FOG}, uFogNear: {value: FOG_NEAR}, uFogFar: {value: FOG_FAR}, uLight: {value: 1}, uAmp: {value: 1}, uNight: {value: 0}, uOut: {value: 0}, uOutR: {value: 190}, uOutC: {value: new THREE.Vector2()}, uHP: {value: new THREE.Vector3()}, uHD: {value: new THREE.Vector3(0, 0, -1)}, uHOn: {value: 0}, uSkiP: {value: new THREE.Vector2(1e5, 1e5)}, uSkiD: {value: new THREE.Vector2(0, -1)}, uTop: {value: new THREE.Color(0x8ec5e6)}, uCeu: {value: MUNDO ? 1 : 0}, uNivel: NIVEL_U, uRio: {value: new THREE.Vector4()}};
 // farol do jetski nos materiais feitos à mão (água, chão, prédios): cone de luz quente a partir do farol
 const HEAD_GLSL = `uniform vec3 uHP, uHD; uniform float uHOn;
 float headL(vec3 w){ vec3 d = w - uHP; float L = max(length(d), .001); float ca = dot(d / L, uHD); return uHOn * smoothstep(.80, .94, ca) * (1. - smoothstep(8., 60., L)) * (.6 + .4 * smoothstep(0., 6., L)); }
@@ -618,11 +623,11 @@ const AGUA = new THREE.Group(); // no percurso sem fim, anda junto com a capivar
 {
   const m = new THREE.ShaderMaterial({
     uniforms: {uTime, ...fogUniforms},
-    vertexShader: `uniform float uTime; uniform float uAmp; varying vec3 vW; varying float vD;
+    vertexShader: `uniform float uTime; uniform float uAmp; uniform float uNivel; varying vec3 vW; varying float vD;
       float wv(vec2 p,float t){ return sin(p.x*0.11+t*1.1)*0.10 + sin(p.y*0.17-t*1.4)*0.08 + sin((p.x-p.y)*0.31+t*2.1)*0.04; }
-      void main(){ vec3 p = (modelMatrix*vec4(position,1.)).xyz; p.y = uAmp*wv(p.xz,uTime); vW = p;
+      void main(){ vec3 p = (modelMatrix*vec4(position,1.)).xyz; p.y = uAmp*wv(p.xz,uTime) + uNivel; vW = p;
         vec4 mv = viewMatrix*vec4(p,1.); vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: `${HEAD_GLSL}uniform vec2 uSkiP, uSkiD; uniform float uTime; uniform vec3 uFogColor; uniform float uFogNear,uFogFar,uLight; varying vec3 vW; varying float vD;
+    fragmentShader: `${HEAD_GLSL}uniform vec2 uSkiP, uSkiD; uniform vec4 uRio; uniform float uNivel; uniform float uTime; uniform vec3 uFogColor; uniform float uFogNear,uFogFar,uLight; varying vec3 vW; varying float vD;
       float h2(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
       void main(){
         vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if(n.y<0.) n=-n;
@@ -637,12 +642,15 @@ const AGUA = new THREE.Group(); // no percurso sem fim, anda junto com a capivar
         float lama = sin(rp.x*.23+sin(rp.y*.11-tt*.25)*2.3) * sin(rp.y*.19+sin(rp.x*.13+tt*.18)*2.1);
         deep = mix(deep, vec3(0.337, 0.276, 0.160), smoothstep(.15,.9,lama)*.35);
         deep *= 1. - .14*smoothstep(.2,.95,-lama);
+        { vec2 qr = vW.xz - uRio.xy; float al = dot(qr, uRio.zw), la = qr.x*uRio.w - qr.y*uRio.z; // rio que passa embaixo da ponte do parque: água mais funda e escura
+          float rio = (1.-smoothstep(9.,17.,abs(al))) * (1.-smoothstep(60.,150.,abs(la))) * step(.5, length(uRio.zw));
+          deep = mix(deep, vec3(0.040, 0.066, 0.052), rio*.85); }
         vec3 sky = vec3(0.780, 0.794, 0.747);
         vec3 c = mix(deep, sky, fr*0.68); // água turva reflete menos
         c += vec3(0.048, 0.046, 0.026)*pow(max(0.,sin(rp.x*.9+tt)*sin(rp.y*1.1-tt*.8)),3.)*(1.-fr);
         float sp = pow(max(dot(reflect(-v,n),sunD),0.),140.);
         c += vec3(1.,.97,.91)*sp*0.72;
-        float foam = smoothstep(0.17,0.24,vW.y);
+        float foam = smoothstep(0.17,0.24,vW.y - uNivel);
         c = mix(c, vec3(0.86,0.84,0.72), foam*0.35); // espuma suja
         { vec3 cl = pow(c, vec3(2.2)); float hl = headL(vW); c = cl * uLight + cl * vec3(1., .92, .75) * hl * 1.8 + vec3(.10, .09, .065) * hl; }
         { vec2 sd = vW.xz - uSkiP; float al = dot(sd, uSkiD), si = sd.x * uSkiD.y - sd.y * uSkiD.x; float sq = 1. - length(vec2(si / 2.25, al / 3.5)); c += vec3(0.120, 0.117, 0.085) * clamp(sq, 0., 1.); } // clarão em volta do jetski
@@ -998,12 +1006,16 @@ let segueChao = null;
       }`
   });
   m.uniforms.uMask = {value: maskTex}; m.uniforms.uCentro = {value: new THREE.Vector2()};
-  m.fragmentShader = 'uniform sampler2D uMask; uniform vec2 uCentro;\n' + m.fragmentShader.replace('gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.42);', 'gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.29*(1.-texture2D(uMask,(vW.xz-uCentro+1450.)/2900.).r));');
+  m.fragmentShader = 'uniform sampler2D uMask; uniform vec2 uCentro;\n' + m.fragmentShader.replace('gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.42);', 'vec4 mk=texture2D(uMask,(vW.xz-uCentro+1450.)/2900.); gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.29*(1.-mk.r)*(1.-.92*mk.g));');
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = -3; mesh.frustumCulled = false; scene.add(mesh);
   // no percurso sem fim, o chão muda de lugar e a máscara é redesenhada com a pista daquele pedaço
   if (MUNDO) segueChao = (cx, cz) => {
     mesh.position.set(cx, 0, cz); m.uniforms.uCentro.value.set(cx, cz);
     gmg.fillStyle = '#000'; gmg.fillRect(0, 0, GMS, GMS);
+    // no parque o petit pavé some (canal verde da máscara): lá o chão é grama e água
+    gmg.strokeStyle = '#0f0'; gmg.lineWidth = 420 * gmk; gmg.beginPath();
+    for (let i = 0, f = Math.floor(MUNDO.PARQUE_FIM / TRK.step) + 40; i < f && i < TRK.n; i += 3) { const x = TRK.X[i] - cx, z = TRK.Z[i] - cz; gmg[i ? 'lineTo' : 'moveTo']((x + GMH) * gmk, (z + GMH) * gmk); }
+    gmg.stroke(); gmg.strokeStyle = '#fff';
     gmg.lineWidth = 18 * gmk; gmg.beginPath();
     let desenhando = false;
     for (let i = 0; i < TRK.n; i += 3) {
@@ -1863,6 +1875,8 @@ function marcoDoPedaco(k, ch, s0, keep) {
   const off = 8.0 + front * sc, lado = hash(k * 3.7 + TRK.semente % 97) < .5 ? -1 : 1;
   for (const d of [100, 60, 140, 40, 160]) {
     const s = s0 + d, [, , dx, dz] = trackAt(s);
+    if (MUNDO && s < MUNDO.PARQUE_FIM + 40) continue; // no parque não há pontos turísticos
+    if (MUNDO && model === 'museu_olho' && ![-40, 0, 40].every(q => MUNDO.bairroEm(TRK.semente, s + q))) continue; // o Museu do Olho só entra em bairro de casas e prédios pequenos, nunca no meio das torres
     if ([-45, -22, 22, 45].some(q => { const [, , ax, az] = trackAt(s + q); return ax * dx + az * dz < .999; }) || checkpoints.some(c => Math.abs(c.s - s) < 70)) continue;
     const [x, z] = trackAt(s, lado * off), [ax, az] = trackAt(s);
     if (routeNear(x, z) < Math.min(off - 1, 16) || insideAny(x, z, Math.min(rad * sc, 30))) continue;
@@ -1873,40 +1887,216 @@ function marcoDoPedaco(k, ch, s0, keep) {
     return;
   }
 }
+// ---------- parque: morrinhos de grama furando a água ----------
+const degrauJ = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+// altura do chão (m acima da água) em qualquer ponto perto deste pedaço: o relevo sorteado, rebaixado junto da pista e no fim do parque
+function relevoDoPedaco(s0, s1) {
+  const pts = []; for (let s = Math.max(0, s0 - 120); s <= s1 + 120; s += 4) { const [x, z] = trackAt(s); pts.push(x, z, s); }
+  return (x, z) => {
+    let b = 1e18, sb = 0;
+    for (let i = 0; i < pts.length; i += 3) { const dx = pts[i] - x, dz = pts[i + 1] - z, d = dx * dx + dz * dz; if (d < b) { b = d; sb = pts[i + 2]; } }
+    const pk = Math.sqrt(b), sem = TRK.semente;
+    // gramado com ondulações suaves; a grama chega à beira da pista
+    let h = 0.85 + 2.0 * degrauJ(0.45, 0.85, MUNDO.colinas(sem, x, z));
+    h = 0.2 + (h - 0.2) * degrauJ(6.5, 15, pk);
+    h += (-0.8 - h) * MUNDO.lago(sem, x, z) * degrauJ(18, 34, pk); // o lago, com a pista sempre em terra firme
+    h += (-0.6 - h) * degrauJ(120, 165, pk); // nas bordas do gramado o terreno desce para a água
+    h += (-0.8 - h) * (1 - degrauJ(14, 21, Math.abs(sb - MUNDO.PONTE_S))); // o riacho que a ponte atravessa
+    return -0.6 + (h + 0.6) * (1 - degrauJ(MUNDO.PARQUE_FIM - 30, MUNDO.PARQUE_FIM, sb)); // e no fim do parque, também
+  };
+}
+const GRAMA = {lama: lin(0x6e6a34), grama: lin(0x4f8c36), topo: lin(0x86b648)};
+function morrinhos(ch, s0, s1, alt, keep) {
+  const a = s0 ? s0 : -100, b = Math.min(s1, MUNDO.PARQUE_FIM), linhas = Math.max(1, Math.ceil((b - a) / 8)), L = 21, passo = 8, colunas = 2 * L + 1;
+  const X = [], Y = [], Z = [], COR = [];
+  for (let r = 0; r <= linhas; r++) {
+    const s = a + (b - a) * r / linhas;
+    for (let c = 0; c < colunas; c++) {
+      const off = (c - L) * passo, [x, z] = s < 0 ? (([x0, z0, dx, dz]) => [x0 + dx * s - dz * off, z0 + dz * s + dx * off])(trackAt(0)) : trackAt(s, off), h = alt(x, z), t = degrauJ(0.1, 0.9, h), u = degrauJ(3.4, 6.2, h), ru = 0.9 + 0.2 * hash(x * 0.37 + z * 1.13);
+      X.push(x); Y.push(h); Z.push(z);
+      COR.push([0, 1, 2].map(i => (GRAMA.lama[i] + (GRAMA.grama[i] - GRAMA.lama[i]) * t + (GRAMA.topo[i] - GRAMA.grama[i]) * u) * ru));
+    }
+  }
+  const P = [], C = [], tri = (i, j, k) => { if (Y[i] < -0.15 && Y[j] < -0.15 && Y[k] < -0.15) return; for (const q of [i, j, k]) { P.push(X[q], Y[q], Z[q]); C.push(...COR[q]); } };
+  for (let r = 0; r < linhas; r++) for (let c = 0; c < colunas - 1; c++) {
+    const i = r * colunas + c, j = i + 1, k = i + colunas, l = k + 1;
+    tri(i, j, k); tri(j, l, k);
+  }
+  if (!P.length) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+  ch.geos.push(g); keep(new THREE.Mesh(g, VC));
+}
+// ---------- o prédio do Parque Barigui: casarão de telhas coloniais com painéis solares e um coreto ao lado ----------
+let CASARAO_GEO = null, CASARAO_POS = {sem: null, v: null};
+function casaraoGeo() {
+  if (CASARAO_GEO) return CASARAO_GEO;
+  const P = [], C = [];
+  const face = (pts, cor, c) => { // triângulos com a frente virada para fora (longe do centro 'c')
+    for (let i = 1; i < pts.length - 1; i++) {
+      let [a, b, d] = [pts[0], pts[i], pts[i + 1]];
+      const n = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])];
+      if (n[0] * (a[0] - c[0]) + n[1] * (a[1] - c[1]) + n[2] * (a[2] - c[2]) < 0) [b, d] = [d, b];
+      for (const q of [a, b, d]) { P.push(...q); C.push(...cor); }
+    }
+  };
+  const caixa = (x0, x1, y0, y1, z0, z1, cor) => {
+    const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+    face([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], cor, c); face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], cor, c);
+    face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], cor, c); face([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], cor, c);
+    face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], cor, c);
+  };
+  // telhado de quatro águas: base retangular (x0..x1, z0..z1) em y0, cumeeira ao longo de x (ou de z, com 'emZ') na altura h
+  const telhado = (x0, x1, z0, z1, y0, h, cor, emZ) => {
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, c = [cx, y0 - 1, cz], claro = cor.map(v => v * 1.12), escuro = cor.map(v => v * 0.82);
+    const y1 = y0 + h, A = [x0, y0, z0], B = [x1, y0, z0], Cc = [x1, y0, z1], D = [x0, y0, z1];
+    if (!emZ) { const m = Math.min((x1 - x0), (z1 - z0)) / 2 * 0.9, R0 = [x0 + m, y1, cz], R1 = [x1 - m, y1, cz];
+      face([D, Cc, R1, R0], claro, c); face([A, B, R1, R0], escuro, c); face([A, D, R0], cor, c); face([B, Cc, R1], cor, c); return [R0, R1, 'x']; }
+    const m = Math.min((x1 - x0), (z1 - z0)) / 2 * 0.9, R0 = [cx, y1, z0 + m], R1 = [cx, y1, z1 - m];
+    face([B, Cc, R1, R0], claro, c); face([A, D, R1, R0], escuro, c); face([A, B, R0], cor, c); face([D, Cc, R1], cor, c); return [R0, R1, 'z'];
+  };
+  const parede = [0.84, 0.50, 0.40].map(v => Math.pow(v, 2.2)), terra = [0.64, 0.30, 0.20].map(v => Math.pow(v, 2.2)), placa = [0.14, 0.22, 0.42].map(v => Math.pow(v, 2.2)), base = [0.55, 0.52, 0.47].map(v => Math.pow(v, 2.2)), pilar = [0.88, 0.62, 0.52].map(v => Math.pow(v, 2.2));
+  // ala principal e ala de trás
+  caixa(-18, 18, -1.4, 4.2, -7, 7, parede); telhado(-19.2, 19.2, -8.2, 8.2, 4.2, 3.4, terra, false);
+  caixa(10, 24, -1.4, 4.2, -23, -7, parede); telhado(8.8, 25.2, -24.2, -5.8, 4.2, 3.2, terra, true);
+  // varanda de colunas na frente, com telhado baixo
+  for (let x = -17; x <= 17; x += 4.2) caixa(x - 0.3, x + 0.3, -1.4, 3.3, 8.2, 8.8, pilar);
+  caixa(-18.6, 18.6, 3.2, 3.6, 6.5, 9.6, terra);
+  // painéis solares na água da frente do telhado principal
+  for (const [xa, xb] of [[-12, -2.5], [1.5, 11]]) {
+    const pt = (x, tt) => [x, 4.2 + 3.4 * tt + 0.12, 8.2 - (8.2 - 0) * tt * 0.94];
+    face([pt(xa, 0.28), pt(xb, 0.28), pt(xb, 0.78), pt(xa, 0.78)], placa, [(xa + xb) / 2, 2, 0]);
+  }
+  // coreto ao lado: piso, seis pilares e telhado cônico de zinco
+  const coreto = [-30, 5];
+  caixa(coreto[0] - 3.4, coreto[0] + 3.4, -1.4, 0.35, coreto[1] - 3.4, coreto[1] + 3.4, base);
+  for (let a = 0; a < 6; a++) { const x = coreto[0] + Math.cos(a * Math.PI / 3) * 3, z = coreto[1] + Math.sin(a * Math.PI / 3) * 3; caixa(x - 0.18, x + 0.18, 0.35, 3.2, z - 0.18, z + 0.18, pilar); }
+  const topo = [coreto[0], 5.6, coreto[1]], zinco = [0.44, 0.50, 0.58].map(v => Math.pow(v, 2.2));
+  for (let a = 0; a < 8; a++) { const a0 = a * Math.PI / 4, a1 = (a + 1) * Math.PI / 4; face([[coreto[0] + Math.cos(a0) * 4.6, 3.2, coreto[1] + Math.sin(a0) * 4.6], [coreto[0] + Math.cos(a1) * 4.6, 3.2, coreto[1] + Math.sin(a1) * 4.6], topo], zinco, [coreto[0], 2, coreto[1]]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+  return CASARAO_GEO = g;
+}
+// onde fica o casarão: um ponto do gramado, perto da pista no começo, em terra firme (sempre o mesmo para a mesma semente)
+function casaraoLugar() {
+  if (CASARAO_POS.sem === TRK.semente) return CASARAO_POS.v;
+  let achou = null;
+  const alts = new Map(), altDe = s => { const k = Math.floor(s / CHUNK); if (!alts.has(k)) alts.set(k, relevoDoPedaco(k * CHUNK, k * CHUNK + CHUNK)); return alts.get(k); };
+  busca: for (const s of [270, 310, 230, 190, 340, 150, 110]) for (const lado of [1, -1]) for (const off of [58, 66, 76, 52]) {
+    const [x, z, dx, dz] = trackAt(s, lado * off), [px, pz] = trackAt(s), alt = altDe(s);
+    const rot = Math.atan2(px - x, pz - z), ca = Math.cos(rot), sa = Math.sin(rot);
+    let ok = true;
+    for (const [lx, lz] of [[0, 0], [-26, 0], [26, 0], [-34, 5], [0, 10], [0, -15], [18, -18], [-12, 10], [12, 10]]) {
+      const wx = x + ca * lx + sa * lz, wz = z - sa * lx + ca * lz;
+      if (alt(wx, wz) < 0.7 || routeNear(wx, wz) < 26) { ok = false; break; }
+    }
+    if (ok) { achou = {x, z, rot, s, h: alt(x, z)}; break busca; }
+  }
+  CASARAO_POS = {sem: TRK.semente, v: achou};
+  return achou;
+}
+// capivaras pastando (e uns patos) no gramado do parque, em grupinhos perto da água
+function gramadoDoParque(ch, s0, s1, alt, keep) {
+  const a = Math.max(s0, 20), b = Math.min(s1, MUNDO.PARQUE_FIM - 10); if (b <= a) return;
+  const R = MUNDO.sorteador((TRK.semente ^ Math.imul(s0 + 11, 0x9E3779B1)) >>> 0), entre = (u, v) => u + (v - u) * R();
+  const lista = {capivara_enfeite: [], pato: []}, M = new THREE.Matrix4(), q = new THREE.Quaternion();
+  const grupos = Math.max(1, Math.round((b - a) / 200 * 4));
+  for (let g = 0; g < grupos; g++) {
+    const [cx, cz] = trackAt(entre(a, b), (R() < .5 ? -1 : 1) * entre(14, 55)), n = 3 + Math.floor(R() * 4);
+    for (let i = 0; i < n; i++) {
+      const x = cx + entre(-6, 6), z = cz + entre(-6, 6), h = alt(x, z), pato = R() < .25;
+      if (h < 0.5 || routeNear(x, z) < 11 || insideAny(x, z, 1) || (CASARAO_POS.v && Math.hypot(x - CASARAO_POS.v.x, z - CASARAO_POS.v.z) < 28)) continue;
+      q.setFromAxisAngle(UP, R() * 6.3); const sc = pato ? 1.1 : 1.1 + R() * .4;
+      M.compose(new THREE.Vector3(x, h - 0.3, z), q, new THREE.Vector3(sc, sc, sc)); lista[pato ? 'pato' : 'capivara_enfeite'].push(M.clone());
+    }
+  }
+  for (const [nome, ms] of Object.entries(lista)) {
+    if (!ms.length) continue;
+    const im = new THREE.InstancedMesh(GEO[nome], VC, ms.length); ms.forEach((m, i) => im.setMatrixAt(i, m)); keep(im);
+  }
+}
+// ponte pequena de concreto sobre o riacho, pouco antes do bairro: mureta e guarda-corpo dos dois lados
+function ponteDoParque(ch, s0, s1, keep) {
+  const meio = MUNDO.PONTE_S, ini = meio - 18, fim = meio + 18;
+  { const [bx, bz, bdx, bdz] = trackAt(meio); fogUniforms.uRio.value.set(bx, bz, bdx, bdz); } // o rio, mais escuro e fundo, que passa embaixo
+  if (fim < s0 || ini >= s1) return;
+  const parede = new THREE.BoxGeometry(0.5, 0.95, 3.1), tampa = new THREE.BoxGeometry(0.72, 0.16, 3.1), poste = new THREE.BoxGeometry(0.7, 1.35, 0.7);
+  const mat = new THREE.MeshLambertMaterial({color: 0xb8b3a2}); ch.geos.push(parede, tampa, poste); ch.mats.push(mat);
+  const trechos = [], postes = [];
+  for (let s = ini + 1.55; s < fim; s += 3.1) if (s >= s0 && s < s1) for (const lado of [-1, 1]) trechos.push([s, lado * 6.4]);
+  for (let s = ini; s <= fim + .01; s += 6.2) if (s >= s0 && s < s1) for (const lado of [-1, 1]) postes.push([s, lado * 6.4]);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), um = new THREE.Vector3(1, 1, 1);
+  const faz = (geo, lista, y) => {
+    if (!lista.length) return; const im = new THREE.InstancedMesh(geo, mat, lista.length);
+    lista.forEach(([s, off], i) => { const [x, z, dx, dz] = trackAt(s, off); q.setFromAxisAngle(UP, headingOf(dx, dz)); M.compose(new THREE.Vector3(x, y, z), q, um); im.setMatrixAt(i, M); });
+    keep(im);
+  };
+  faz(parede, trechos, 0.8); faz(tampa, trechos, 1.35); faz(poste, postes, 1.0);
+  // tabuleiro opaco embaixo da pista, com a cor do chão das outras partes do parque: a rua na ponte fica igual à de antes,
+  // e embaixo dela as muretas de apoio descem para dentro do rio
+  const tab = new THREE.BoxGeometry(11.4, 0.35, 3.3), apoio = new THREE.BoxGeometry(0.7, 2.4, 3.3), cor = new Float32Array(24 * 3);
+  for (let i = 0; i < 24; i++) cor.set(GRAMA.lama, i * 3);
+  tab.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+  const corA = new Float32Array(24 * 3); for (let i = 0; i < 24; i++) corA.set([0.35, 0.34, 0.30], i * 3);
+  apoio.setAttribute('color', new THREE.BufferAttribute(corA, 3)); ch.geos.push(tab, apoio);
+  const faixas = [], laterais = [];
+  for (let s = ini + 1.55; s < fim; s += 3.1) if (s >= s0 && s < s1) { faixas.push([s, 0]); laterais.push([s, -5.7], [s, 5.7]); }
+  const fazVC = (geo, lista, y) => {
+    if (!lista.length) return; const im = new THREE.InstancedMesh(geo, VC, lista.length);
+    lista.forEach(([s, off], i) => { const [x, z, dx, dz] = trackAt(s, off); q.setFromAxisAngle(UP, headingOf(dx, dz)); M.compose(new THREE.Vector3(x, y, z), q, um); im.setMatrixAt(i, M); });
+    keep(im);
+  };
+  fazVC(tab, faixas, 0.125); fazVC(apoio, laterais, -0.9);
+}
 const MENOS_ARVORES = .2; // no percurso sem fim, fração das árvores do cenário que fica de fora
 const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide});
 function cidadeDoPedaco(k, ch, s0, s1, keep) {
   marcoDoPedaco(k, ch, s0, keep);
+  const alt = s0 < MUNDO.PARQUE_FIM ? relevoDoPedaco(s0, s1) : null;
+  const cas = alt ? casaraoLugar() : null;
+  if (cas && cas.s >= s0 && cas.s < s1) { // o prédio do parque, de frente para a pista
+    const m = new THREE.Mesh(casaraoGeo(), VC); m.position.set(cas.x, Math.max(0.3, cas.h) - 0.1, cas.z); m.rotation.y = cas.rot; m.scale.setScalar(1.15); keep(m);
+  }
+  if (alt) morrinhos(ch, s0, s1, alt, keep);
   const t = {pos: [], nor: [], inf: [], neo: []};
   const registra = col => { if (col) ch.colisores.push(poeColisor(col)); return col; };
-  const arvores = [], cabeArvore = (x, z, copa) => routeNear(x, z) >= 12.5 && !nearLandmark(x, z, 4) && !insideAny(x, z, copa);
+  const arvores = [], cabeArvore = (x, z, copa) => routeNear(x, z) >= 12.5 && !nearLandmark(x, z, 4) && !insideAny(x, z, copa) && (!alt || alt(x, z) > 0.4) && !(cas && Math.hypot(x - cas.x, z - cas.z) < 32);
   const travessas = MUNDO.loteia({
     semente: TRK.semente, k, s0, s1, trackAt, viradas: TRK.viradas, serve: terrenoLivre,
     aceita: (cantos, altura, i) => registra(predioComFormato(t, cantos, altura, i)),
     casa: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero))) ergueTelhado(t, dados); },
     predinho: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero, true))) ergueSacadas(t, dados); },
     loja: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero, true))) ergueLoja(t, dados); },
-    araucaria: (x, z, tamanho) => { // longe umas das outras, para se espalharem
-      if (cabeArvore(x, z, 2.2) && !arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (p[3] === 'araucaria' ? 13 : 7))) arvores.push([x, z, tamanho, 'araucaria']);
+    araucaria: (x, z, tamanho, densa) => { // longe umas das outras, para se espalharem (na floresta do parque, bem mais juntas)
+      const vao = densa ? 5.5 : null;
+      if (cabeArvore(x, z, 2.2) && !arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (vao || (p[3] === 'araucaria' ? 13 : 7)))) arvores.push([x, z, tamanho, 'araucaria']);
     },
-    bosque: (mudas, especie, quantas) => { // 'quantas' árvores da mesma espécie com as copas quase se tocando; menos de 3 não é grupo
+    bosque: (mudas, especie, quantas, denso) => { // 'quantas' árvores da mesma espécie com as copas quase se tocando; menos de 3 não é grupo
       const grupo = [], copa = {imbuia: 3.2, salgueiro: 2.8}[especie]; // copas baixas: pedem distância das construções
       for (const [x, z, tamanho] of mudas) {
         if (grupo.length >= quantas) break;
-        if (!cabeArvore(x, z, copa) || grupo.some(p => Math.hypot(p[0] - x, p[1] - z) < 5) || arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < 12)) continue;
+        if (!cabeArvore(x, z, copa) || grupo.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 3.6 : 5)) || arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 5 : 12))) continue;
         grupo.push([x, z, .7 + (tamanho - .75) * .6, especie]);
       }
       if (grupo.length < 3) return false;
       arvores.push(...grupo); return true;
     },
   });
+  if (alt) { // no parque os salgueiros ficam na beira dos lagos: onde o chão está logo acima da água e há água a poucos metros
+    const R = MUNDO.sorteador((TRK.semente ^ Math.imul(k + 5, 0x27D4EB2F)) >>> 0), entre = (u, v) => u + (v - u) * R(), fim = Math.min(s1, MUNDO.PARQUE_FIM - 10);
+    for (let n = 0, plantados = 0; n < 220 && plantados < 14 && fim > s0; n++) {
+      const [x, z] = trackAt(entre(s0, fim), (R() < .5 ? -1 : 1) * entre(24, 150)), h = alt(x, z);
+      if (h < 0.5 || h > 2 || !cabeArvore(x, z, 2.8) || arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < 5)) continue;
+      if (![[9, 0], [-9, 0], [0, 9], [0, -9], [6, 6], [-6, -6], [6, -6], [-6, 6]].some(([dx, dz]) => alt(x + dx, z + dz) < -0.2)) continue;
+      arvores.push([x, z, entre(.9, 1.4), 'salgueiro']); plantados++;
+    }
+  }
+  if (alt) { gramadoDoParque(ch, s0, s1, alt, keep); ponteDoParque(ch, s0, s1, keep); }
   if (t.pos.length) { const m = malhaPredios(t); ch.geos.push(m.geometry); keep(m); }
   // raleia por igual todas as espécies; o sorteio vem da posição, então o percurso se repete com a mesma semente
   const plantadas = arvores.filter(([x, z]) => hash(x * .731 + z * 1.917) >= MENOS_ARVORES);
   for (const especie of ['araucaria', 'imbuia', 'salgueiro']) {
     const lista = plantadas.filter(a => a[3] === especie); if (!lista.length) continue;
     const im = new THREE.InstancedMesh(GEO[especie], VC, lista.length), M = new THREE.Matrix4(), giro = new THREE.Quaternion();
-    lista.forEach(([x, z, e], i) => { giro.setFromAxisAngle(UP, hash(i * 3.3 + k) * 6.3); M.compose(new THREE.Vector3(x, -0.3, z), giro, new THREE.Vector3(e, e, e)); im.setMatrixAt(i, M); });
+    lista.forEach(([x, z, e], i) => { giro.setFromAxisAngle(UP, hash(i * 3.3 + k) * 6.3); M.compose(new THREE.Vector3(x, alt ? Math.max(-0.3, alt(x, z) - 0.35) : -0.3, z), giro, new THREE.Vector3(e, e, e)); im.setMatrixAt(i, M); });
     keep(im);
   }
   // ruas que cruzam, no chão
@@ -1919,7 +2109,7 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
       for (const i of [0, 1, 2, 0, 2, 3]) { P.push(q[i][0], y, q[i][1]); C.push(...cor); }
     }
   };
-  for (const s of travessas) faixa(s, 9, 8.4, 90, 0.314, lin(LEITO));
+  for (const s of travessas) if (s >= MUNDO.PARQUE_FIM) faixa(s, 9, 8.4, 90, 0.314, lin(LEITO));
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); ch.geos.push(g); keep(new THREE.Mesh(g, PISO_MAT)).renderOrder = -2; }
 }
 function buildChunk(k) {
@@ -1942,7 +2132,7 @@ function buildChunk(k) {
     quad(trackAt(s), trackAt(s + 2), LANE * 3 + 0.4, 0.335, B, null);
     { const a = trackAt(s, -5.3), b = trackAt(s, 5.3), c2 = trackAt(s + 2, 5.3), d = trackAt(s + 2, -5.3);
       for (const p of [a, b, c2, a, c2, d]) { AS.push(p[0], 0.315, p[1]); AC.push(ASPH[0], ASPH[1], ASPH[2]); } }
-    for (const sd of [-1, 1]) {
+    if (!(MUNDO && s < MUNDO.GRAMA_FIM)) for (const sd of [-1, 1]) { // no campo de grama do parque não há calçada
       const a0 = trackAt(s, sd * 5.75), a1 = trackAt(s, sd * 8.35), b0 = trackAt(s + 2, sd * 5.75), b1 = trackAt(s + 2, sd * 8.35);
       for (const [p, v, u] of [[a0, 0, s], [a1, 2.6, s], [b1, 2.6, s + 2], [a0, 0, s], [b1, 2.6, s + 2], [b0, 0, s + 2]]) { SW.push(p[0], 0.33, p[1]); SU.push(u, v, sd > 0 ? 1 : 0); }
     }
@@ -1958,7 +2148,7 @@ function buildChunk(k) {
   ch.geos.push(g4); ch.mats.push(m4); keep(new THREE.Mesh(g4, m4)).renderOrder = -1;
   // estações-tubo: só cenário, na calçada ao lado da pista (a base fica afundada na água)
   for (let m = Math.ceil((s0 - 30) / 60); 60 * m + 30 < s1; m++) {
-    const tb = tubeSlot(m); if (!tb) continue;
+    const tb = tubeSlot(m); if (!tb || (MUNDO && tb.s < MUNDO.PARQUE_FIM)) continue;
     { const [tx, tz] = trackAt(tb.s, tb.side * 7.0); if (routeNear(tx, tz) < VIA_LIVRE) continue; }
     const tm = new THREE.Mesh(GEO.tubo, VC); placeOnTrack(tm, tb.s, tb.side * 7.0, -0.95); keep(tm);
     const tg = new THREE.Mesh(GEO.tubo_vidro, TUBE_GLASS); placeOnTrack(tg, tb.s, tb.side * 7.0, -0.95); tg.renderOrder = 1; keep(tg);
@@ -2018,7 +2208,7 @@ function buildChunk(k) {
   const sorteia = lista => lista[Math.floor(Math.random() * lista.length)];
   let fileira = null;
   for (let s = s0 + rnd(4, 12); s < s1; s += rnd(9, 16)) {
-    if (nearCp(s)) { fileira = null; continue; }
+    if (nearCp(s) || (MUNDO && s < MUNDO.PARQUE_FIM)) { fileira = null; continue; } // no parque as árvores vêm do bosque, não da calçada
     const comSalgueiro = MUNDO && MUNDO.salgueiroEm(TRK.semente, s); // perto dos prédios altos não há salgueiro
     if (fileira && fileira.kd === 'salgueiro' && !comSalgueiro) fileira = null; // a fileira acaba antes de chegar ao centro
     // chance de começar uma fileira: no centro, a que mantém a proporção de árvores que havia com elas soltas;
@@ -2049,7 +2239,7 @@ function buildChunk(k) {
   }
   // moradores boiando nas boias, acenando
   for (let s = s0 + rnd(30, 90); s < s1; s += rnd(70, 140)) {
-    if (nearCp(s)) continue;
+    if (nearCp(s) || (MUNDO && s < MUNDO.PARQUE_FIM)) continue;
     const side = Math.random() < .5 ? 1 : -1, [x, z] = trackAt(s, side * 7.2);
     if (insideAny(x, z, 0.6) || nearLandmark(x, z) || routeNear(x, z) < VIA_LIVRE) continue;
     const m = new THREE.Mesh(GEO[Math.random() < .5 ? 'pessoa_boia' : 'pessoa_boia2'], VC);
@@ -2319,9 +2509,13 @@ const MASCOTE = {
     <path d="M44 63 h14" stroke="#1e5e34" stroke-width="4" stroke-linecap="round"/>
     <path d="M33 44 l10 3 M69 44 l-10 3" stroke="#1e5e34" stroke-width="3.5" stroke-linecap="round"/></svg>`,
 };
+// a abertura é de sol, mas a corrida sempre começa na garoa (índice 1 de WEATHER); depois segue o ciclo de sempre
+function comecaChovendo() { WX.i = WX.prev = 1; WX.t = 0; }
+const semAlagamentoExtra = () => { nivelK = 0; NIVEL_Y = NIVEL_U.value = 0; }
 function updateWeather(dt, running) {
   if (running) WX.t += dt;
-  if (WX.t > WEATHER[WX.i].dur) { WX.prev = WX.i; WX.i = (WX.i + 1) % WEATHER.length; WX.t = 0; if (WEATHER[WX.i].id === 'neblina') toast(MASCOTE.nuvem + WEATHER[WX.i].msg, 5); else toast(WEATHER[WX.i].msg, 1.6); }
+  if (WX.t > WEATHER[WX.i].dur) { WX.prev = WX.i; WX.i = (WX.i + 1) % WEATHER.length; WX.t = 0; avisaClima(WEATHER[WX.i]); }
+  if (AVISOS.length && toastT <= 0 && running) { const [m, d] = AVISOS.shift(); toast(m, d); } // um aviso de cada vez, na ordem em que aconteceram
   const a = WEATHER[WX.prev], b = WEATHER[WX.i], k = Math.min(1, WX.t / 6);
   FOG.lerpColors(a.fogC, b.fogC, k); scene.fog.color.copy(FOG); scene.background.copy(FOG);
   window.__sky.material.uniforms.uTop.value.lerpColors(a.topC, b.topC, k);
@@ -2333,6 +2527,10 @@ function updateWeather(dt, running) {
   fogUniforms.uNight.value = lerp(a.night, b.night, k);
   AMP = fogUniforms.uAmp.value = lerp(a.amp, b.amp, k);
   WX.id = b.id;
+  // chuva: a água sobe até o dobro do alagamento normal e, quando a chuva passa, volta ao normal (suave, ~5 s para cada lado)
+  // (no percurso sem fim, só depois do Parque Barigui: o parque fica com o alagamento normal, e a água sobe ao chegar nas casas)
+  if (running) { const alvo = degrauJ(0, 700, WX.rain) * (!MUNDO || G.s >= MUNDO.PARQUE_FIM ? 1 : 0); nivelK += (alvo - nivelK) * (1 - Math.exp(-dt / 2.2)); }
+  NIVEL_Y = NIVEL_U.value = NIVEL_NORMAL * nivelK;
   // dia e noite: ~2,5 min por volta completa
   const {n, dusk} = dayNight(dt, running);
   FOG.lerp(DUSK_C, dusk * 0.35).lerp(NIGHT_FOG, n); scene.fog.color.copy(FOG); scene.background.copy(FOG);
@@ -2378,9 +2576,18 @@ function updateWeather(dt, running) {
   }
   if (LIGHTNING.thunderAt > 0) { LIGHTNING.thunderAt -= dt; if (LIGHTNING.thunderAt <= 0) thunder(LIGHTNING.far); }
   const isNight = n > 0.5;
-  if (running && isNight !== DAY.night) { DAY.night = isNight; toast(isNight ? MASCOTE.lua + 'Anoiteceu em Curitiba' : MASCOTE.sol + 'Amanheceu', 5); }
+  if (running && isNight !== DAY.night) { DAY.night = isNight; AVISOS.push([isNight ? MASCOTE.lua + 'Anoiteceu em Curitiba' : MASCOTE.sol + 'Amanheceu', 5]); }
 }
 const DAY = {t: 0, period: 150, night: false};
+// avisos de clima e de dia/noite: entram numa fila (antes um apagava o outro) e o texto leva em conta a hora do dia
+const AVISOS = [];
+function avisaClima(w) {
+  const {n, dusk} = noiteAgora();
+  let msg = w.msg, dur = 1.6;
+  if (w.id === 'sol') msg = n > 0.5 ? 'O céu abriu: noite limpa e estrelada' : dusk > 0.35 || n > 0.1 ? 'O céu abriu' : 'Abriu o sol'; // 'Abriu o sol' só de dia
+  else if (w.id === 'neblina') { msg = MASCOTE.nuvem + w.msg; dur = 5; }
+  AVISOS.push([msg, dur]);
+}
 const LIGHTNING = {t: 0, cool: 8, str: 1, far: 0, thunderAt: 0}, LIGHT_C = new THREE.Color(0xe8f0ff);
 function lightning(far) { LIGHTNING.t = 0.75; LIGHTNING.far = far; LIGHTNING.str = 1 - far * 0.5; LIGHTNING.thunderAt = 0.15 + far * 1.8; }
 const BO = {t: 0, cool: 6, k: 0, head: 0, warned: false, alertT: 0};
@@ -2410,13 +2617,16 @@ function showBlackoutAlert() {
   setTimeout(() => lightning(0.1), 500); // e cai um raio perto
 }
 const NIGHT_FOG = new THREE.Color(0x141d33), NIGHT_TOP = new THREE.Color(0x050a1a), DUSK_C = new THREE.Color(0xf09a6a);
-function dayNight(dt, running) {
-  if (running) DAY.t += dt;
+function noiteAgora() { // quanto está de noite (n, 0 a 1) e de entardecer/amanhecer (dusk) neste instante
   const p = (DAY.t / DAY.period) % 1;
   const ss = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   const n = ss(0.40, 0.55, p) - ss(0.86, 0.98, p);
   const dusk = Math.min(1, Math.max(0, 1 - Math.abs(p - 0.47) / 0.07) + Math.max(0, 1 - Math.abs(p - 0.92) / 0.06));
   return {n, dusk};
+}
+function dayNight(dt, running) {
+  if (running) DAY.t += dt;
+  return noiteAgora();
 }
 const STAR_MAT = new THREE.PointsMaterial({size: 6, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false, sizeAttenuation: true});
 {
@@ -3199,7 +3409,7 @@ let corridas = 0;
 function startRun() {
   Object.assign(G, {state: 'count', count: 3, lvl: 0, lastN: null, s: 0, speed: 24, waveVis: 13, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, umbN: 0, ligN: 0, cp: 0, cps: 0, t: 0, slow: 0, galhoT: 6, dist: 0, lastSwitch: -9, paused: false, hint: 10});
   umbOnSki.visible = false; rideBus.visible = false; G.zap = 0; setZapLook(false); G.riv = 0; G.rioIn = false; DAY.t = 0; DAY.night = false; BO.t = 0; BO.cool = 6; BO.k = 0; BO.head = 0; BO.warned = false; BO.alertT = 0; $('alerta').classList.remove('on');
-  WX.i = WX.prev = 0; WX.t = 0; resetVida(); srvInicia(); try { speechSynthesis.cancel(); } catch (e) {}
+  WX.i = WX.prev = 0; WX.t = 0; AVISOS.length = 0; resetVida(); srvInicia(); try { speechSynthesis.cancel(); } catch (e) {}
   LM_PASS.forEach(l => l.done = false);
   // no percurso sem fim, cada corrida depois da primeira sorteia um percurso novo (com &semente=, repete o mesmo)
   if (MUNDO && corridas++ && !PARAMS.has('semente')) { for (const k of [...chunks.keys()]) disposeChunk(k); TUBE_CACHE.clear(); reiniciaMundo(MUNDO.novaSemente()); }
@@ -3487,7 +3697,7 @@ function setPaused(p) {
 function restartRun() {
   if (G.paused) { G.paused = false; if (audio.ctx) audio.ctx.resume(); clock.getDelta(); }
   startRun();
-  G.state = 'count'; $('skip').hidden = true; $('hint').hidden = false;
+  G.state = 'count'; comecaChovendo(); $('skip').hidden = true; $('hint').hidden = false;
 }
 // "plim" do botão de som: sai num contexto de áudio separado, para tocar mesmo com o jogo pausado (áudio suspenso) ou ao silenciar
 let uiAc = null;
@@ -3621,11 +3831,34 @@ function buildIntro() {
   iScene.add(new THREE.HemisphereLight(0xeaf6ff, 0x6a8a4a, 1.35));
   const sunI = new THREE.DirectionalLight(0xfff4dc, 2.1); sunI.position.set(450, 800, 300); iScene.add(sunI);
   iSky = new THREE.Mesh(window.__sky.geometry, window.__sky.material); iSky.renderOrder = -1; iScene.add(iSky);
+  { const chuva = new THREE.LineSegments(rainG, rain.material); chuva.frustumCulled = false; iScene.add(chuva); } // a mesma chuva da corrida, na abertura
   const wg = new THREE.PlaneGeometry(700, 700, 140, 140); wg.rotateX(-Math.PI / 2);
   iScene.add(new THREE.Mesh(wg, window.__waterMat));
   // o parque inteiro num grupo, que afunda durante a cena
   iPark = new THREE.Group(); iScene.add(iPark);
   const add = (k, x, z, ry = 0, sc = 1, y = 0, par = iPark) => { const m = new THREE.Mesh(GEO[k], VC); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(sc); par.add(m); return m; };
+  // ao fundo, os morrinhos do parque que não estão debaixo d'água: grama e árvores em volta do parque alagado
+  {
+    const f = u => u * u * (3 - 2 * u), v = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = f(x - i), w = f(z - j), h = (p, q) => hash((i + p) * 57.3 + (j + q) * 131.7 + 3.3); return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - w) + (h(0, 1) * (1 - u) + h(1, 1) * u) * w; };
+    const alturaI = (x, z) => { const r = Math.hypot(x, z), n = 0.6 * v(x / 60, z / 60) + 0.4 * v(x / 26 + 9, z / 26 + 4); return -0.8 + 7 * degrauJ(0.5, 0.8, n) * degrauJ(48, 80, r); };
+    const R = 270, passo = 8, n = Math.round(2 * R / passo) + 1, X = [], Y = [], Z = [], COR = [];
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      const x = -R + a * passo, z = -R + b * passo, h = alturaI(x, z), tt = degrauJ(0.1, 0.9, h), uu = degrauJ(3.4, 6.2, h), ru = 0.9 + 0.2 * hash(x * 0.37 + z * 1.13);
+      X.push(x); Y.push(h); Z.push(z); COR.push([0, 1, 2].map(i => (GRAMA.lama[i] + (GRAMA.grama[i] - GRAMA.lama[i]) * tt + (GRAMA.topo[i] - GRAMA.grama[i]) * uu) * ru));
+    }
+    const P = [], C = [], tri = (i, j, k) => { if (Y[i] < -0.15 && Y[j] < -0.15 && Y[k] < -0.15) return; for (const q of [i, j, k]) { P.push(X[q], Y[q], Z[q]); C.push(...COR[q]); } };
+    for (let a = 0; a < n - 1; a++) for (let b = 0; b < n - 1; b++) { const i = a * n + b, j = i + 1, k = i + n, l = k + 1; tri(i, j, k); tri(j, l, k); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+    iScene.add(new THREE.Mesh(g, VC));
+    const lista = {}, M = new THREE.Matrix4(), q = new THREE.Quaternion();
+    for (let x = -R + 6; x < R - 6; x += 11) for (let z = -R + 6; z < R - 6; z += 11) {
+      const px = x + (hash(x * 1.7 + z * 0.3) - .5) * 9, pz = z + (hash(x * 0.9 + z * 2.1) - .5) * 9, h = alturaI(px, pz);
+      if (h < 1 || hash(px * 3.1 + pz * 1.3) < 0.35) continue;
+      const k = hash(px + pz * 7.7) < 0.3 ? 'araucaria' : GEO.imbuia && hash(px * 2.2 + pz) < 0.5 ? 'imbuia' : 'arvore_verde', sc = 0.9 + hash(px * 5.1 + pz * 0.7) * 0.7;
+      q.setFromAxisAngle(UP, hash(px * 0.7 + pz * 1.9) * 6.3); M.compose(new THREE.Vector3(px, h - 0.3, pz), q, new THREE.Vector3(sc, sc, sc)); (lista[k] = lista[k] || []).push(M.clone());
+    }
+    for (const [k, ms] of Object.entries(lista)) { const im = new THREE.InstancedMesh(GEO[k], VC, ms.length); ms.forEach((m, i) => im.setMatrixAt(i, m)); iScene.add(im); }
+  }
   // roda-gigante atrás à esquerda: roda girando, gôndolas sempre em pé
   const rg = new THREE.Group(); rg.position.set(-20, 0, -30); rg.rotation.y = 0.45; iPark.add(rg);
   rg.add(new THREE.Mesh(GEO.rg_base, VC));
@@ -3664,7 +3897,7 @@ function buildIntro() {
 }
 function resetIntro() {
   buildIntro();
-  updateWeather(0, false); // dia de sol (o clima da corrida anterior não vaza para a abertura)
+  semAlagamentoExtra(); comecaChovendo(); updateWeather(0, false); // a abertura já é na garoa, como a corrida (o clima da corrida anterior não vaza para ela)
   Object.assign(INTRO, {t: 0, landed: false, revved: false, whoosh: false, crash: false, roar: false});
   iHero.visible = true; iSkiRider.visible = false; iSplash.material.opacity = 0; iHero.scale.setScalar(1.5);
   iCam.aspect = SW() / SH(); iCam.updateProjectionMatrix();
@@ -3758,7 +3991,7 @@ function runIntro(dt) {
   { const f = (G.flash || 0).toFixed(2); if (f !== flashDOM) { flashDOM = f; elFlash.style.opacity = f; } }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   musicTick();
-  if (T >= INTRO.dur) { G.state = 'count'; G.flash = 1; $('skip').hidden = true; $('hint').hidden = false; }
+  if (T >= INTRO.dur) { G.state = 'count'; comecaChovendo(); G.flash = 1; $('skip').hidden = true; $('hint').hidden = false; }
 }
 // rajada de vento que arranca a capivara do telhado e joga em cima do jet ski: riscos brancos e folhas voando
 const WIND_N = 46, windP = new Float32Array(WIND_N * 6), windS = [];
@@ -4451,9 +4684,9 @@ function barcoLivre(s, off) {
 }
 function stepVida(dt) {
   const t = uTime.value;
-  for (const o of ANIM) { const u = o.userData; o.position.y = u.y0 + Math.sin(t * 1.8 + u.ph) * 0.12; o.rotation.z = Math.sin(t * 1.3 + u.ph) * 0.08; o.rotation.x = Math.sin(t * 1.1 + u.ph * 2) * 0.06; }
+  for (const o of ANIM) { const u = o.userData; o.position.y = u.y0 + NIVEL_Y + Math.sin(t * 1.8 + u.ph) * 0.12; o.rotation.z = Math.sin(t * 1.3 + u.ph) * 0.08; o.rotation.x = Math.sin(t * 1.1 + u.ph * 2) * 0.06; }
   if (G.state !== 'race') return;
-  if (G.s > proxBarco && G.s + 260 < TRK.len) {
+  if (G.s > proxBarco && G.s + 260 < TRK.len && !(MUNDO && G.s + 240 < MUNDO.PARQUE_FIM + 40)) { // sem Linha Turismo no parque
     let side = Math.random() < 0.5 ? 1 : -1;
     if (!barcoLivre(G.s + 240, side * 7.6)) side = -side;
     if (!barcoLivre(G.s + 240, side * 7.6)) proxBarco = G.s + 25; // sem espaço dos dois lados: tenta mais adiante

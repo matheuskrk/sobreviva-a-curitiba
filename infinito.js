@@ -62,6 +62,7 @@ export function criaTrilha(semente, inicial = 3000) {
   };
   const novaRua = () => {
     if (!filaRuas.length) { filaRuas = RUAS.slice(); for (let i = filaRuas.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [filaRuas[i], filaRuas[j]] = [filaRuas[j], filaRuas[i]]; } }
+    if (T.len < PARQUE_FIM) return; // dentro do parque a rua continua sendo o parque
     T.ruas.push({s: T.len, nome: filaRuas.pop()});
   };
   // reta; de tempos em tempos há uma praça no meio dela
@@ -134,8 +135,10 @@ export function criaTrilha(semente, inicial = 3000) {
     for (const v of [T.X, T.Z, T.DX, T.DZ, T.legs, T.viradas, T.ruas]) v.length = 0;
     grade.clear(); larga.clear(); T.n = 0; T.len = 0;
     x = 0; z = 0; rumo = 0; ultimoLado = 0; avanco = 0; nPraca = 0; proxPraca = 330; filaRuas = [];
-    T.ruas.push({s: 0, nome: 'Rua XV de Novembro'});
-    ponto(); anda(240); // largada em linha reta
+    T.ruas.push({s: 0, nome: 'Parque Barigui'});
+    ponto(); anda(70); // largada em linha reta, só até pegar embalo
+    // no parque a pista faz curvas largas e suaves, em S, para o começo não ser uma reta comprida
+    { const lado = R() < .5 ? 1 : -1; const a = Math.round(entre(38, 48)), b = Math.round(entre(70, 85)); curva(lado * a, false, entre(105, 120)); anda(10); curva(-lado * b, false, entre(105, 120)); anda(10); curva(lado * (b - a), false, entre(100, 115)); anda(20); }
     T.estende(inicial);
   };
   const vizinhos = (px, pz, usa) => { const cx = Math.floor(px / C), cz = Math.floor(pz / C); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = grade.get((cx + i) * 65536 + cz + j); if (a) for (const q of a) usa(q); } };
@@ -180,10 +183,33 @@ const PREDINHO = .06;   // nos bairros, chance de um lote das três primeiras fi
 // predinhos comerciais: de vez em quando um lote junto à rua vira loja. É mais comum onde um bairro encontra o centro
 const FAIXA_COMERCIO = 110; // metros de cada lado da divisa
 const CHANCE_LOJA = {divisa: .36, fora: .044};
+// a corrida começa no Parque Barigui: nos primeiros ~30 s (cerca de 900 m) não há prédios, só árvores
+export const PARQUE_FIM = 510; // cerca de 15 s de corrida
+export const PONTE_S = PARQUE_FIM - 50; // a pequena ponte sobre o riacho, pouco antes das casas
+// no parque todo o chão é gramado, sem calçada: a grama vai até a beira da pista
+export const GRAMA_FIM = PARQUE_FIM;
+// relevo do parque: morrinhos de grama que furam a água de uma cidade alagada. Valor de 'relevo' em metros acima da lâmina
+// d'água (negativo = debaixo dela); quem chama zera o relevo junto da pista
+const fade = x => x * x * (3 - 2 * x), degrau = (a, b, x) => fade(Math.max(0, Math.min(1, (x - a) / (b - a))));
+const reticulado = (sem, i, j) => (Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(sem | 0, 2246822519)) >>> 0;
+function ruidoSuave(sem, x, z) {
+  const i = Math.floor(x), j = Math.floor(z), u = fade(x - i), v = fade(z - j), h = (a, b) => reticulado(sem, i + a, j + b) / 4294967296;
+  return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
+}
+// gramado ondulado (0 a 1) e lago (0 = terra, 1 = água): o Barigui tem gramados abertos e um lago com penínsulas
+export const colinas = (sem, x, z) => .65 * ruidoSuave(sem, x / 70, z / 70) + .35 * ruidoSuave(sem + 991, x / 30, z / 30);
+export const lago = (sem, x, z) => 1 - degrau(.42, .52, .7 * ruidoSuave(sem + 555, x / 120, z / 120) + .3 * ruidoSuave(sem + 77, x / 50, z / 50));
+// trechos do parque com floresta mais fechada
+const FLORESTAS = [200, 390];
+export const florestasDoParque = sem => FLORESTAS.map((c, i) => c + (sorteador((sem ^ Math.imul(i + 3, 7919)) >>> 0)() * 80 - 40));
 const ARAUCARIAS = 32; // tentativas de plantar araucária a cada 200 m (as que não cabem ficam de fora)
 
 // o trecho da pista em 's' é bairro (casas) ou centro (prédios)?
+export const BAIRRO_FIM = PARQUE_FIM + 700; // logo depois do parque vem um bairro de casas (700 m), e só então o centro
 export function bairroEm(semente, s) {
+  if (s < PARQUE_FIM) return false; // o parque não é bairro nem centro
+  if (s < BAIRRO_FIM) return true;
+  s -= BAIRRO_FIM; // dali em diante o sorteio de sempre, começando pelo centro
   const trecho = Math.floor(s / TRECHO), ciclo = Math.floor(trecho / 3), sorte = sorteador((semente ^ Math.imul(ciclo + 7, 0x85EBCA6B)) >>> 0)();
   return trecho - ciclo * 3 === (ciclo ? Math.floor(sorte * 3) : 1 + Math.floor(sorte * 2)); // a largada é sempre no centro
 }
@@ -244,7 +270,7 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   // 1. as casas dos bairros
   for (let f = 0; f < CASAS.length; f++) for (const lado of [-1, 1]) {
     const fila = CASAS[f];
-    for (let s = s0 + entre(0, 3); s < s1;) {
+    for (let s = Math.max(s0, PARQUE_FIM) + entre(0, 3); s < s1;) {
       if (f < 2 && ehBairro(s + 5.5) && sorteiaLoja(s + 5.5)) {
         const ocupou = poeLoja(s, lado, fila.recuo + entre(0, 1.5), fila.folga);
         if (ocupou) { s += ocupou + entre(1.5, 4); continue; } // se não coube, o lote recebe uma casa
@@ -264,7 +290,7 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   // 2. os prédios: as fachadas junto à pista e as fileiras de trás
   for (let f = 0; f < FILEIRAS.length; f++) for (const lado of [-1, 1]) {
     const fila = FILEIRAS[f];
-    for (let s = s0; s < s1;) {
+    for (let s = Math.max(s0, PARQUE_FIM); s < s1;) {
       // no centro, um lote junto à rua também pode virar loja
       if (f < 2 && !ehBairro(s + 6) && sorteiaLoja(s + 6)) {
         const ocupou = poeLoja(s, lado, f ? 31 : 11.2 + entre(0, 1.5), f ? 24 : 0);
@@ -288,7 +314,7 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
 
   // no fim de cada reta, construções adiante da esquina: sem elas a vista dava em água aberta
   for (const v of viradas) {
-    if (v.ini < s0 || v.ini >= s1 || v.ang < 45) continue;
+    if (v.ini < s0 || v.ini >= s1 || v.ang < 45 || v.ini < PARQUE_FIM) continue;
     const [x, z, dx, dz] = trackAt(v.ini), noBairro = ehBairro(v.ini);
     const emFrente = (a, l) => [x + dx * a - dz * l, z + dz * a + dx * l];
     if (noBairro) for (const adiante of [50, 70, 92, 114]) for (const aoLado of [-72, -57, -42, -27, -12, 12, 27, 42, 57, 72]) {
@@ -304,7 +330,7 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   // 3. bosques: imbuias e salgueiros crescem juntos, em grupos de uma espécie só. Há mais deles nos bairros
   const nBairro = ehBairro(s0), nBosques = nBairro ? 7 : 1, tentativas = nBairro ? 45 : 14;
   for (let tentativa = 0, falta = nBosques; tentativa < tentativas && falta > 0; tentativa++) {
-    const s = entre(s0, s1), lado = R() < .5 ? -1 : 1, quantas = 4 + Math.floor(R() * 4), especie = R() < .5 || !salgueiroEm(semente, s) ? 'imbuia' : 'salgueiro';
+    const s = entre(s0, s1), lado = R() < .5 ? -1 : 1, quantas = 4 + Math.floor(R() * 4), especie = R() < .5 || s < PARQUE_FIM || !salgueiroEm(semente, s) ? 'imbuia' : 'salgueiro'; // no parque não há salgueiros
     if (ehBairro(s) !== nBairro) continue; // num trecho de divisa, os bosques do bairro não passam para o centro
     const [cx, cz] = trackAt(s, lado * entre(17, 70));
     const mudas = [];
@@ -315,8 +341,53 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   // 4. araucárias: soltas e espalhadas por toda a cidade, uma tentativa em cada fatia do trecho, ora de um lado, ora do outro
   for (let i = 0; i < ARAUCARIAS; i++) {
     const s = s0 + (i + R()) * (s1 - s0) / ARAUCARIAS, lado = i % 2 ? 1 : -1, perto = R() < .45;
+    if (s < PARQUE_FIM) continue; // no parque as araucárias vêm só do passo 5, em menor número
     const [x, z] = trackAt(s, lado * (perto ? entre(12, 34) : entre(34, 150)));
     araucaria(x, z, entre(.75, 1.45));
+  }
+
+  // 5. o parque: bosques e araucárias bem mais densos que na cidade
+  if (s0 < PARQUE_FIM) {
+    const comp = Math.min(s1, PARQUE_FIM) - s0;
+    for (let tentativa = 0, falta = Math.ceil(comp / 200 * 5); tentativa < 90 && falta > 0; tentativa++) {
+      const s = entre(s0, s0 + comp), lado = R() < .5 ? -1 : 1, quantas = 4 + Math.floor(R() * 4), especie = 'imbuia'; // no Barigui não há salgueiros
+      const [cx, cz] = trackAt(s, lado * entre(24, 110)), mudas = [];
+      for (let i = 0; i < 24; i++) { const a = R() * 2 * Math.PI, d = Math.sqrt(R()) * 14; mudas.push([cx + Math.cos(a) * d, cz + Math.sin(a) * d, entre(.75, 1.45)]); }
+      if (bosque(mudas, especie, quantas)) falta--;
+    }
+    const nAra = Math.ceil(comp / 200 * 16);
+    for (let i = 0; i < nAra; i++) { const [x, z] = trackAt(s0 + (i + R()) * comp / nAra, (i % 2 ? 1 : -1) * entre(14, 130)); araucaria(x, z, entre(.75, 1.45)); }
+    // ao fundo, do outro lado do lago, o horizonte de prédios de Curitiba: vários grupos de torres altas e médias, bem longe da pista
+    for (let g = 0, grupos = Math.ceil(comp / 200 * 5); g < grupos; g++) {
+      const sc = entre(s0 - 40, s0 + comp + 40), lado = R() < .5 ? -1 : 1, d = entre(160, 320), quantos = 5 + Math.floor(R() * 4);
+      for (let q = 0; q < quantos; q++) {
+        const [cx, cz, dx, dz] = trackAt(sc + (q - quantos / 2) * entre(26, 40), lado * (d + entre(-18, 30)));
+        const cantos = retangulo(cx, cz, dx, dz, entre(20, 30), entre(16, 24));
+        if (serve(cantos, 0)) aceita(cantos, Math.round(R() < .7 ? entre(55, 105) : entre(28, 50)), k * 887 + n++);
+      }
+    }
+    // casas ao longe, na outra margem: pequenos conjuntos de casas curitibanas bem afastados da pista
+    for (let g = 0, grupos = Math.ceil(comp / 200 * 30); g < grupos; g++) {
+      const sc = entre(s0 - 40, s0 + comp + 140), lado = g % 2 ? 1 : -1, d = entre(115, 260), quantas = 6 + Math.floor(R() * 6);
+      for (let q = 0; q < quantas; q++) {
+        const [cx, cz, dx, dz] = trackAt(sc + entre(-34, 34), lado * (d + entre(-26, 26)));
+        casaEm(cx, cz, R() < .5 ? dx : -dz, R() < .5 ? dz : dx, entre(7, 11), entre(8, 11.5), 0);
+      }
+    }
+    // trechos de floresta fechada: árvores bem mais juntas
+    for (const c of florestasDoParque(semente)) {
+      const de = Math.max(s0, c - 70), ate = Math.min(s1, c + 70, PARQUE_FIM); if (ate <= de) continue;
+      const ladoF = (Math.floor(c) & 1) ? 1 : -1; // a floresta fica só de um lado, longe da pista
+      const len = ate - de;
+      for (let tentativa = 0, falta = Math.ceil(len / 200 * 34); tentativa < 160 && falta > 0; tentativa++) {
+        const s = entre(de, ate), lado = ladoF, quantas = 6 + Math.floor(R() * 6), especie = 'imbuia'; // no Barigui não há salgueiros
+        const [cx, cz] = trackAt(s, lado * entre(40, 100)), mudas = [];
+        for (let i = 0; i < 28; i++) { const a = R() * 2 * Math.PI, d = Math.sqrt(R()) * 16; mudas.push([cx + Math.cos(a) * d, cz + Math.sin(a) * d, entre(.75, 1.45)]); }
+        if (bosque(mudas, especie, quantas, true)) falta--;
+      }
+      const m = Math.ceil(len / 200 * 28);
+      for (let i = 0; i < m; i++) { const [x, z] = trackAt(de + (i + R()) * len / m, ladoF * entre(40, 105)); araucaria(x, z, entre(.75, 1.45), true); }
+    }
   }
   return travessas;
 }
