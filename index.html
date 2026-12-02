@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1d4a3c">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Big+Shoulders+Display:wght@700;900&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Big+Shoulders+Display:wght@700;900&family=DM+Mono:wght@400;500&family=Jersey+10&display=swap">
 <style>
 /* Layout: tela cheia 3D de dia; HUD em placas brancas arredondadas nos cantos; título num cartão com faixa lima */
 :root{
@@ -28,7 +28,7 @@
 }
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:repeating-linear-gradient(135deg,#cfdcaa 0 18px,#c6d59d 18px 36px);color:var(--ink);font-family:var(--f-hud)}
-canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:absolute;pointer-events:none;z-index:5}
 #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9));overflow:hidden;background:var(--bg)}
 @supports (height:100dvh){#stage{width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9))}}
@@ -270,21 +270,207 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
 .grade .item.prev{border-color:#f0892a;background:#fff6ec}
 #lojaDica{margin:0;font-size:13px;font-weight:700;color:#c25e0e;min-height:1em}
 
+/* ===================== ESTILO PIXEL =====================
+   Todo o HUD e os menus em pixel art: fonte pixelada, cantos retos com "dentes" de pixel, sombras duras (sem desfoque), cores chapadas
+   e ícones desenhados em quadradinhos. As bordas são sombras sem desfoque nos quatro lados (os cantos ficam sem o pixel, como no 8-bit). */
+:root{
+  --f-display:"Jersey 10","Pixelify Sans","Press Start 2P",ui-monospace,Menlo,Consolas,monospace;
+  --f-hud:"Jersey 10","Pixelify Sans","Press Start 2P",ui-monospace,Menlo,Consolas,monospace;
+  --pxi:#14301f;          /* contorno */
+  --pxs:rgba(20,48,31,.32); /* sombra dura */
+  --bd:0 -4px 0 0 var(--pxi),0 4px 0 0 var(--pxi),-4px 0 0 0 var(--pxi),4px 0 0 0 var(--pxi);
+  --bd3:0 -3px 0 0 var(--pxi),0 3px 0 0 var(--pxi),-3px 0 0 0 var(--pxi),3px 0 0 0 var(--pxi);
+}
+html,body{background:conic-gradient(#cfdcaa 25%,#c6d59d 0 50%,#cfdcaa 0 75%,#c6d59d 0) 0 0/32px 32px;-webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed}
+#stage,#stage *,#stage *::before,#stage *::after{border-radius:0!important}
+#stage img,#mnCapi,#lojaPrev,#resCard,#cardBig,.pw img{image-rendering:pixelated}
+svg.px{stroke:none!important;shape-rendering:crispEdges;fill:currentColor}
+svg.px rect{shape-rendering:crispEdges}
+/* --- HUD --- */
+.plate{box-shadow:var(--bd3),4px 7px 0 0 var(--pxs)}
+#ctl{gap:12px}
+#ctl button{width:44px;height:44px;border:0;background:#fbf7ea;box-shadow:var(--bd),inset 0 -5px 0 0 #d9d4bd,inset 0 3px 0 0 #fff;color:var(--pxi)}
+#ctl button:active{transform:translateY(3px)}
+#ctl svg{width:22px;height:22px;fill:var(--pxi);stroke:none}
+#ctl #bSom.off svg{opacity:1}
+#ctl #bSom.off{background:#e3ddc3}
+#ctl #bSom.off svg{fill:#8d8f7c}
+#hudKm .pinhao::before,#hudInfo .pinhao::before{background:#efb88c;box-shadow:inset 0 -6px 0 0 #e7a465,inset 0 4px 0 0 #f7d3ae,0 -4px 0 0 #6b3418,0 4px 0 0 #6b3418,-4px 0 0 0 #6b3418,4px 0 0 0 #6b3418,4px 8px 0 0 var(--pxs)}
+#hudKm .pinhao,#hudInfo .pinhao{transform:none;filter:none;image-rendering:pixelated}
+#hudInfo .pinhao.rec,#hudInfo .pinhao.moe{transform:none}
+#hudInfo .pinhao.rec::before{transform:none}
+#hudKm .pinhao{width:176px;height:64px}
+#hudKm b{font:700 34px/1 var(--f-display)}
+#hudKm .pinhao small{font:700 16px/1 var(--f-display)}
+#hudInfo{gap:12px}
+#hudInfo .pinhao.rec{width:176px;height:44px;margin-right:6px}
+#hudInfo .pinhao.moe{width:150px;height:40px;margin-right:6px}
+#hudInfo .pinhao.rec span{font:600 14px/1.05 var(--f-display)}
+#hudInfo .pinhao.moe span{font:600 13px/1 var(--f-display)}
+#toast{font-family:var(--f-display);font-weight:700;letter-spacing:.02em;
+  text-shadow:3px 0 0 var(--pxi),-3px 0 0 var(--pxi),0 3px 0 var(--pxi),0 -3px 0 var(--pxi),3px 3px 0 var(--pxi),-3px 3px 0 var(--pxi),3px -3px 0 var(--pxi),-3px -3px 0 var(--pxi),0 6px 0 var(--pxi)}
+#toast .masc{filter:none;animation:masc 1.2s steps(2,end) infinite;image-rendering:pixelated}
+#toast.mid{font-size:44px}
+#alerta{background:#fbf7ea;border:0;border-left:0;box-shadow:var(--bd),-12px 0 0 -4px var(--orange),4px 8px 0 0 var(--pxs);padding:12px 14px 14px 18px;margin:0 4px}
+#alerta svg{width:52px;height:44px}
+#alerta b{font:700 17px/1.1 var(--f-display)}
+#alerta span{font:600 13px var(--f-display)}
+#alerta p{font:500 14px/1.3 var(--f-display)}
+#hint{background:#fbf7ea;box-shadow:var(--bd),inset 0 -5px 0 0 #d9d4bd,4px 8px 0 0 var(--pxs);font:600 14px/1.25 var(--f-display)}
+#hint svg{width:128px;height:48px}
+#hint .dedo{animation:dedo 1.4s steps(8,end) infinite}
+#skip{background:var(--pxi);color:#fff;box-shadow:var(--bd3);font:600 13px var(--f-display);padding:7px 14px}
+#flash{mix-blend-mode:screen}
+/* --- telas, cartões e botões --- */
+#overlay,#result,#pausa,#creditos,#cardView,#loja,#placar{font-family:var(--f-display)}
+.screen:not(.menu) .card{border:0;background:#fbf7ea;box-shadow:var(--bd),6px 12px 0 0 var(--pxs);width:min(calc(100% - 16px),520px);margin:8px}
+.card header{border-bottom:4px solid var(--pxi)}
+.screen:not(.menu) .card header{background:var(--lime);padding:16px 22px 12px}
+.card h1{font-family:var(--f-display);font-weight:700;letter-spacing:0;line-height:1.05;text-shadow:3px 3px 0 var(--pxi)}
+.screen:not(.menu) .card h1{color:#fff;font-size:clamp(26px,7vw,38px);text-shadow:3px 3px 0 var(--pxi)}
+.screen:not(.menu) .card h1 span{color:#fff}
+.card p,.card .meta,.cred,.keys{font-family:var(--f-display);font-weight:500}
+.card p{line-height:1.4}
+button.go,a.go,.screen:not(.menu) button.go,.mn-go{font-family:var(--f-display);font-weight:700;border:0;background:var(--lime);color:var(--pxi);
+  box-shadow:var(--bd),inset 0 -6px 0 0 #7f9418,inset 0 4px 0 0 #dcee75,4px 8px 0 0 var(--pxs);transition:none;margin:4px}
+button.go:hover,button.go:focus-visible,a.go[href]:hover,a.go:focus-visible,.mn-go:hover,.mn-go:focus-visible{background:#c4dc3a;outline:0;transform:none;box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -6px 0 0 #7f9418,inset 0 4px 0 0 #dcee75}
+button.go:active,.mn-go:active{transform:translateY(4px);box-shadow:var(--bd),inset 0 -2px 0 0 #7f9418,inset 0 4px 0 0 #dcee75}
+button.sec,.screen:not(.menu) button.sec{font-family:var(--f-display);font-weight:600;border:0;background:#fff;color:var(--pxi);
+  box-shadow:var(--bd),inset 0 -5px 0 0 #d9d4bd,4px 8px 0 0 var(--pxs);margin:4px}
+button.sec:hover,button.sec:focus-visible{background:#f1f6d6;outline:0;box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -5px 0 0 #d9d4bd}
+button.sec:active{transform:translateY(3px)}
+button.sec[aria-pressed="false"]{background:#e3ddc3;color:#6f7864}
+.acoes{gap:14px 10px}
+button.x{width:40px;height:40px;background:#fff;box-shadow:var(--bd3),inset 0 -4px 0 0 #d9d4bd;color:var(--pxi)}
+button.x svg{width:18px;height:18px;fill:var(--pxi);stroke:none}
+.soc .sb{background:var(--pxi);box-shadow:var(--bd3);font-family:var(--f-display);font-weight:600}
+.soc .sb[aria-disabled="true"]{background:#8d8f7c}
+.pw .row{box-shadow:var(--bd3);background:#fbf7ea}
+/* --- menu principal --- */
+#overlay.menu{--mn-ink:#14301f;background:#f2ecd3}
+.mn-titulo{font:700 clamp(34px,calc(var(--mn-w) * .105),64px)/1 var(--f-display);letter-spacing:0;text-wrap:balance;text-shadow:4px 4px 0 #b5cc2e}
+.mn-titulo span{color:#3d7a30;text-shadow:4px 4px 0 #14301f}
+.mn-sub{font:500 15px/1.35 var(--f-display);opacity:1}
+.mn-rec{font:600 13px/1 var(--f-display);background:#fff;box-shadow:var(--bd3);padding:8px 12px 8px 10px;margin:6px 0 2px 4px}
+.mn-rec::before{background:var(--lime);box-shadow:0 0 0 2px var(--pxi)}
+.mn-regua{border-width:4px}
+.mn-marca{height:6px}
+.mn-agua{background:var(--pxi)}
+.mn-agua::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px;image-rendering:pixelated;
+  background:repeating-linear-gradient(90deg,var(--pxi) 0 16px,transparent 16px 40px) 0 100%/100% 8px no-repeat,
+             repeating-linear-gradient(90deg,var(--pxi) 0 24px,transparent 24px 56px) 12px 0/100% 8px no-repeat;
+  animation:mn-mar-px 4s steps(10,end) infinite}
+@keyframes mn-mar-px{to{background-position:40px 100%,68px 0}}
+.mn-capi{animation:mn-boia 1.6s steps(2,end) infinite}
+@keyframes mn-boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#overlay.menu #loading{font:500 14px var(--f-display)}
+.mn-go{font:700 clamp(18px,calc(var(--mn-w) * .05),24px)/1 var(--f-display);padding:18px 20px;margin:4px 6px 10px 4px}
+.mn-links{gap:10px}
+.mn-links button{font:700 clamp(11px,calc(var(--mn-w) * .031),15px)/1 var(--f-display);height:52px;padding:0 4px;gap:5px;background:#f2ecd3;color:var(--pxi);border:0;
+  box-shadow:var(--bd),inset 0 -6px 0 0 #cfc8a8,4px 8px 0 0 rgba(0,0,0,.35);transition:none;margin:4px}
+.mn-links button svg{width:18px;height:18px;fill:var(--pxi);stroke:none}
+.mn-links button:hover,.mn-links button:focus-visible{background:#fff;box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -6px 0 0 #cfc8a8}
+.mn-links button:active{transform:translateY(4px);box-shadow:var(--bd),inset 0 -2px 0 0 #cfc8a8}
+#overlay.menu .pw .row{background:rgba(242,236,211,.12);box-shadow:var(--bd3)}
+#overlay.menu .pw .row[aria-expanded="true"]{background:#f2ecd3}
+#overlay.menu .pw b{font:600 12px/1.2 var(--f-display)}
+.pw-desc{font:500 14px/1.35 var(--f-display);box-shadow:var(--bd3);margin:4px}
+/* --- loja, placar e fim de corrida --- */
+.abas button{font:600 14px var(--f-display);border:0;background:#fff;color:var(--pxi);box-shadow:var(--bd3),inset 0 -4px 0 0 #d9d4bd;margin:3px}
+.abas button.on{background:var(--lime);box-shadow:var(--bd3),inset 0 -4px 0 0 #7f9418}
+.grade{gap:12px}
+.grade .item{border:0;background:#fff;box-shadow:var(--bd3),inset 0 -4px 0 0 #e7e2cb;margin:3px}
+.grade .item.usa{background:#eef6c8;box-shadow:var(--bd3),0 0 0 6px var(--lime),inset 0 -4px 0 0 #c9d98a}
+.grade .item.prev{background:#fff1de;box-shadow:var(--bd3),0 0 0 6px var(--orange)}
+.grade .item b{font:700 14px var(--f-display)}.grade .item small{font:500 12px var(--f-display);opacity:.85}
+.grade .sw{box-shadow:0 0 0 3px var(--pxi)}
+#lojaPrev{background:#eef3dc;box-shadow:var(--bd3)}
+.moedas,.moedas b,.moedas small{font-family:var(--f-display)}.moedas b{font-weight:700}
+.nuvem{border-top:4px dotted #cfc8a8}
+.envio input{font:600 16px var(--f-display);border:0;box-shadow:var(--bd3);background:#fff;padding:12px 14px;margin:3px}
+ol.placar{gap:8px}
+ol.placar li{background:#f4f0dc;box-shadow:var(--bd3);margin:3px;font-family:var(--f-display);font-weight:600}
+ol.placar li.eu{background:var(--lime);color:var(--pxi)}
+.screen:not(.menu)#result .envio{border:0;box-shadow:var(--bd);background:#fff;padding:4px;margin:4px}
+.screen:not(.menu)#result .envio #apelido{box-shadow:none;margin:0}
+.screen:not(.menu)#result .envio #enviaBtn{background:var(--lime);box-shadow:var(--bd3),inset 0 -4px 0 0 #7f9418;margin:3px 6px}
+.screen:not(.menu)#result .envio svg{fill:var(--pxi);stroke:none;width:20px;height:24px}
+.screen:not(.menu)#result .envio #apelido::placeholder{color:#7c8a73}
+#resCard{box-shadow:var(--bd3),4px 7px 0 0 var(--pxs)}
+#polaroids figure{box-shadow:var(--bd3),4px 7px 0 0 var(--pxs)}
+#cardView .cardbox img{box-shadow:var(--bd),6px 10px 0 0 rgba(0,0,0,.35)}
+.cardbox p{font-family:var(--f-display);font-weight:500}
+@media (prefers-reduced-motion:reduce){.mn-agua::before,.mn-capi,#toast .masc,#hint .dedo{animation:none}}
+
+/* --- legibilidade da tipografia pixel ---
+   suavização normal (a fonte de pixels em tamanhos quebrados ficava irregular sem ela), textos pequenos maiores e mais "pesados",
+   respiro entre letras e linhas, e cores com mais contraste */
+:root{--dim:#41603c}
+html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-smooth:auto;text-rendering:optimizeLegibility}
+#stage{letter-spacing:.02em;word-spacing:.06em;font-kerning:none;font-synthesis:none}
+#stage *{font-size-adjust:.56!important} /* a Jersey 10 é estreita: iguala a altura das letras (o atalho 'font:' zera essa propriedade, por isso o !important) */
+#stage p,#stage span,#stage b,#stage small,#stage button,#stage input,#stage a{hyphens:none;-webkit-hyphens:none;overflow-wrap:normal}
+.mn-titulo,.mn-titulo span{text-shadow:none;letter-spacing:.01em}
+.mn-titulo span{color:#3d8a2f}
+.mn-sub{font:600 17px/1.32 var(--f-display);max-width:min(26ch,calc(var(--mn-w) * .66));letter-spacing:.01em}
+.mn-capi{bottom:calc(52% - 44px)}
+.mn-rec{font:600 15px/1 var(--f-display);padding:9px 14px 9px 10px}
+.mn-go{font-size:clamp(19px,calc(var(--mn-w) * .052),25px)}
+.mn-links button{font:700 clamp(11px,calc(var(--mn-w) * .031),15px)/1 var(--f-display);letter-spacing:0;padding:0 3px;gap:4px}
+.mn-links button svg{width:14px;height:14px}
+#overlay.menu #loading{font:600 15px/1.3 var(--f-display)}
+#overlay.menu .pw b{font:600 13px/1.25 var(--f-display);letter-spacing:.01em}
+.pw-desc{font:600 15px/1.45 var(--f-display)}
+.card p{font-size:17px;line-height:1.5;font-weight:600;color:#14301f}
+.card .meta{font-size:15px;line-height:1.45;font-weight:600;color:#3b5a37}
+.card .hit{font-weight:700;color:#b52f2f}
+.card h1{letter-spacing:.02em}
+.screen:not(.menu) .card h1{font-size:clamp(28px,7.4vw,40px);text-shadow:3px 3px 0 #14301f}
+button.go,.mn-go,a.go{letter-spacing:.02em}
+button.sec,.screen:not(.menu) button.sec{font-size:16px;font-weight:700;letter-spacing:.02em}
+.acoes button{line-height:1.2}
+.cred{font-size:16px;line-height:1.5;font-weight:600}
+.cred .rot{font-size:13px;font-weight:700;letter-spacing:.1em}
+.soc .sb{font-size:15px;font-weight:700}
+.abas button{font-size:15px;font-weight:700}
+.grade .item b{font-size:15px;font-weight:700}
+.grade .item small{font-size:13px;font-weight:600;opacity:1;color:#3b5a37}
+.moedas small{font-size:13px;font-weight:600;opacity:1;color:#3b5a37}
+.moedas b{font-size:34px}
+#lojaDica{font:600 14px/1.35 var(--f-display);color:#a04d0a}
+ol.placar li{font-size:16px;font-weight:600}
+ol.placar .pos{opacity:1;color:#5b6f52}
+.envio input{font-size:17px;font-weight:600}
+.keys{font-size:15px;font-weight:600}
+/* HUD */
+#hudKm b{font:700 36px/1 var(--f-display);letter-spacing:.02em}
+#hudKm .pinhao small{font:700 17px/1 var(--f-display)}
+#hudInfo .pinhao.rec span{font:700 15px/1.05 var(--f-display);color:#4d230f}
+#hudInfo .pinhao.moe span{font:700 14px/1 var(--f-display);color:#4d230f}
+#hudKm .pinhao{color:#4d230f}
+#toast{font-weight:700;font-size:23px;letter-spacing:.03em;line-height:1.25}
+#toast.mid{font-size:48px}
+#alerta b{font-size:18px;font-weight:700}
+#alerta span{font-size:14px;font-weight:700;color:#41603c}
+#alerta p{font-size:15px;font-weight:600;line-height:1.35;color:#14301f}
+#hint{font:700 15px/1.3 var(--f-display)}
+#skip{font:700 14px var(--f-display)}
+
 </style>
 
 <div id="stage">
 <canvas id="gl"></canvas>
 
 <div class="hud" id="ctl">
-  <button id="bPause" aria-label="Pausar"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg></button>
-  <button id="bSom" aria-label="Desligar som"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path class="onda1" d="M13 7.5a3.5 3.5 0 0 1 0 5" fill="none" stroke-width="1.8"/><path class="onda2" d="M15.2 5.2a6.6 6.6 0 0 1 0 9.6" fill="none" stroke-width="1.8"/></svg></button>
+  <button id="bPause" aria-label="Pausar"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg></button>
+  <button id="bSom" aria-label="Desligar som"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="4" width="4" height="4"/><rect x="4" y="3" width="1" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="6" y="1" width="1" height="10"/><g class="onda1"><rect x="8" y="4" width="1" height="4"/></g><g class="onda2"><rect x="10" y="2" width="1" height="8"/></g></svg></button>
 </div>
 <div class="hud" id="wavefx"></div>
-<div class="hud" id="hint" hidden><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 20h48M8 20l7-6M8 20l7 6M56 20l-7-6M56 20l-7 6" fill="none" stroke="#1e5e34" stroke-width="3" stroke-linecap="round"/><circle class="dedo" cx="32" cy="20" r="6" fill="#f39a2b" stroke="#fff" stroke-width="2"/></svg><span>Deslize para os lados para trocar de faixa</span></div>
+<div class="hud" id="hint" hidden><svg class="px" viewBox="0 0 32 12" aria-hidden="true"><g fill="#14301f"><rect x="5" y="5" width="22" height="2"/><rect x="1" y="5" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="3" y="7" width="2" height="2"/><rect x="29" y="5" width="2" height="2"/><rect x="27" y="3" width="2" height="2"/><rect x="27" y="7" width="2" height="2"/></g><g class="dedo"><rect x="12" y="2" width="8" height="8" fill="#fff"/><rect x="13" y="3" width="6" height="6" fill="#f39a2b"/></g></svg><span>Deslize para os lados para trocar de faixa</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="hudKm" hidden><div class="pinhao"><b id="kmNow">0,0</b><small>km</small></div></div>
 <div class="hud" id="hudInfo" hidden><div class="pinhao rec"><span id="kmRec">primeira corrida</span></div><div class="pinhao moe"><span id="hudMoe">0 pinhões</span></div></div>
-<div class="hud" id="alerta" role="alert" aria-hidden="true"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 3 L45 40 H3 Z" fill="#f2c230" stroke="#f2c230" stroke-width="5" stroke-linejoin="round"/><rect x="21.6" y="14" width="4.8" height="15" rx="2.4" fill="#1e3a2e"/><circle cx="24" cy="34.5" r="2.7" fill="#1e3a2e"/></svg><div><div class="al-top"><b>Alerta de Apagão</b><span id="alertaHora"></span></div><p>A luz vai cair. Liga o farol!</p></div></div>
+<div class="hud" id="alerta" role="alert" aria-hidden="true"><svg class="px" viewBox="0 0 14 12" aria-hidden="true"><rect x="6" y="0" width="2" height="1" fill="#f2c230"/><rect x="6" y="1" width="2" height="1" fill="#f2c230"/><rect x="5" y="2" width="4" height="1" fill="#f2c230"/><rect x="5" y="3" width="4" height="1" fill="#f2c230"/><rect x="4" y="4" width="6" height="1" fill="#f2c230"/><rect x="4" y="5" width="6" height="1" fill="#f2c230"/><rect x="3" y="6" width="8" height="1" fill="#f2c230"/><rect x="3" y="7" width="8" height="1" fill="#f2c230"/><rect x="2" y="8" width="10" height="1" fill="#f2c230"/><rect x="2" y="9" width="10" height="1" fill="#f2c230"/><rect x="1" y="10" width="12" height="1" fill="#f2c230"/><rect x="1" y="11" width="12" height="1" fill="#f2c230"/><rect x="6" y="4" width="2" height="4" fill="#1e3a2e"/><rect x="6" y="9" width="2" height="1" fill="#1e3a2e"/></svg><div><div class="al-top"><b>Alerta de Apagão</b><span id="alertaHora"></span></div><p>A luz vai cair. Liga o farol!</p></div></div>
 <div class="hud" id="flash"></div>
 <div class="hud" id="skip" hidden>Toque para pular</div>
 <div id="botHud" hidden></div>
@@ -292,18 +478,18 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
 <div id="overlay" class="screen menu">
   <div class="mn-ar">
     <h1 class="mn-titulo">Sobreviva a <span>Curitiba!</span></h1>
-    <p class="mn-sub">Fuja da onda para curtir o fim de semana num lugar seco.</p>
+    <p class="mn-sub">O super El Niño chegou e a prefeitura não fez nada! Fuja da enchente para sobreviver mais um dia!</p>
     <p class="mn-rec" id="best"></p>
   </div>
   <div class="mn-regua" aria-hidden="true"><i class="mn-marca" id="mnMarca" hidden></i></div>
   <img class="mn-capi" id="mnCapi" alt="">
   <div class="mn-agua">
-    <svg class="mn-onda" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q25 2 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 T450 12 T500 12 V24 H0Z"/></svg>
+    
     <div class="mn-regua agua" aria-hidden="true"></div>
     <div class="mn-miolo">
       <div id="loading">Esperando o Ligeirinho (pode demorar)…</div>
       <button class="mn-go" id="start" hidden>Salve-se quem puder!</button>
-      <div class="mn-links"><button id="lojaBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>Lojinha</button><button id="placarBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3" fill="none" stroke-width="2"/><path d="M10 14h4v3h2v3H8v-3h2z"/></svg>Placar</button><button id="credBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Créditos</button></div>
+      <div class="mn-links"><button id="lojaBtn"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="1"/><rect x="4" y="1" width="1" height="2"/><rect x="7" y="1" width="1" height="2"/><rect x="1" y="3" width="10" height="8"/></svg>Lojinha</button><button id="placarBtn"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="0" width="6" height="5"/><rect x="1" y="1" width="2" height="1"/><rect x="1" y="2" width="1" height="2"/><rect x="9" y="1" width="2" height="1"/><rect x="10" y="2" width="1" height="2"/><rect x="5" y="5" width="2" height="3"/><rect x="3" y="8" width="6" height="1"/><rect x="2" y="9" width="8" height="2"/></svg>Placar</button><button id="credBtn"><svg class="px" viewBox="0 0 8 6" aria-hidden="true"><rect x="1" y="0" width="2" height="1"/><rect x="5" y="0" width="2" height="1"/><rect x="0" y="1" width="8" height="2"/><rect x="1" y="3" width="6" height="1"/><rect x="2" y="4" width="4" height="1"/><rect x="3" y="5" width="2" height="1"/></svg>Créditos</button></div>
       <div class="pw" id="pw" role="list"></div>
       <p class="pw-desc" id="pwDesc" aria-live="polite" hidden></p>
     </div>
@@ -317,7 +503,7 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
 </div>
 <div id="creditos" class="screen" hidden>
   <div class="card">
-    <header class="hx"><h1>Créditos</h1><button class="x" id="credVoltar" aria-label="Fechar créditos"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+    <header class="hx"><h1>Créditos</h1><button class="x" id="credVoltar" aria-label="Fechar créditos"><svg class="px" viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="1" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="1" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="0" y="9" width="2" height="2"/></svg></button></header>
     <div class="body">
       <div class="soc" role="list">
         <a class="sb" role="listitem" href="https://www.instagram.com/mathmath.zip/" target="_blank" rel="noopener" aria-label="Matheus dos Anjos no Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2"/></svg><span>Matheus dos Anjos</span></a>
@@ -340,7 +526,7 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
 </div>
 <div id="loja" class="screen" hidden>
   <div class="card">
-    <header class="hx"><h1>Lojinha</h1><button class="x" id="lojaFecha" aria-label="Fechar lojinha"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+    <header class="hx"><h1>Lojinha</h1><button class="x" id="lojaFecha" aria-label="Fechar lojinha"><svg class="px" viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="1" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="1" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="0" y="9" width="2" height="2"/></svg></button></header>
     <div class="body">
       <div class="lojatopo"><img id="lojaPrev" alt="Sua capivara com a roupa escolhida"><p class="moedas"><b id="lojaMoedas">0</b> pinhões<br><small>3 por km e 10 por pinhão pego</small></p></div>
       <div class="abas" id="lojaAbas" role="tablist"></div>
@@ -351,7 +537,7 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
 </div>
 <div id="placar" class="screen" hidden>
   <div class="card">
-    <header class="hx"><h1>Placar</h1><button class="x" id="placarFecha" aria-label="Fechar placar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+    <header class="hx"><h1>Placar</h1><button class="x" id="placarFecha" aria-label="Fechar placar"><svg class="px" viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="1" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="1" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="0" y="9" width="2" height="2"/></svg></button></header>
     <div class="body"><ol class="placar" id="placarLista"></ol></div>
   </div>
 </div>
@@ -366,7 +552,7 @@ body:has(#pausa:not([hidden])) #ctl{z-index:11}
       <div id="polaroids" hidden></div>
       <p class="meta" id="fotoDica" hidden>Toque na foto que vai para o card dos stories.</p>
       <img id="resCard" alt="Card com a sua distância e pontuação">
-      <div class="envio" id="placarEnvio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><input id="apelido" maxlength="16" placeholder="Seu apelido" autocomplete="nickname" aria-label="Apelido para o placar"><button class="sec" id="enviaBtn">Enviar<span class="longo"> pro placar</span></button></div>
+      <div class="envio" id="placarEnvio" hidden><svg class="px" viewBox="0 0 10 12" aria-hidden="true"><rect x="3" y="0" width="4" height="4"/><rect x="1" y="5" width="8" height="2"/><rect x="0" y="7" width="10" height="5"/></svg><input id="apelido" maxlength="16" placeholder="Seu apelido" autocomplete="nickname" aria-label="Apelido para o placar"><button class="sec" id="enviaBtn">Enviar<span class="longo"> pro placar</span></button></div>
       <div class="acoes"><button class="go" id="retry">Jogar de novo</button><button class="sec" id="resMenu">Voltar ao menu principal</button><button class="sec" id="shareBtn">Compartilhar nos stories</button><button class="sec" id="lojaRes">Lojinha</button></div>
     </div>
   </div>
@@ -472,10 +658,11 @@ const canvas = $('gl');
 const stageEl = $('stage');
 const SW = () => stageEl.clientWidth || innerWidth, SH = () => stageEl.clientHeight || innerHeight;
 const renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'high-performance'});
-const PS2_H = 560; // altura interna baixa, para o visual de PS2
+// resolução interna: 720 linhas (720p), esticada sem suavizar; no PS2 original eram 480 (basta trocar PS2_H)
+const PS2_H = 720;
 // QUAL é a escala de resolução adaptativa: cai quando o aparelho não segura o ritmo e volta quando sobra folga
 let QUAL = 1;
-const ps2Ratio = () => Math.min(devicePixelRatio, 1.5) * QUAL; // sem o filtro PS2: resolução normal
+const ps2Ratio = () => Math.min(devicePixelRatio, PS2_H / Math.max(1, SH())) * QUAL; // a resolução adaptativa só reduz ainda mais
 renderer.setPixelRatio(ps2Ratio());
 renderer.setSize(SW(), SH());
 renderer.toneMapping = THREE.NoToneMapping;
@@ -2008,6 +2195,51 @@ function casaraoLugar() {
   CASARAO_POS = {sem: TRK.semente, v: achou};
   return achou;
 }
+// ---------- o parque de diversões do Barigui (o mesmo da abertura): roda-gigante girando e kamikaze balançando ----------
+let DIV_POS = {sem: null, v: null};
+function diversoesLugar() {
+  if (DIV_POS.sem === TRK.semente) return DIV_POS.v;
+  let achou = null;
+  const cas = casaraoLugar(), alts = new Map(), altDe = s => { const k = Math.floor(s / CHUNK); if (!alts.has(k)) alts.set(k, relevoDoPedaco(k * CHUNK, k * CHUNK + CHUNK)); return alts.get(k); };
+  busca: for (const s of [330, 380, 290, 250, 420, 200]) for (const lado of [-1, 1]) for (const off of [75, 90, 62, 105]) {
+    const [x, z] = trackAt(s, lado * off), alt = altDe(s);
+    if (cas && Math.hypot(x - cas.x, z - cas.z) < 90) continue;
+    let ok = true;
+    for (const [lx, lz] of [[0, 0], [-24, -30], [24, -30], [0, -40], [-36, -10], [36, -10], [0, 14]]) {
+      if (alt(x + lx, z + lz) < 0.7 || routeNear(x + lx, z + lz) < 30) { ok = false; break; }
+    }
+    if (ok) { achou = {x, z, s, h: alt(x, z), yaw: hash(s * 1.7 + lado) * 6.3}; break busca; }
+  }
+  DIV_POS = {sem: TRK.semente, v: achou};
+  return achou;
+}
+// não planta árvore nem põe bicho em cima das construções do parque
+function naObraDoParque(x, z) {
+  const c = CASARAO_POS.v, d = DIV_POS.v;
+  return !!((c && Math.hypot(x - c.x, z - c.z) < 32) || (d && Math.hypot(x - d.x, z - d.z) < 44));
+}
+function montaDiversoes(ch, d, keep) {
+  const g = new THREE.Group(); g.position.set(d.x, Math.max(0.3, d.h) - 0.1, d.z); g.rotation.y = d.yaw; g.scale.setScalar(1.2);
+  const rg = new THREE.Group(); rg.position.set(-20, 0, -30); rg.rotation.y = 0.45; g.add(rg);
+  rg.add(new THREE.Mesh(GEO.rg_base, VC));
+  const roda = new THREE.Mesh(GEO.rg_roda, VC); roda.position.set(0, 14, 0); rg.add(roda);
+  const gond = new THREE.InstancedMesh(GEO.rg_gondola, VC, 16), gc = [0xf2c230, 0xb5cc2e, 0xf39a2b, 0xffffff];
+  for (let k = 0; k < 16; k++) gond.setColorAt(k, new THREE.Color(gc[k % 4]));
+  gond.frustumCulled = false; rg.add(gond);
+  const pd = new THREE.Group(); pd.position.set(22, 0, -26); pd.rotation.y = -0.5; g.add(pd);
+  pd.add(new THREE.Mesh(GEO.pend_base, VC));
+  const braco = new THREE.Mesh(GEO.pend_braco, VC); braco.position.set(0, 20, 0); pd.add(braco);
+  keep(g); (ch.divs = ch.divs || []).push({roda, gond, braco, ph: d.s * 0.37});
+}
+const divM = new THREE.Matrix4();
+function animaDiversoes(t) {
+  for (const ch of chunks.values()) if (ch.divs) for (const d of ch.divs) {
+    const ang = t * 0.3 + d.ph; d.roda.rotation.z = ang;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + ang; divM.makeTranslation(Math.cos(a) * 12, 14 + Math.sin(a) * 12, 0); d.gond.setMatrixAt(k, divM); }
+    d.gond.instanceMatrix.needsUpdate = true;
+    d.braco.rotation.z = Math.sin(t * 1.1 + d.ph) * 1.05;
+  }
+}
 // capivaras pastando (e uns patos) no gramado do parque, em grupinhos perto da água
 function gramadoDoParque(ch, s0, s1, alt, keep) {
   const a = Math.max(s0, 20), b = Math.min(s1, MUNDO.PARQUE_FIM - 10); if (b <= a) return;
@@ -2018,7 +2250,7 @@ function gramadoDoParque(ch, s0, s1, alt, keep) {
     const [cx, cz] = trackAt(entre(a, b), (R() < .5 ? -1 : 1) * entre(14, 55)), n = 3 + Math.floor(R() * 4);
     for (let i = 0; i < n; i++) {
       const x = cx + entre(-6, 6), z = cz + entre(-6, 6), h = alt(x, z), pato = R() < .25;
-      if (h < 0.5 || routeNear(x, z) < 11 || insideAny(x, z, 1) || (CASARAO_POS.v && Math.hypot(x - CASARAO_POS.v.x, z - CASARAO_POS.v.z) < 28)) continue;
+      if (h < 0.5 || routeNear(x, z) < 11 || insideAny(x, z, 1) || naObraDoParque(x, z)) continue;
       q.setFromAxisAngle(UP, R() * 6.3); const sc = pato ? 1.1 : 1.1 + R() * .4;
       M.compose(new THREE.Vector3(x, h - 0.3, z), q, new THREE.Vector3(sc, sc, sc)); lista[pato ? 'pato' : 'capivara_enfeite'].push(M.clone());
     }
@@ -2066,14 +2298,15 @@ const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: fa
 function cidadeDoPedaco(k, ch, s0, s1, keep) {
   marcoDoPedaco(k, ch, s0, keep);
   const alt = s0 < MUNDO.PARQUE_FIM ? relevoDoPedaco(s0, s1) : null;
-  const cas = alt ? casaraoLugar() : null;
+  const cas = alt ? casaraoLugar() : null, div = alt ? diversoesLugar() : null;
+  if (div && div.s >= s0 && div.s < s1) montaDiversoes(ch, div, keep);
   if (cas && cas.s >= s0 && cas.s < s1) { // o prédio do parque, de frente para a pista
     const m = new THREE.Mesh(casaraoGeo(), VC); m.position.set(cas.x, Math.max(0.3, cas.h) - 0.1, cas.z); m.rotation.y = cas.rot; m.scale.setScalar(1.15); keep(m);
   }
   if (alt) morrinhos(ch, s0, s1, alt, keep);
   const t = {pos: [], nor: [], inf: [], neo: []};
   const registra = col => { if (col) ch.colisores.push(poeColisor(col)); return col; };
-  const arvores = [], cabeArvore = (x, z, copa) => routeNear(x, z) >= 12.5 && !nearLandmark(x, z, 4) && !insideAny(x, z, copa) && (!alt || alt(x, z) > 0.4) && !(cas && Math.hypot(x - cas.x, z - cas.z) < 32);
+  const arvores = [], cabeArvore = (x, z, copa) => routeNear(x, z) >= 12.5 && !nearLandmark(x, z, 4) && !insideAny(x, z, copa) && (!alt || alt(x, z) > 0.4) && !naObraDoParque(x, z);
   const travessas = MUNDO.loteia({
     semente: TRK.semente, k, s0, s1, trackAt, viradas: TRK.viradas, serve: terrenoLivre,
     aceita: (cantos, altura, i) => registra(predioComFormato(t, cantos, altura, i)),
@@ -3474,67 +3707,81 @@ function heroShot(S = 640, capiGeo = null, opt = {}) {
   for (let y = 0; y < S; y++) img.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
   cx.putImageData(img, 0, 0); return cv;
 }
-// a foto escolhida pelo jogador, desenhada como polaroid dentro do card
+// ---------- card de compartilhamento: o mesmo estilo pixel do menu e do HUD ----------
+// fonte de pixels, cantos com "dentes", sombras duras, régua e ondas de quadradinhos; a capivara e as fotos são desenhadas em baixa
+// resolução e esticadas sem suavizar, para os pixels aparecerem
+const PX_FONTE = '"Jersey 10", "Pixelify Sans", ui-monospace, Menlo, Consolas, monospace';
+const PX_K = 1.24; // a Jersey 10 é mais estreita: as letras do card são desenhadas um pouco maiores
+const nr = (g, x, y, w, h, n = 8) => { g.fillRect(x + n, y, w - 2 * n, h); g.fillRect(x, y + n, w, h - 2 * n); }; // retângulo sem os cantos (um "pixel" de corte)
+const caixaPx = (g, x, y, w, h, fill, linha, t = 6, n = 8) => { g.fillStyle = linha; nr(g, x - t, y - t, w + 2 * t, h + 2 * t, n + t); g.fillStyle = fill; nr(g, x, y, w, h, n); };
+// a foto escolhida pelo jogador, como uma moldura de pixels (reta, para as bordas ficarem nítidas)
 function polaroidNoCard(g, foto, x, y, w, ang, fonte) {
-  const b = w * 0.055, foot = w * 0.17, h = w - 2 * b + b + foot;
-  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(ang);
-  g.shadowColor = 'rgba(0,0,0,.32)'; g.shadowBlur = 36; g.shadowOffsetY = 16; g.fillStyle = '#fff'; g.fillRect(-w / 2, -h / 2, w, h);
-  g.shadowColor = 'transparent'; g.drawImage(foto.cv, -w / 2 + b, -h / 2 + b, w - 2 * b, w - 2 * b);
-  g.fillStyle = '#1d4a3c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${Math.round(w * 0.065)}px ${fonte}`; g.fillText(legendaFoto(foto), 0, h / 2 - foot / 2);
+  const b = w * 0.05, foot = w * 0.17, h = w + foot - b;
+  g.save(); g.imageSmoothingEnabled = false;
+  g.fillStyle = 'rgba(20,48,31,.32)'; nr(g, x + 14, y + 16, w, h, 8);
+  caixaPx(g, x, y, w, h, '#fff', '#14301f', 6, 8);
+  g.drawImage(foto.cv, x + b, y + b, w - 2 * b, w - 2 * b);
+  g.fillStyle = '#14301f'; g.fillRect(x + b - 4, y + b - 4, w - 2 * b + 8, 4); g.fillRect(x + b - 4, y + w - b, w - 2 * b + 8, 4);
+  g.fillStyle = '#14301f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(w * 0.07 * PX_K)}px ${fonte}`; g.fillText(legendaFoto(foto), x + w / 2, y + h - foot / 2 + b / 2);
   g.restore();
 }
 const legendaFoto = f => `Curitiba, km ${f.km.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}`;
 async function makeCard(km, score, rec, foto) {
-  // estética do menu: papel, cheia, régua de nível, letra arredondada; acima de 100 km vira o card de férias
-  const BS = 'Nunito, "Arial Rounded MT Bold", sans-serif';
-  try { await Promise.all([document.fonts.load(`900 200px ${BS}`), document.fonts.load(`800 40px ${BS}`), document.fonts.load(`700 24px ${BS}`)]); } catch (e) {}
+  const BS = PX_FONTE;
+  try { await Promise.all([document.fonts.load(`700 ${Math.round(200 * PX_K)}px ${BS}`), document.fonts.load(`600 ${Math.round(40 * PX_K)}px ${BS}`), document.fonts.load(`500 ${Math.round(24 * PX_K)}px ${BS}`)]); } catch (e) {}
   const W = 1080, H = 1920, M = 80, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.imageSmoothingEnabled = false;
   const nf = (v, d = 1) => v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const FER = km >= 100;
-  const [PAPER, INK, LIME, ORANGE, LEAF] = FER ? ['#ffe6c2', '#0b5f6a', '#ff5c8a', '#ffb000', '#ff5c8a'] : ['#eee8d5', '#1d4a3c', '#b5cc2e', '#f0892a', '#5a9a4a'];
+  const [PAPER, INK, LIME, ORANGE, LEAF] = FER ? ['#ffe6c2', '#0b5f6a', '#ff5c8a', '#ffb000', '#ff5c8a'] : ['#f2ecd3', '#14301f', '#b5cc2e', '#f0892a', '#5a9a4a'];
   const link = GAME_URL.replace('https://', '').replace(/\/$/, '');
+  // diminui a letra até o texto caber na largura
+  const cabe = (s, max, size, peso = 700) => { size = Math.round(size * PX_K); g.font = `${peso} ${size}px ${BS}`; while (g.measureText(s).width > max && size > 24) { size -= 2; g.font = `${peso} ${size}px ${BS}`; } return size; };
   // cabeçalho comum: "Fugi da enchente por:", os km com 3 casas e o destino
   const cabecalho = col => {
     g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = col;
-    g.font = `900 64px ${BS}`; g.fillText('Fugi da enchente por:', M - 2, 290);
+    cabe('Fugi da enchente por:', W - 2 * M, 62); g.fillText('Fugi da enchente por:', M - 2, 290);
     // o selo de recorde fica na linha dos km, à direita; o número diminui o quanto precisar para não encostar nele
-    g.font = `900 34px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 48;
-    g.font = `900 84px ${BS}`; const vaga = rec ? W - 2 * M - rw - 28 - 10 - g.measureText('km').width : 700;
-    const num = nf(km, 3); let fs = 200; g.font = `900 ${fs}px ${BS}`; while (g.measureText(num).width > Math.min(700, vaga) && fs > 90) { fs -= 4; g.font = `900 ${fs}px ${BS}`; }
-    g.fillText(num, M - 8, 500); const nw = g.measureText(num).width; g.font = `900 84px ${BS}`; g.fillText('km', M + nw + 10, 500);
-    if (rec) { const sv = g.fillStyle; g.font = `900 34px ${BS}`; g.fillStyle = ORANGE; rr(W - M - rw, 438, rw, 64, 32); g.fill(); g.fillStyle = FER ? '#0b5f6a' : '#fff'; g.textBaseline = 'middle'; g.fillText(selo, W - M - rw + 24, 471); g.textBaseline = 'alphabetic'; g.fillStyle = sv; }
-    g.font = `800 44px ${BS}`; g.fillText(FER ? 'De férias: do Barigui até' : 'Dava pra ir do Barigui até', M, 588);
-    g.font = `900 74px ${BS}`; const dn = destinoNome(km); g.fillText(dn.charAt(0).toUpperCase() + dn.slice(1), M - 2, 670);
+    g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 52;
+    g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; const vaga = rec ? W - 2 * M - rw - 28 - 10 - g.measureText('km').width : 700;
+    const num = nf(km, 3); let fs = Math.round(200 * PX_K); g.font = `700 ${fs}px ${BS}`; while (g.measureText(num).width > Math.min(700, vaga) && fs > 90) { fs -= 4; g.font = `700 ${fs}px ${BS}`; }
+    g.fillText(num, M - 8, 500); const nw = g.measureText(num).width; g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; g.fillText('km', M + nw + 10, 500);
+    if (rec) { const sv = g.fillStyle; caixaPx(g, W - M - rw, 436, rw, 62, ORANGE, col, 5, 8); g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; g.fillStyle = FER ? '#0b5f6a' : '#14301f'; g.textBaseline = 'middle'; g.fillText(selo, W - M - rw + 26, 468); g.textBaseline = 'alphabetic'; g.fillStyle = sv; }
+    g.fillStyle = col; cabe(FER ? 'De férias: do Barigui até' : 'Dava pra ir do Barigui até', W - 2 * M, 44, 600); g.fillText(FER ? 'De férias: do Barigui até' : 'Dava pra ir do Barigui até', M, 588);
+    const dn = destinoNome(km), dnome = dn.charAt(0).toUpperCase() + dn.slice(1); cabe(dnome, W - 2 * M, 72); g.fillText(dnome, M - 2, 670);
   };
-  // rodapé comum: título do jogo, chamada e o link numa pílula
+  // rodapé comum: título do jogo, chamada e o link numa placa
   const rodape = (y0, col, pill, pillTxt, titulo) => {
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.font = `900 88px ${BS}`; g.fillStyle = col; const a = titulo + ' a '; g.fillText(a, M - 3, y0);
-    g.fillStyle = LIME; g.fillText('Curitiba!', M - 3 + g.measureText(a).width, y0);
-    g.fillStyle = col; g.font = `800 46px ${BS}`; g.fillText('Jogue também:', M, y0 + 84);
-    let lf = 46; g.font = `900 ${lf}px ${BS}`; while (g.measureText(link).width + 64 > W - 2 * M && lf > 28) { lf -= 2; g.font = `900 ${lf}px ${BS}`; } const lw = g.measureText(link).width + 64;
-    g.fillStyle = pill; rr(M, y0 + 116, lw, 84, 42); g.fill();
+    const tit = titulo + ' a Curitiba!', ts = cabe(tit, W - 2 * M, 88); g.font = `700 ${ts}px ${BS}`;
+    g.fillStyle = col; const a = titulo + ' a '; g.fillText(a, M - 3, y0);
+    g.fillStyle = FER ? LIME : '#c9de3d'; g.fillText('Curitiba!', M - 3 + g.measureText(a).width, y0);
+    g.fillStyle = col; g.font = `600 ${Math.round(44 * PX_K)}px ${BS}`; g.fillText('Jogue também:', M, y0 + 84);
+    const lf = cabe(link, W - 2 * M - 64, 44, 700); g.font = `700 ${lf}px ${BS}`; const lw = g.measureText(link).width + 64;
+    caixaPx(g, M, y0 + 116, lw, 84, pill, col === INK ? INK : LIME, 6, 10);
     g.fillStyle = pillTxt; g.textBaseline = 'middle'; g.fillText(link, M + 32, y0 + 160); g.textBaseline = 'alphabetic';
   };
+  // moldura de pixels em volta do card (os cantos ficam sem o quadradinho, como nas placas do jogo)
+  const moldura = col => { g.fillStyle = col; g.fillRect(40, 28, W - 80, 12); g.fillRect(40, H - 40, W - 80, 12); g.fillRect(28, 40, 12, H - 80); g.fillRect(W - 40, 40, 12, H - 80); };
 
   if (FER) {
     // praia ao pôr do sol: céu de areia, sol listrado no horizonte, mar e areia; a capivara numa cadeira de praia
     g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
-    const HZ = 1060;
-    g.fillStyle = '#ffb347'; g.beginPath(); g.arc(W / 2 + 140, HZ, 300, Math.PI, 0); g.fill();
-    g.fillStyle = PAPER; for (let k = 0; k < 6; k++) g.fillRect(W / 2 - 180, HZ - 150 + k * 26, 640, 6 + k * 2.5);
+    const HZ = 1060, SX = W / 2 + 140;
+    g.fillStyle = '#ffb347'; for (let r = 0; r < 15; r++) { const hw = Math.sqrt(300 * 300 - (20 * (r + 0.5)) ** 2); g.fillRect(Math.round((SX - hw) / 20) * 20, HZ - 20 * (r + 1), Math.round(hw * 2 / 20) * 20, 20); }
+    g.fillStyle = PAPER; for (let k = 0; k < 6; k++) g.fillRect(W / 2 - 180, HZ - 150 + k * 26, 640, 6 + k * 3);
     g.fillStyle = INK; g.fillRect(0, HZ, W, 230);
-    g.strokeStyle = 'rgba(255,230,194,.35)'; g.lineWidth = 6; g.lineCap = 'round';
-    for (let k = 0; k < 4; k++) { g.beginPath(); const y = HZ + 40 + k * 46; for (let x = 40 + (k % 2) * 60; x < W - 40; x += 180) { g.moveTo(x, y); g.quadraticCurveTo(x + 30, y - 12, x + 60, y); } g.stroke(); }
-    g.fillStyle = '#f3cf8e'; g.beginPath(); g.moveTo(0, HZ + 230); for (let x = 0; x <= W; x += 30) g.lineTo(x, HZ + 230 + Math.sin(x / 70) * 8); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,230,194,.4)';
+    for (let k = 0; k < 4; k++) { const y = HZ + 40 + k * 46; for (let x = 40 + (k % 2) * 60; x < W - 80; x += 180) { g.fillRect(x, y, 40, 8); g.fillRect(x + 40, y - 8, 40, 8); } }
+    g.fillStyle = '#f3cf8e'; for (let x = 0; x < W; x += 40) g.fillRect(x, HZ + 230 + Math.round(Math.sin(x / 70) * 8 / 8) * 8, 40, H);
     cabecalho(INK);
-    if (foto) polaroidNoCard(g, foto, W / 2 - 280, 735, 560, -0.06, BS);
+    if (foto) polaroidNoCard(g, foto, W / 2 - 280, 735, 560, 0, BS);
     else try {
-      g.drawImage(heroShot(640, null, {soJet: true}), -20, 820, 620, 620); // o jet ski da skin, estacionado no mar
-      const S = 740; g.drawImage(feriasShot(S), W / 2 - S / 2 + 100, 1420 - S, S, S);
+      g.drawImage(heroShot(155, null, {soJet: true}), -20, 820, 620, 620); // o jet ski da skin, estacionado no mar
+      const S = 740; g.drawImage(feriasShot(185), W / 2 - S / 2 + 100, 1420 - S, S, S);
     } catch (e) {}
     rodape(1470, INK, INK, PAPER, 'Sobrevivi');
+    moldura(INK);
     return c;
   }
 
@@ -3543,35 +3790,39 @@ async function makeCard(km, score, rec, foto) {
   const level = yOf(km);
   g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
   g.fillStyle = INK; g.fillRect(0, level, W, H - level);
+  // a água termina em dentes de pixel, como a onda do menu
+  g.fillStyle = INK; for (let x = 0; x < W; x += 80) { g.fillRect(x, level - 16, 40, 16); g.fillRect(x + 20, level - 32, 24, 16); }
   const dual = fn => {
-    g.save(); g.beginPath(); g.rect(0, 0, W, level); g.clip(); fn(INK); g.restore();
+    g.save(); g.beginPath(); g.rect(0, 0, W, level - 32); g.clip(); fn(INK); g.restore();
     g.save(); g.beginPath(); g.rect(0, level, W, H - level); g.clip(); fn(PAPER); g.restore();
   };
   const GX = W - M - 76, GW = 76;
   dual(col => {
-    g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 5; rr(GX, Y1 - 20, GW, Y0 - Y1 + 40, 18); g.stroke();
-    g.save(); rr(GX, Y1 - 20, GW, Y0 - Y1 + 40, 18); g.clip();
-    for (let y = Y1 - 20, k = 0; y < Y0 + 20; y += 14, k++) if (k % 2 === 0) g.fillRect(GX, y, GW * (k % 10 === 0 ? 1 : 0.42), 7);
-    g.restore();
+    g.fillStyle = col;
+    g.fillRect(GX, Y1 - 20, GW, 8); g.fillRect(GX, Y1 - 20, 8, Y0 - Y1 + 40); g.fillRect(GX + GW - 8, Y1 - 20, 8, Y0 - Y1 + 40); g.fillRect(GX, Y0 + 12, GW, 8);
+    for (let y = Y1 - 12, k = 0; y < Y0 + 12; y += 16, k++) if (k % 2 === 0) g.fillRect(GX + 8, y, (GW - 16) * (k % 10 === 0 ? 1 : 0.42), 8);
   });
   const MARK = [[1.5, 'Torre Panorâmica'], [2.6, 'Bosque Alemão'], [3.7, 'Rua XV'], [5.1, 'Ópera de Arame'], [7.2, 'Jardim Botânico'],
     [18, 'Aeroporto'], [22.6, 'Campo Largo'], [48, 'Morretes'], [81, 'Paranaguá']];
   dual(col => {
     g.fillStyle = col; g.textAlign = 'right'; g.textBaseline = 'middle';
     for (const [k, n] of MARK) {
-      const y = yOf(k); if (Math.abs(y - level) < 20) continue;
-      g.font = `800 26px ${BS}`; g.fillText(n, GX - 120, y);
-      g.font = `700 21px ${BS}`; g.globalAlpha = 0.6; g.fillText(nf(k, k < 10 ? 1 : 0), GX - 30, y); g.globalAlpha = 1;
-      rr(GX - 22, y - 2, 16, 4, 2); g.fill();
+      const y = yOf(k); if (Math.abs(y - level) < 44) continue;
+      g.font = `700 ${Math.round(28 * PX_K)}px ${BS}`; g.fillText(n, GX - 120, y);
+      g.font = `600 ${Math.round(22 * PX_K)}px ${BS}`; g.globalAlpha = 0.7; g.fillText(nf(k, k < 10 ? 1 : 0), GX - 36, y); g.globalAlpha = 1;
+      g.fillRect(GX - 24, y - 3, 16, 6);
     }
   });
-  g.fillStyle = LIME; rr(-10, level - 5, W + 20, 10, 5); g.fill();
-  g.beginPath(); g.moveTo(GX - 4, level); g.lineTo(GX - 28, level - 16); g.lineTo(GX - 28, level + 16); g.closePath(); g.fill();
+  // a linha do nível (lima) e a seta que aponta para a régua, em degraus de pixel
+  g.fillStyle = LIME; g.fillRect(0, level - 6, W, 12);
+  for (let i = 0; i < 5; i++) { const w = [8, 16, 24, 16, 8][i]; g.fillRect(GX - 4 - w, level + (i - 2) * 8 - 4, w, 8); }
   dual(cabecalho);
   // sem foto: card padrão, com a capivara e o jet ski nas roupas escolhidas (heroShot usa SKIN), por cima da faixa e da linha
-  if (!foto) try { const S = 560; g.drawImage(heroShot(640, null, {inteiro: true}), M - 70, Math.max(690, level - S * 0.66), S, S); } catch (e) {}
-  if (foto) polaroidNoCard(g, foto, M - 20, 735, 460, -0.07, BS); // por cima da água e da régua, à esquerda dos nomes
+  if (!foto) try { const S = 560; g.drawImage(heroShot(140, null, {inteiro: true}), M - 70, Math.max(690, level - S * 0.66), S, S); } catch (e) {}
+  if (foto) polaroidNoCard(g, foto, M - 20, 735, 460, 0, BS); // por cima da água e da régua, à esquerda dos nomes
   rodape(1490, PAPER, PAPER, INK, 'Sobreviva');
+  g.save(); g.beginPath(); g.rect(0, 0, W, level); g.clip(); moldura(INK); g.restore();
+  g.save(); g.beginPath(); g.rect(0, level, W, H - level); g.clip(); moldura(PAPER); g.restore();
   return c;
 }
 // capivara de férias numa cadeira de praia, com coco, óculos escuros e colar de flores; colete e chapéu são os da skin escolhida
@@ -4839,7 +5090,7 @@ function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   if (!G.paused) { uTime.value += dt; if (G.state === 'intro') runIntro(dt); else { step(dt); stepSpeedWind(dt); stepVida(dt); } }
   stepHudKm(dt);
-  if (G.state === 'intro') renderIntro(); else { if (MUNDO) atualizaLods(); composer.render(); }
+  if (G.state === 'intro') renderIntro(); else { if (MUNDO) { atualizaLods(); animaDiversoes(uTime.value); } composer.render(); }
   // rede de segurança: se a placa de vídeo reclamar de algo nos primeiros quadros, desliga o reflexo em vez de deixar a tela preta
   if (ssrCheck > 0) {
     const gl = renderer.getContext(), erro = gl.getError() !== gl.NO_ERROR; // ler o erro também o apaga
