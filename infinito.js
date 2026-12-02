@@ -225,7 +225,8 @@ export const salgueiroEm = (semente, s) => [-80, 0, 80].every(d => bairroEm(seme
 //   loja(dados), um predinho comercial
 //   araucaria(x, z, tamanho) planta uma araucária;  bosque(mudas, espécie, quantas) planta um grupo, se couber
 // Devolve onde ficam as ruas que cruzam a pista.
-export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, casa, predinho, loja, araucaria, bosque}) {
+export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, casa, predinho, loja, araucaria, bosque, arv, verde}) {
+  const mult = arv ? arv() : 1; // quanto mais árvores o jogador plantou, mais árvores são sorteadas (1 = normal)
   const R = sorteador((semente ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0), entre = (a, b) => a + (b - a) * R();
   const ehBairro = s => bairroEm(semente, s);
   const travessas = [];
@@ -266,6 +267,30 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
     loja({cantos, centro: [cx, cz], rumo: [dx, dz], frente: [(px - cx) / d, (pz - cz) / d], larg, prof, alt, numero: k * 887 + n++});
     return larg;
   };
+
+  // 0. áreas verdes: conforme o jogador planta, a cidade ganha jardins, praças arborizadas e parques junto à pista.
+  // (só sorteia quando há mais árvores que o normal: sem plantio nada muda no mapa, nem o sorteio)
+  if (verde && mult > 1) {
+    const p = mult - 1; // 0 a 5
+    const alvo = p * 1.4, quantas = Math.floor(alvo) + (R() < alvo - Math.floor(alvo) ? 1 : 0); // (parte das tentativas não cabe e é descartada)
+    for (let v = 0; v < quantas; v++) {
+      const q = R(), pPraca = Math.min(1, p / 1.5) * .55, pParque = Math.max(0, (p - 2) / 3) * .35;
+      const tipo = q < pParque ? 'parque' : q < pParque + pPraca ? 'praca' : 'jardim';
+      const larg = tipo === 'parque' ? entre(40, 52) : tipo === 'praca' ? entre(20, 26) : entre(10, 14), prof = tipo === 'parque' ? entre(28, 36) : tipo === 'praca' ? entre(15, 19) : entre(8, 10);
+      const lado = R() < .5 ? -1 : 1, meio = entre(Math.max(s0, PARQUE_FIM) + larg / 2, s1 - larg / 2);
+      if (meio - larg / 2 < PARQUE_FIM || naRua(meio, larg / 2 + 2)) continue;
+      const [cx, cz, dx, dz] = trackAt(meio, lado * (12.6 + prof / 2)), cantos = retangulo(cx, cz, dx, dz, larg, prof);
+      if (!serve(cantos, 0)) continue;
+      const aqui = (u, w) => [cx + dx * u - dz * w, cz + dz * u + dx * w];
+      const nArv = tipo === 'parque' ? 4 : tipo === 'praca' ? 2 : 0; // árvores primeiro, enquanto o terreno ainda está livre
+      if (nArv) {
+        const mudas = [];
+        for (let i = 0; i < 28; i++) { const [x, z] = aqui((R() - .5) * (larg - 6), (R() - .5) * (prof - 5)); mudas.push([x, z, entre(.75, 1.45)]); }
+        bosque(mudas, R() < .5 ? 'imbuia' : (salgueiroEm(semente, meio) ? 'salgueiro' : 'imbuia'), nArv + Math.floor(R() * 3));
+      }
+      verde({tipo, cantos, centro: [cx, cz], rumo: [dx, dz], larg, prof, numero: k * 887 + n++});
+    }
+  }
 
   // 1. as casas dos bairros
   for (let f = 0; f < CASAS.length; f++) for (const lado of [-1, 1]) {
@@ -328,7 +353,7 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   }
 
   // 3. bosques: imbuias e salgueiros crescem juntos, em grupos de uma espécie só. Há mais deles nos bairros
-  const nBairro = ehBairro(s0), nBosques = nBairro ? 7 : 1, tentativas = nBairro ? 45 : 14;
+  const nBairro = ehBairro(s0), nBosques = Math.round((nBairro ? 7 : 1) * mult), tentativas = Math.round((nBairro ? 45 : 14) * mult);
   for (let tentativa = 0, falta = nBosques; tentativa < tentativas && falta > 0; tentativa++) {
     const s = entre(s0, s1), lado = R() < .5 ? -1 : 1, quantas = 4 + Math.floor(R() * 4), especie = R() < .5 || s < PARQUE_FIM || !salgueiroEm(semente, s) ? 'imbuia' : 'salgueiro'; // no parque não há salgueiros
     if (ehBairro(s) !== nBairro) continue; // num trecho de divisa, os bosques do bairro não passam para o centro
@@ -339,8 +364,8 @@ export function loteia({semente, k, s0, s1, trackAt, viradas, serve, aceita, cas
   }
 
   // 4. araucárias: soltas e espalhadas por toda a cidade, uma tentativa em cada fatia do trecho, ora de um lado, ora do outro
-  for (let i = 0; i < ARAUCARIAS; i++) {
-    const s = s0 + (i + R()) * (s1 - s0) / ARAUCARIAS, lado = i % 2 ? 1 : -1, perto = R() < .45;
+  for (let i = 0, nAr = Math.round(ARAUCARIAS * mult); i < nAr; i++) {
+    const s = s0 + (i + R()) * (s1 - s0) / nAr, lado = i % 2 ? 1 : -1, perto = R() < .45;
     if (s < PARQUE_FIM) continue; // no parque as araucárias vêm só do passo 5, em menor número
     const [x, z] = trackAt(s, lado * (perto ? entre(12, 34) : entre(34, 150)));
     araucaria(x, z, entre(.75, 1.45));

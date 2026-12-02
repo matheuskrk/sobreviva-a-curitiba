@@ -12,9 +12,10 @@ Corrida infinita em 3 faixas, feita para o celular (tela em pé, 9:16): deslize 
 
 - **Abertura:** o parque de diversões do Barigui afundando e a rajada de vento que joga a capivara no jet ski.
 - **Power-ups:**
-  - **Pinhão:** 5 s invencível e mais rápido.
+  - **Pinhão cozido:** 5 s invencível e mais rápido.
   - **Guarda-chuva:** 8 s sem galhos nem fios dos postes.
   - **Ligeirinho:** 4 s de carona no ônibus.
+- **Salve a cidade:** de vez em quando aparece um saco de sementes na pista. Quem pega entra em câmera lenta por 1,5 s e, se tocar em "Plantar" a tempo, uma árvore nasce ao lado da via e o jogo passa a ter 25% mais árvores. Com +500% (20 árvores) a enchente esvazia, a rua fica seca e o jet ski vira bicicleta: o jogo continua, e quando a onda pegar você a tela final ganha a medalha de cidade salva. Só no percurso sorteado.
 - **Cidade:** clima que muda (sol, garoa, temporal e neblina), dia e noite com apagões, correnteza do Rio Belém, pontos turísticos sem nome para quem conhece reconhecer, placas de curva, moradores nas boias e a equipe da poda.
 - **Lojinha:** coletes, chapéus e jet skis pagos com pinhões (3 por km e 10 por pinhão pego), com prévia antes de comprar.
 - **Placar geral:** por distância; só aceita a distância validada pelo servidor.

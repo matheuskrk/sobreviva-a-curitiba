@@ -104,6 +104,7 @@ canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 ol.placar{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:60vh;overflow:auto}
 ol.placar li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:8px 10px;border-radius:10px;background:#f4f7ea;font-family:var(--f-display);font-weight:800;color:var(--ink)}
 ol.placar li.eu{background:var(--lime);color:#fff}ol.placar li.vazio{display:block;background:none;font-weight:600}
+ol.placar .med-placar{display:inline-block;width:20px;height:25px;margin-left:8px;vertical-align:-6px;image-rendering:pixelated;animation:none}
 ol.placar .pos{opacity:.6}
 button.sec{font-family:var(--f-display);font-weight:800;font-size:15px;padding:12px 18px;border-radius:999px;border:2px solid var(--leaf);background:#fff;color:var(--ink);cursor:pointer}
 button.sec:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
@@ -421,6 +422,25 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;f
 #overlay.menu #loading{font:600 15px/1.3 var(--f-display)}
 #overlay.menu .pw b{font:600 13px/1.25 var(--f-display);letter-spacing:.01em}
 .pw-desc{font:600 15px/1.45 var(--f-display)}
+#overlay.menu .mn-go{margin-top:24px;margin-bottom:0}
+#overlay.menu .mn-miolo>.mn-links{margin-block:-6px} /* a fileira Lojinha/Placar/Créditos fica a 14 px do botão de cima e dos itens de baixo */
+#overlay.menu .mn-capi{z-index:1;bottom:calc(52% - 30px)} /* jet ski sobre a linha da água; se a tela for baixa e eles se encontrarem, o botão fica por cima */
+/* menus que não mudam de tamanho quando um texto muda: no pause os botões têm a largura toda ("ligada"/"desligada" não
+   empurra nada); no menu principal a caixa da explicação guarda o lugar mesmo escondida */
+#pausa .acoes{display:grid;grid-template-columns:minmax(0,1fr)}
+#pausa .acoes button{width:100%}
+@media (min-height:641px){#overlay.menu .pw-desc[hidden]{display:block!important;visibility:hidden}}
+#enviaBtn{min-width:11em}
+#overlay.menu .pw-desc{margin:-8px 0 4px} /* a explicação fica mais junto das caixas dos itens, na mesma largura da fileira */
+/* tudo no menu começa e termina na mesma linha (24 px da borda, contando o contorno de pixel de cada caixa) */
+/* no painel verde o contorno escuro das caixas se confunde com a água: quem marca a linha é a própria caixa */
+#overlay.menu .mn-go{margin-inline:0}
+#overlay.menu .mn-miolo>.mn-links,#overlay.menu .mn-miolo>.mn-links button{margin-inline:0}
+#overlay.menu .pw{margin-inline:0}
+#overlay.menu .mn-rec{margin-left:3px}
+#overlay.menu .mn-salvou{margin-left:-4px} /* o desenho da medalha tem uma folga dentro da própria imagem */
+#overlay.menu .mn-regua{right:24px}
+#overlay.menu .mn-regua:not(.agua){z-index:2} /* a marca verde fica por cima das ondas do painel e do jet ski */
 .card p{font-size:17px;line-height:1.5;font-weight:600;color:#14301f}
 .card .meta{font-size:15px;line-height:1.45;font-weight:600;color:#3b5a37}
 .card .hit{font-weight:700;color:#b52f2f}
@@ -454,6 +474,8 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 #alerta span{font-size:14px;font-weight:700;color:#41603c}
 #alerta p{font-size:15px;font-weight:600;line-height:1.35;color:#14301f}
 #hint{font:700 15px/1.3 var(--f-display)}
+/* o tutorial fica sempre acima das placas de recorde e pinhões, em qualquer altura de tela */
+#hint{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
 #skip{font:700 14px var(--f-display)}
 
 /* telas mais altas que o aparelho (loja, placar, créditos, pause, fim): o cartão centralizado "estourava" para cima e o topo ficava
@@ -463,6 +485,46 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 #loja[hidden],#placar[hidden],#creditos[hidden],#pausa[hidden],#cardView[hidden],#result[hidden]{display:none!important}
 #loja>.card,#placar>.card,#creditos>.card,#pausa>.card,#result>.card,#cardView>.cardbox{margin-top:auto;margin-bottom:auto;flex:none}
 .screen:not(.menu) .card{min-height:max-content}
+
+/* --- plantar a árvore (saco de sementes): botão no meio da tela, com o texto em cima --- */
+#plantar{inset:0;z-index:8;pointer-events:none}
+#plantarTexto{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 54px/1 var(--f-display);color:#fff;letter-spacing:.04em;
+  text-shadow:4px 0 0 var(--pxi),-4px 0 0 var(--pxi),0 4px 0 var(--pxi),0 -4px 0 var(--pxi),4px 4px 0 var(--pxi),-4px 4px 0 var(--pxi),4px -4px 0 var(--pxi),-4px -4px 0 var(--pxi),0 8px 0 var(--pxi);animation:plante .5s steps(2,end) infinite}
+@keyframes plante{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#plantarBtn{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);pointer-events:auto;display:grid;justify-items:center;gap:6px;width:132px;padding:16px 8px 12px;border:0;cursor:pointer;
+  background:var(--lime);color:var(--pxi);font:700 22px/1 var(--f-display);letter-spacing:.04em;touch-action:manipulation;
+  box-shadow:var(--bd),inset 0 -8px 0 0 #7f9418,inset 0 5px 0 0 #dcee75,6px 10px 0 0 var(--pxs);animation:plantaBtn .6s steps(2,end) infinite}
+#plantarBtn svg{width:56px;height:56px;fill:var(--pxi);stroke:none}
+#plantarBtn:active{transform:translate(-50%,calc(-50% + 4px))}
+@keyframes plantaBtn{0%,100%{box-shadow:var(--bd),inset 0 -8px 0 0 #7f9418,inset 0 5px 0 0 #dcee75,6px 10px 0 0 var(--pxs)}50%{box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -8px 0 0 #7f9418,inset 0 5px 0 0 #dcee75,6px 10px 0 0 var(--pxs)}}
+#plantarBarra{position:absolute;left:50%;top:calc(57% + 100px);transform:translateX(-50%);width:132px;height:16px;background:#fbf7ea;box-shadow:var(--bd3)}
+#plantarBarra i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:left}
+#hudKm .pinhao.arv{width:150px;height:40px;margin-top:8px}
+/* quem já salvou a cidade: uma medalhinha com a frase, sem cara de recorde */
+.mn-salvou{justify-self:start;display:flex;align-items:center;gap:8px;margin:6px 0 2px 4px;font:700 15px/1.2 var(--f-display);color:var(--pxi)}
+.mn-salvou[hidden]{display:none}
+.mn-salvou svg{width:28px;height:35px;flex:none;image-rendering:pixelated}
+.mn-salvou span{max-width:8.5em} /* em duas linhas, para não encostar na capivara */
+.mn-ar{gap:8px}
+#hudKm .pinhao.arv::before{background:#bfe08a;box-shadow:inset 0 -6px 0 0 #8cc152,inset 0 4px 0 0 #d9f0b0,0 -4px 0 0 #2f5a1c,0 4px 0 0 #2f5a1c,-4px 0 0 0 #2f5a1c,4px 0 0 0 #2f5a1c,4px 8px 0 0 var(--pxs)}
+#hudKm .pinhao.arv span{font:700 14px/1 var(--f-display);color:#23461a}
+@media (prefers-reduced-motion:reduce){#plantarTexto,#plantarBtn{animation:none}}
+
+/* --- medalha de "cidade salva", dentro da tela final --- */
+.medalha-corpo{display:flex;align-items:center;justify-content:center;gap:14px}
+.medalha-corpo[hidden]{display:none}
+.medalha-corpo p{margin:0}
+.medalha-corpo svg.med-svg{width:60px;flex:none;height:auto;aspect-ratio:32/40;animation:medalha 1s steps(2,end) infinite}
+@keyframes medalha{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.medalha-corpo .med-titulo{font:700 28px/1.1 var(--f-display);color:var(--pxi)}
+@media (prefers-reduced-motion:reduce){.medalha-corpo svg.med-svg{animation:none}}
+
+/* ícones de clima nos avisos (sol, lua e nuvem), em pixel art, no mesmo tamanho de antes (72 px, pelo CSS do .masc) */
+#toast .masc{image-rendering:pixelated}
+/* placa "da enchente!" que despenca embaixo de "CURITIBA SALVA!", quica e balança até parar */
+#toast .placa-cai{display:block;width:max-content;margin:16px auto 6px;padding:8px 18px 10px;font-size:30px;line-height:1.1;color:#14301f;text-shadow:none;background:#f2c230;box-shadow:var(--bd),0 10px 0 -2px rgba(0,0,0,.28);animation:placa-cai .9s .55s both;transform-origin:50% 0}
+@keyframes placa-cai{0%{opacity:0;transform:translateY(-220px) rotate(-9deg)}1%{opacity:1}48%{transform:translateY(0) rotate(7deg)}62%{transform:translateY(-22px) rotate(-5deg)}76%{transform:translateY(0) rotate(3deg)}88%{transform:translateY(-6px) rotate(-1.5deg)}100%{opacity:1;transform:translateY(0) rotate(0)}}
+@media (prefers-reduced-motion:reduce){#toast .placa-cai{animation:none}}
 
 </style>
 
@@ -476,7 +538,8 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 <div class="hud" id="wavefx"></div>
 <div class="hud" id="hint" hidden><svg class="px" viewBox="0 0 32 12" aria-hidden="true"><g fill="#14301f"><rect x="5" y="5" width="22" height="2"/><rect x="1" y="5" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="3" y="7" width="2" height="2"/><rect x="29" y="5" width="2" height="2"/><rect x="27" y="3" width="2" height="2"/><rect x="27" y="7" width="2" height="2"/></g><g class="dedo"><rect x="12" y="2" width="8" height="8" fill="#fff"/><rect x="13" y="3" width="6" height="6" fill="#f39a2b"/></g></svg><span>Deslize para os lados para trocar de faixa</span></div>
 <div class="hud" id="toast"></div>
-<div class="hud" id="hudKm" hidden><div class="pinhao"><b id="kmNow">0,0</b><small>km</small></div></div>
+<div class="hud" id="plantar" hidden><div id="plantarTexto">Plante!</div><button id="plantarBtn" aria-label="Plantar a árvore"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="5" width="2" height="6"/><rect x="2" y="4" width="3" height="2"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="3" width="3" height="2"/><rect x="7" y="2" width="2" height="1"/><rect x="2" y="10" width="8" height="2"/></svg><span>Plantar</span></button><div id="plantarBarra" aria-hidden="true"><i></i></div></div>
+<div class="hud" id="hudKm" hidden><div class="pinhao"><b id="kmNow">0,0</b><small>km</small></div><div class="pinhao arv" id="hudArv" hidden><span id="hudArvTxt">árvores 0/50</span></div></div>
 <div class="hud" id="hudInfo" hidden><div class="pinhao rec"><span id="kmRec">primeira corrida</span></div><div class="pinhao moe"><span id="hudMoe">0 pinhões</span></div></div>
 <div class="hud" id="alerta" role="alert" aria-hidden="true"><svg class="px" viewBox="0 0 14 12" aria-hidden="true"><rect x="6" y="0" width="2" height="1" fill="#f2c230"/><rect x="6" y="1" width="2" height="1" fill="#f2c230"/><rect x="5" y="2" width="4" height="1" fill="#f2c230"/><rect x="5" y="3" width="4" height="1" fill="#f2c230"/><rect x="4" y="4" width="6" height="1" fill="#f2c230"/><rect x="4" y="5" width="6" height="1" fill="#f2c230"/><rect x="3" y="6" width="8" height="1" fill="#f2c230"/><rect x="3" y="7" width="8" height="1" fill="#f2c230"/><rect x="2" y="8" width="10" height="1" fill="#f2c230"/><rect x="2" y="9" width="10" height="1" fill="#f2c230"/><rect x="1" y="10" width="12" height="1" fill="#f2c230"/><rect x="1" y="11" width="12" height="1" fill="#f2c230"/><rect x="6" y="4" width="2" height="4" fill="#1e3a2e"/><rect x="6" y="9" width="2" height="1" fill="#1e3a2e"/></svg><div><div class="al-top"><b>Alerta de Apagão</b><span id="alertaHora"></span></div><p>A luz vai cair. Liga o farol!</p></div></div>
 <div class="hud" id="flash"></div>
@@ -488,6 +551,7 @@ ol.placar .pos{opacity:1;color:#5b6f52}
     <h1 class="mn-titulo">Sobreviva a <span>Curitiba!</span></h1>
     <p class="mn-sub">O super El Niño chegou e a prefeitura não fez nada! Fuja da enchente para sobreviver mais um dia!</p>
     <p class="mn-rec" id="best"></p>
+    <p class="mn-salvou" id="bestSalvo" hidden><svg class="px" viewBox="0 0 32 40" aria-hidden="true"><rect x="9" y="0" width="5" height="13" fill="#5aa845"/><rect x="18" y="0" width="5" height="13" fill="#5aa845"/><rect x="11" y="0" width="1" height="13" fill="#8cc152"/><rect x="20" y="0" width="1" height="13" fill="#8cc152"/><rect x="13" y="10" width="6" height="4" fill="#3f8a3a"/><rect x="12" y="15" width="1" height="1" fill="#c9951b"/><rect x="13" y="15" width="1" height="1" fill="#c9951b"/><rect x="14" y="15" width="1" height="1" fill="#c9951b"/><rect x="15" y="15" width="1" height="1" fill="#c9951b"/><rect x="16" y="15" width="1" height="1" fill="#c9951b"/><rect x="17" y="15" width="1" height="1" fill="#c9951b"/><rect x="18" y="15" width="1" height="1" fill="#c9951b"/><rect x="19" y="15" width="1" height="1" fill="#c9951b"/><rect x="10" y="16" width="1" height="1" fill="#c9951b"/><rect x="11" y="16" width="1" height="1" fill="#c9951b"/><rect x="12" y="16" width="1" height="1" fill="#c9951b"/><rect x="13" y="16" width="1" height="1" fill="#c9951b"/><rect x="14" y="16" width="1" height="1" fill="#c9951b"/><rect x="15" y="16" width="1" height="1" fill="#c9951b"/><rect x="16" y="16" width="1" height="1" fill="#c9951b"/><rect x="17" y="16" width="1" height="1" fill="#c9951b"/><rect x="18" y="16" width="1" height="1" fill="#c9951b"/><rect x="19" y="16" width="1" height="1" fill="#c9951b"/><rect x="20" y="16" width="1" height="1" fill="#c9951b"/><rect x="21" y="16" width="1" height="1" fill="#c9951b"/><rect x="9" y="17" width="1" height="1" fill="#c9951b"/><rect x="10" y="17" width="1" height="1" fill="#c9951b"/><rect x="11" y="17" width="1" height="1" fill="#c9951b"/><rect x="12" y="17" width="1" height="1" fill="#f7d54a"/><rect x="13" y="17" width="1" height="1" fill="#f7d54a"/><rect x="14" y="17" width="1" height="1" fill="#f7d54a"/><rect x="15" y="17" width="1" height="1" fill="#f7d54a"/><rect x="16" y="17" width="1" height="1" fill="#f7d54a"/><rect x="17" y="17" width="1" height="1" fill="#f7d54a"/><rect x="18" y="17" width="1" height="1" fill="#f7d54a"/><rect x="19" y="17" width="1" height="1" fill="#f7d54a"/><rect x="20" y="17" width="1" height="1" fill="#c9951b"/><rect x="21" y="17" width="1" height="1" fill="#c9951b"/><rect x="22" y="17" width="1" height="1" fill="#c9951b"/><rect x="8" y="18" width="1" height="1" fill="#c9951b"/><rect x="9" y="18" width="1" height="1" fill="#c9951b"/><rect x="10" y="18" width="1" height="1" fill="#c9951b"/><rect x="11" y="18" width="1" height="1" fill="#f7d54a"/><rect x="12" y="18" width="1" height="1" fill="#f7d54a"/><rect x="13" y="18" width="1" height="1" fill="#f7d54a"/><rect x="14" y="18" width="1" height="1" fill="#f7d54a"/><rect x="15" y="18" width="1" height="1" fill="#f7d54a"/><rect x="16" y="18" width="1" height="1" fill="#f7d54a"/><rect x="17" y="18" width="1" height="1" fill="#f7d54a"/><rect x="18" y="18" width="1" height="1" fill="#f7d54a"/><rect x="19" y="18" width="1" height="1" fill="#f7d54a"/><rect x="20" y="18" width="1" height="1" fill="#f7d54a"/><rect x="21" y="18" width="1" height="1" fill="#c9951b"/><rect x="22" y="18" width="1" height="1" fill="#c9951b"/><rect x="23" y="18" width="1" height="1" fill="#c9951b"/><rect x="7" y="19" width="1" height="1" fill="#c9951b"/><rect x="8" y="19" width="1" height="1" fill="#c9951b"/><rect x="9" y="19" width="1" height="1" fill="#f7d54a"/><rect x="10" y="19" width="1" height="1" fill="#f7d54a"/><rect x="11" y="19" width="1" height="1" fill="#f7d54a"/><rect x="12" y="19" width="1" height="1" fill="#f7d54a"/><rect x="13" y="19" width="1" height="1" fill="#f7d54a"/><rect x="14" y="19" width="1" height="1" fill="#f7d54a"/><rect x="15" y="19" width="1" height="1" fill="#f7d54a"/><rect x="16" y="19" width="1" height="1" fill="#f7d54a"/><rect x="17" y="19" width="1" height="1" fill="#f7d54a"/><rect x="18" y="19" width="1" height="1" fill="#f7d54a"/><rect x="19" y="19" width="1" height="1" fill="#f7d54a"/><rect x="20" y="19" width="1" height="1" fill="#f7d54a"/><rect x="21" y="19" width="1" height="1" fill="#f7d54a"/><rect x="22" y="19" width="1" height="1" fill="#f2c230"/><rect x="23" y="19" width="1" height="1" fill="#c9951b"/><rect x="24" y="19" width="1" height="1" fill="#c9951b"/><rect x="6" y="20" width="1" height="1" fill="#c9951b"/><rect x="7" y="20" width="1" height="1" fill="#c9951b"/><rect x="8" y="20" width="1" height="1" fill="#c9951b"/><rect x="9" y="20" width="1" height="1" fill="#f7d54a"/><rect x="10" y="20" width="1" height="1" fill="#f7d54a"/><rect x="11" y="20" width="1" height="1" fill="#f7d54a"/><rect x="12" y="20" width="1" height="1" fill="#f7d54a"/><rect x="13" y="20" width="1" height="1" fill="#f7d54a"/><rect x="14" y="20" width="1" height="1" fill="#f7d54a"/><rect x="15" y="20" width="1" height="1" fill="#f7d54a"/><rect x="16" y="20" width="1" height="1" fill="#f7d54a"/><rect x="17" y="20" width="1" height="1" fill="#f7d54a"/><rect x="18" y="20" width="1" height="1" fill="#f7d54a"/><rect x="19" y="20" width="1" height="1" fill="#f7d54a"/><rect x="20" y="20" width="1" height="1" fill="#f7d54a"/><rect x="21" y="20" width="1" height="1" fill="#f2c230"/><rect x="22" y="20" width="1" height="1" fill="#f2c230"/><rect x="23" y="20" width="1" height="1" fill="#c9951b"/><rect x="24" y="20" width="1" height="1" fill="#c9951b"/><rect x="25" y="20" width="1" height="1" fill="#c9951b"/><rect x="6" y="21" width="1" height="1" fill="#c9951b"/><rect x="7" y="21" width="1" height="1" fill="#c9951b"/><rect x="8" y="21" width="1" height="1" fill="#f7d54a"/><rect x="9" y="21" width="1" height="1" fill="#f7d54a"/><rect x="10" y="21" width="1" height="1" fill="#f7d54a"/><rect x="11" y="21" width="1" height="1" fill="#f7d54a"/><rect x="12" y="21" width="1" height="1" fill="#f7d54a"/><rect x="13" y="21" width="1" height="1" fill="#f7d54a"/><rect x="14" y="21" width="1" height="1" fill="#f7d54a"/><rect x="15" y="21" width="1" height="1" fill="#f7d54a"/><rect x="16" y="21" width="1" height="1" fill="#f7d54a"/><rect x="17" y="21" width="1" height="1" fill="#f7d54a"/><rect x="18" y="21" width="1" height="1" fill="#f7d54a"/><rect x="19" y="21" width="1" height="1" fill="#f7d54a"/><rect x="20" y="21" width="1" height="1" fill="#f2c230"/><rect x="21" y="21" width="1" height="1" fill="#f2c230"/><rect x="22" y="21" width="1" height="1" fill="#f2c230"/><rect x="23" y="21" width="1" height="1" fill="#f2c230"/><rect x="24" y="21" width="1" height="1" fill="#c9951b"/><rect x="25" y="21" width="1" height="1" fill="#c9951b"/><rect x="5" y="22" width="1" height="1" fill="#c9951b"/><rect x="6" y="22" width="1" height="1" fill="#c9951b"/><rect x="7" y="22" width="1" height="1" fill="#f7d54a"/><rect x="8" y="22" width="1" height="1" fill="#f7d54a"/><rect x="9" y="22" width="1" height="1" fill="#f7d54a"/><rect x="10" y="22" width="1" height="1" fill="#f7d54a"/><rect x="11" y="22" width="1" height="1" fill="#f7d54a"/><rect x="12" y="22" width="1" height="1" fill="#f7d54a"/><rect x="13" y="22" width="1" height="1" fill="#f7d54a"/><rect x="14" y="22" width="1" height="1" fill="#f7d54a"/><rect x="15" y="22" width="1" height="1" fill="#f7d54a"/><rect x="16" y="22" width="1" height="1" fill="#f7d54a"/><rect x="17" y="22" width="1" height="1" fill="#f7d54a"/><rect x="18" y="22" width="1" height="1" fill="#f7d54a"/><rect x="19" y="22" width="1" height="1" fill="#f2c230"/><rect x="20" y="22" width="1" height="1" fill="#f2c230"/><rect x="21" y="22" width="1" height="1" fill="#f2c230"/><rect x="22" y="22" width="1" height="1" fill="#f2c230"/><rect x="23" y="22" width="1" height="1" fill="#f2c230"/><rect x="24" y="22" width="1" height="1" fill="#f2c230"/><rect x="25" y="22" width="1" height="1" fill="#c9951b"/><rect x="26" y="22" width="1" height="1" fill="#c9951b"/><rect x="5" y="23" width="1" height="1" fill="#c9951b"/><rect x="6" y="23" width="1" height="1" fill="#c9951b"/><rect x="7" y="23" width="1" height="1" fill="#f7d54a"/><rect x="8" y="23" width="1" height="1" fill="#f7d54a"/><rect x="9" y="23" width="1" height="1" fill="#f7d54a"/><rect x="10" y="23" width="1" height="1" fill="#f7d54a"/><rect x="11" y="23" width="1" height="1" fill="#f7d54a"/><rect x="12" y="23" width="1" height="1" fill="#f7d54a"/><rect x="13" y="23" width="1" height="1" fill="#f7d54a"/><rect x="14" y="23" width="1" height="1" fill="#f7d54a"/><rect x="15" y="23" width="1" height="1" fill="#f7d54a"/><rect x="16" y="23" width="1" height="1" fill="#f7d54a"/><rect x="17" y="23" width="1" height="1" fill="#f7d54a"/><rect x="18" y="23" width="1" height="1" fill="#f2c230"/><rect x="19" y="23" width="1" height="1" fill="#f2c230"/><rect x="20" y="23" width="1" height="1" fill="#f2c230"/><rect x="21" y="23" width="1" height="1" fill="#f2c230"/><rect x="22" y="23" width="1" height="1" fill="#f2c230"/><rect x="23" y="23" width="1" height="1" fill="#f2c230"/><rect x="24" y="23" width="1" height="1" fill="#f2c230"/><rect x="25" y="23" width="1" height="1" fill="#c9951b"/><rect x="26" y="23" width="1" height="1" fill="#c9951b"/><rect x="5" y="24" width="1" height="1" fill="#c9951b"/><rect x="6" y="24" width="1" height="1" fill="#c9951b"/><rect x="7" y="24" width="1" height="1" fill="#f7d54a"/><rect x="8" y="24" width="1" height="1" fill="#f7d54a"/><rect x="9" y="24" width="1" height="1" fill="#f7d54a"/><rect x="10" y="24" width="1" height="1" fill="#f7d54a"/><rect x="11" y="24" width="1" height="1" fill="#f7d54a"/><rect x="12" y="24" width="1" height="1" fill="#f7d54a"/><rect x="13" y="24" width="1" height="1" fill="#f7d54a"/><rect x="14" y="24" width="1" height="1" fill="#f7d54a"/><rect x="15" y="24" width="1" height="1" fill="#f7d54a"/><rect x="16" y="24" width="1" height="1" fill="#f7d54a"/><rect x="17" y="24" width="1" height="1" fill="#f2c230"/><rect x="18" y="24" width="1" height="1" fill="#f2c230"/><rect x="19" y="24" width="1" height="1" fill="#f2c230"/><rect x="20" y="24" width="1" height="1" fill="#f2c230"/><rect x="21" y="24" width="1" height="1" fill="#f2c230"/><rect x="22" y="24" width="1" height="1" fill="#f2c230"/><rect x="23" y="24" width="1" height="1" fill="#f2c230"/><rect x="24" y="24" width="1" height="1" fill="#f2c230"/><rect x="25" y="24" width="1" height="1" fill="#c9951b"/><rect x="26" y="24" width="1" height="1" fill="#c9951b"/><rect x="5" y="25" width="1" height="1" fill="#c9951b"/><rect x="6" y="25" width="1" height="1" fill="#c9951b"/><rect x="7" y="25" width="1" height="1" fill="#f7d54a"/><rect x="8" y="25" width="1" height="1" fill="#f7d54a"/><rect x="9" y="25" width="1" height="1" fill="#f7d54a"/><rect x="10" y="25" width="1" height="1" fill="#f7d54a"/><rect x="11" y="25" width="1" height="1" fill="#f7d54a"/><rect x="12" y="25" width="1" height="1" fill="#f7d54a"/><rect x="13" y="25" width="1" height="1" fill="#f7d54a"/><rect x="14" y="25" width="1" height="1" fill="#f7d54a"/><rect x="15" y="25" width="1" height="1" fill="#f7d54a"/><rect x="16" y="25" width="1" height="1" fill="#f2c230"/><rect x="17" y="25" width="1" height="1" fill="#f2c230"/><rect x="18" y="25" width="1" height="1" fill="#f2c230"/><rect x="19" y="25" width="1" height="1" fill="#f2c230"/><rect x="20" y="25" width="1" height="1" fill="#f2c230"/><rect x="21" y="25" width="1" height="1" fill="#f2c230"/><rect x="22" y="25" width="1" height="1" fill="#f2c230"/><rect x="23" y="25" width="1" height="1" fill="#f2c230"/><rect x="24" y="25" width="1" height="1" fill="#f2c230"/><rect x="25" y="25" width="1" height="1" fill="#c9951b"/><rect x="26" y="25" width="1" height="1" fill="#c9951b"/><rect x="5" y="26" width="1" height="1" fill="#c9951b"/><rect x="6" y="26" width="1" height="1" fill="#c9951b"/><rect x="7" y="26" width="1" height="1" fill="#f7d54a"/><rect x="8" y="26" width="1" height="1" fill="#f7d54a"/><rect x="9" y="26" width="1" height="1" fill="#f7d54a"/><rect x="10" y="26" width="1" height="1" fill="#f7d54a"/><rect x="11" y="26" width="1" height="1" fill="#f7d54a"/><rect x="12" y="26" width="1" height="1" fill="#f7d54a"/><rect x="13" y="26" width="1" height="1" fill="#f7d54a"/><rect x="14" y="26" width="1" height="1" fill="#f7d54a"/><rect x="15" y="26" width="1" height="1" fill="#f2c230"/><rect x="16" y="26" width="1" height="1" fill="#f2c230"/><rect x="17" y="26" width="1" height="1" fill="#f2c230"/><rect x="18" y="26" width="1" height="1" fill="#f2c230"/><rect x="19" y="26" width="1" height="1" fill="#f2c230"/><rect x="20" y="26" width="1" height="1" fill="#f2c230"/><rect x="21" y="26" width="1" height="1" fill="#f2c230"/><rect x="22" y="26" width="1" height="1" fill="#f2c230"/><rect x="23" y="26" width="1" height="1" fill="#f2c230"/><rect x="24" y="26" width="1" height="1" fill="#f2c230"/><rect x="25" y="26" width="1" height="1" fill="#c9951b"/><rect x="26" y="26" width="1" height="1" fill="#c9951b"/><rect x="5" y="27" width="1" height="1" fill="#c9951b"/><rect x="6" y="27" width="1" height="1" fill="#c9951b"/><rect x="7" y="27" width="1" height="1" fill="#f7d54a"/><rect x="8" y="27" width="1" height="1" fill="#f7d54a"/><rect x="9" y="27" width="1" height="1" fill="#f7d54a"/><rect x="10" y="27" width="1" height="1" fill="#f7d54a"/><rect x="11" y="27" width="1" height="1" fill="#f7d54a"/><rect x="12" y="27" width="1" height="1" fill="#f7d54a"/><rect x="13" y="27" width="1" height="1" fill="#f7d54a"/><rect x="14" y="27" width="1" height="1" fill="#f2c230"/><rect x="15" y="27" width="1" height="1" fill="#f2c230"/><rect x="16" y="27" width="1" height="1" fill="#f2c230"/><rect x="17" y="27" width="1" height="1" fill="#f2c230"/><rect x="18" y="27" width="1" height="1" fill="#f2c230"/><rect x="19" y="27" width="1" height="1" fill="#f2c230"/><rect x="20" y="27" width="1" height="1" fill="#f2c230"/><rect x="21" y="27" width="1" height="1" fill="#f2c230"/><rect x="22" y="27" width="1" height="1" fill="#f2c230"/><rect x="23" y="27" width="1" height="1" fill="#f2c230"/><rect x="24" y="27" width="1" height="1" fill="#f2c230"/><rect x="25" y="27" width="1" height="1" fill="#c9951b"/><rect x="26" y="27" width="1" height="1" fill="#c9951b"/><rect x="5" y="28" width="1" height="1" fill="#c9951b"/><rect x="6" y="28" width="1" height="1" fill="#c9951b"/><rect x="7" y="28" width="1" height="1" fill="#f7d54a"/><rect x="8" y="28" width="1" height="1" fill="#f7d54a"/><rect x="9" y="28" width="1" height="1" fill="#f7d54a"/><rect x="10" y="28" width="1" height="1" fill="#f7d54a"/><rect x="11" y="28" width="1" height="1" fill="#f7d54a"/><rect x="12" y="28" width="1" height="1" fill="#f7d54a"/><rect x="13" y="28" width="1" height="1" fill="#f2c230"/><rect x="14" y="28" width="1" height="1" fill="#f2c230"/><rect x="15" y="28" width="1" height="1" fill="#f2c230"/><rect x="16" y="28" width="1" height="1" fill="#f2c230"/><rect x="17" y="28" width="1" height="1" fill="#f2c230"/><rect x="18" y="28" width="1" height="1" fill="#f2c230"/><rect x="19" y="28" width="1" height="1" fill="#f2c230"/><rect x="20" y="28" width="1" height="1" fill="#f2c230"/><rect x="21" y="28" width="1" height="1" fill="#f2c230"/><rect x="22" y="28" width="1" height="1" fill="#f2c230"/><rect x="23" y="28" width="1" height="1" fill="#f2c230"/><rect x="24" y="28" width="1" height="1" fill="#f2c230"/><rect x="25" y="28" width="1" height="1" fill="#c9951b"/><rect x="26" y="28" width="1" height="1" fill="#c9951b"/><rect x="5" y="29" width="1" height="1" fill="#c9951b"/><rect x="6" y="29" width="1" height="1" fill="#c9951b"/><rect x="7" y="29" width="1" height="1" fill="#f7d54a"/><rect x="8" y="29" width="1" height="1" fill="#f7d54a"/><rect x="9" y="29" width="1" height="1" fill="#f7d54a"/><rect x="10" y="29" width="1" height="1" fill="#f7d54a"/><rect x="11" y="29" width="1" height="1" fill="#f7d54a"/><rect x="12" y="29" width="1" height="1" fill="#f2c230"/><rect x="13" y="29" width="1" height="1" fill="#f2c230"/><rect x="14" y="29" width="1" height="1" fill="#f2c230"/><rect x="15" y="29" width="1" height="1" fill="#f2c230"/><rect x="16" y="29" width="1" height="1" fill="#f2c230"/><rect x="17" y="29" width="1" height="1" fill="#f2c230"/><rect x="18" y="29" width="1" height="1" fill="#f2c230"/><rect x="19" y="29" width="1" height="1" fill="#f2c230"/><rect x="20" y="29" width="1" height="1" fill="#f2c230"/><rect x="21" y="29" width="1" height="1" fill="#f2c230"/><rect x="22" y="29" width="1" height="1" fill="#f2c230"/><rect x="23" y="29" width="1" height="1" fill="#f2c230"/><rect x="24" y="29" width="1" height="1" fill="#f2c230"/><rect x="25" y="29" width="1" height="1" fill="#c9951b"/><rect x="26" y="29" width="1" height="1" fill="#c9951b"/><rect x="6" y="30" width="1" height="1" fill="#c9951b"/><rect x="7" y="30" width="1" height="1" fill="#c9951b"/><rect x="8" y="30" width="1" height="1" fill="#f7d54a"/><rect x="9" y="30" width="1" height="1" fill="#f7d54a"/><rect x="10" y="30" width="1" height="1" fill="#f7d54a"/><rect x="11" y="30" width="1" height="1" fill="#f2c230"/><rect x="12" y="30" width="1" height="1" fill="#f2c230"/><rect x="13" y="30" width="1" height="1" fill="#f2c230"/><rect x="14" y="30" width="1" height="1" fill="#f2c230"/><rect x="15" y="30" width="1" height="1" fill="#f2c230"/><rect x="16" y="30" width="1" height="1" fill="#f2c230"/><rect x="17" y="30" width="1" height="1" fill="#f2c230"/><rect x="18" y="30" width="1" height="1" fill="#f2c230"/><rect x="19" y="30" width="1" height="1" fill="#f2c230"/><rect x="20" y="30" width="1" height="1" fill="#f2c230"/><rect x="21" y="30" width="1" height="1" fill="#f2c230"/><rect x="22" y="30" width="1" height="1" fill="#f2c230"/><rect x="23" y="30" width="1" height="1" fill="#f2c230"/><rect x="24" y="30" width="1" height="1" fill="#c9951b"/><rect x="25" y="30" width="1" height="1" fill="#c9951b"/><rect x="6" y="31" width="1" height="1" fill="#c9951b"/><rect x="7" y="31" width="1" height="1" fill="#c9951b"/><rect x="8" y="31" width="1" height="1" fill="#c9951b"/><rect x="9" y="31" width="1" height="1" fill="#f7d54a"/><rect x="10" y="31" width="1" height="1" fill="#f2c230"/><rect x="11" y="31" width="1" height="1" fill="#f2c230"/><rect x="12" y="31" width="1" height="1" fill="#f2c230"/><rect x="13" y="31" width="1" height="1" fill="#f2c230"/><rect x="14" y="31" width="1" height="1" fill="#f2c230"/><rect x="15" y="31" width="1" height="1" fill="#f2c230"/><rect x="16" y="31" width="1" height="1" fill="#f2c230"/><rect x="17" y="31" width="1" height="1" fill="#f2c230"/><rect x="18" y="31" width="1" height="1" fill="#f2c230"/><rect x="19" y="31" width="1" height="1" fill="#f2c230"/><rect x="20" y="31" width="1" height="1" fill="#f2c230"/><rect x="21" y="31" width="1" height="1" fill="#f2c230"/><rect x="22" y="31" width="1" height="1" fill="#f2c230"/><rect x="23" y="31" width="1" height="1" fill="#c9951b"/><rect x="24" y="31" width="1" height="1" fill="#c9951b"/><rect x="25" y="31" width="1" height="1" fill="#c9951b"/><rect x="7" y="32" width="1" height="1" fill="#c9951b"/><rect x="8" y="32" width="1" height="1" fill="#c9951b"/><rect x="9" y="32" width="1" height="1" fill="#f2c230"/><rect x="10" y="32" width="1" height="1" fill="#f2c230"/><rect x="11" y="32" width="1" height="1" fill="#f2c230"/><rect x="12" y="32" width="1" height="1" fill="#f2c230"/><rect x="13" y="32" width="1" height="1" fill="#f2c230"/><rect x="14" y="32" width="1" height="1" fill="#f2c230"/><rect x="15" y="32" width="1" height="1" fill="#f2c230"/><rect x="16" y="32" width="1" height="1" fill="#f2c230"/><rect x="17" y="32" width="1" height="1" fill="#f2c230"/><rect x="18" y="32" width="1" height="1" fill="#f2c230"/><rect x="19" y="32" width="1" height="1" fill="#f2c230"/><rect x="20" y="32" width="1" height="1" fill="#f2c230"/><rect x="21" y="32" width="1" height="1" fill="#f2c230"/><rect x="22" y="32" width="1" height="1" fill="#f2c230"/><rect x="23" y="32" width="1" height="1" fill="#c9951b"/><rect x="24" y="32" width="1" height="1" fill="#c9951b"/><rect x="8" y="33" width="1" height="1" fill="#c9951b"/><rect x="9" y="33" width="1" height="1" fill="#c9951b"/><rect x="10" y="33" width="1" height="1" fill="#c9951b"/><rect x="11" y="33" width="1" height="1" fill="#f2c230"/><rect x="12" y="33" width="1" height="1" fill="#f2c230"/><rect x="13" y="33" width="1" height="1" fill="#f2c230"/><rect x="14" y="33" width="1" height="1" fill="#f2c230"/><rect x="15" y="33" width="1" height="1" fill="#f2c230"/><rect x="16" y="33" width="1" height="1" fill="#f2c230"/><rect x="17" y="33" width="1" height="1" fill="#f2c230"/><rect x="18" y="33" width="1" height="1" fill="#f2c230"/><rect x="19" y="33" width="1" height="1" fill="#f2c230"/><rect x="20" y="33" width="1" height="1" fill="#f2c230"/><rect x="21" y="33" width="1" height="1" fill="#c9951b"/><rect x="22" y="33" width="1" height="1" fill="#c9951b"/><rect x="23" y="33" width="1" height="1" fill="#c9951b"/><rect x="9" y="34" width="1" height="1" fill="#c9951b"/><rect x="10" y="34" width="1" height="1" fill="#c9951b"/><rect x="11" y="34" width="1" height="1" fill="#c9951b"/><rect x="12" y="34" width="1" height="1" fill="#f2c230"/><rect x="13" y="34" width="1" height="1" fill="#f2c230"/><rect x="14" y="34" width="1" height="1" fill="#f2c230"/><rect x="15" y="34" width="1" height="1" fill="#f2c230"/><rect x="16" y="34" width="1" height="1" fill="#f2c230"/><rect x="17" y="34" width="1" height="1" fill="#f2c230"/><rect x="18" y="34" width="1" height="1" fill="#f2c230"/><rect x="19" y="34" width="1" height="1" fill="#f2c230"/><rect x="20" y="34" width="1" height="1" fill="#c9951b"/><rect x="21" y="34" width="1" height="1" fill="#c9951b"/><rect x="22" y="34" width="1" height="1" fill="#c9951b"/><rect x="10" y="35" width="1" height="1" fill="#c9951b"/><rect x="11" y="35" width="1" height="1" fill="#c9951b"/><rect x="12" y="35" width="1" height="1" fill="#c9951b"/><rect x="13" y="35" width="1" height="1" fill="#c9951b"/><rect x="14" y="35" width="1" height="1" fill="#c9951b"/><rect x="15" y="35" width="1" height="1" fill="#c9951b"/><rect x="16" y="35" width="1" height="1" fill="#c9951b"/><rect x="17" y="35" width="1" height="1" fill="#c9951b"/><rect x="18" y="35" width="1" height="1" fill="#c9951b"/><rect x="19" y="35" width="1" height="1" fill="#c9951b"/><rect x="20" y="35" width="1" height="1" fill="#c9951b"/><rect x="21" y="35" width="1" height="1" fill="#c9951b"/><rect x="12" y="36" width="1" height="1" fill="#c9951b"/><rect x="13" y="36" width="1" height="1" fill="#c9951b"/><rect x="14" y="36" width="1" height="1" fill="#c9951b"/><rect x="15" y="36" width="1" height="1" fill="#c9951b"/><rect x="16" y="36" width="1" height="1" fill="#c9951b"/><rect x="17" y="36" width="1" height="1" fill="#c9951b"/><rect x="18" y="36" width="1" height="1" fill="#c9951b"/><rect x="19" y="36" width="1" height="1" fill="#c9951b"/><rect x="13" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="17" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="18" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="19" width="1" height="1" fill="#4fa63a"/><rect x="15" y="19" width="1" height="1" fill="#4fa63a"/><rect x="16" y="19" width="1" height="1" fill="#4fa63a"/><rect x="17" y="19" width="1" height="1" fill="#4fa63a"/><rect x="18" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="19" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="20" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="20" width="1" height="1" fill="#4fa63a"/><rect x="14" y="20" width="1" height="1" fill="#4fa63a"/><rect x="15" y="20" width="1" height="1" fill="#4fa63a"/><rect x="16" y="20" width="1" height="1" fill="#4fa63a"/><rect x="17" y="20" width="1" height="1" fill="#4fa63a"/><rect x="18" y="20" width="1" height="1" fill="#4fa63a"/><rect x="19" y="20" width="1" height="1" fill="#2f7a2c"/><rect x="11" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="21" width="1" height="1" fill="#4fa63a"/><rect x="14" y="21" width="1" height="1" fill="#4fa63a"/><rect x="15" y="21" width="1" height="1" fill="#4fa63a"/><rect x="16" y="21" width="1" height="1" fill="#4fa63a"/><rect x="17" y="21" width="1" height="1" fill="#4fa63a"/><rect x="18" y="21" width="1" height="1" fill="#4fa63a"/><rect x="19" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="20" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="11" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="22" width="1" height="1" fill="#4fa63a"/><rect x="14" y="22" width="1" height="1" fill="#4fa63a"/><rect x="15" y="22" width="1" height="1" fill="#4fa63a"/><rect x="16" y="22" width="1" height="1" fill="#4fa63a"/><rect x="17" y="22" width="1" height="1" fill="#4fa63a"/><rect x="18" y="22" width="1" height="1" fill="#4fa63a"/><rect x="19" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="20" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="23" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="23" width="1" height="1" fill="#4fa63a"/><rect x="14" y="23" width="1" height="1" fill="#4fa63a"/><rect x="15" y="23" width="1" height="1" fill="#4fa63a"/><rect x="16" y="23" width="1" height="1" fill="#4fa63a"/><rect x="17" y="23" width="1" height="1" fill="#4fa63a"/><rect x="18" y="23" width="1" height="1" fill="#4fa63a"/><rect x="19" y="23" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="24" width="1" height="1" fill="#4fa63a"/><rect x="15" y="24" width="1" height="1" fill="#4fa63a"/><rect x="16" y="24" width="1" height="1" fill="#4fa63a"/><rect x="17" y="24" width="1" height="1" fill="#4fa63a"/><rect x="18" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="19" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="17" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="18" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="26" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="26" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="25" width="2" height="7" fill="#6b4a2a"/><rect x="12" y="32" width="8" height="1" fill="#8a5a2b"/></svg><span>Cidade salva da enchente!</span></p>
   </div>
   <div class="mn-regua" aria-hidden="true"><i class="mn-marca" id="mnMarca" hidden></i></div>
   <img class="mn-capi" id="mnCapi" alt="">
@@ -553,6 +617,10 @@ ol.placar .pos{opacity:1;color:#5b6f52}
   <div class="card">
     <header><h1 id="resTitle">Fim da linha</h1></header>
     <div class="body">
+      <div id="resMedalha" class="medalha-corpo" hidden>
+        <svg class="px med-svg" viewBox="0 0 32 40" aria-hidden="true"><rect x="9" y="0" width="5" height="13" fill="#5aa845"/><rect x="18" y="0" width="5" height="13" fill="#5aa845"/><rect x="11" y="0" width="1" height="13" fill="#8cc152"/><rect x="20" y="0" width="1" height="13" fill="#8cc152"/><rect x="13" y="10" width="6" height="4" fill="#3f8a3a"/><rect x="12" y="15" width="1" height="1" fill="#c9951b"/><rect x="13" y="15" width="1" height="1" fill="#c9951b"/><rect x="14" y="15" width="1" height="1" fill="#c9951b"/><rect x="15" y="15" width="1" height="1" fill="#c9951b"/><rect x="16" y="15" width="1" height="1" fill="#c9951b"/><rect x="17" y="15" width="1" height="1" fill="#c9951b"/><rect x="18" y="15" width="1" height="1" fill="#c9951b"/><rect x="19" y="15" width="1" height="1" fill="#c9951b"/><rect x="10" y="16" width="1" height="1" fill="#c9951b"/><rect x="11" y="16" width="1" height="1" fill="#c9951b"/><rect x="12" y="16" width="1" height="1" fill="#c9951b"/><rect x="13" y="16" width="1" height="1" fill="#c9951b"/><rect x="14" y="16" width="1" height="1" fill="#c9951b"/><rect x="15" y="16" width="1" height="1" fill="#c9951b"/><rect x="16" y="16" width="1" height="1" fill="#c9951b"/><rect x="17" y="16" width="1" height="1" fill="#c9951b"/><rect x="18" y="16" width="1" height="1" fill="#c9951b"/><rect x="19" y="16" width="1" height="1" fill="#c9951b"/><rect x="20" y="16" width="1" height="1" fill="#c9951b"/><rect x="21" y="16" width="1" height="1" fill="#c9951b"/><rect x="9" y="17" width="1" height="1" fill="#c9951b"/><rect x="10" y="17" width="1" height="1" fill="#c9951b"/><rect x="11" y="17" width="1" height="1" fill="#c9951b"/><rect x="12" y="17" width="1" height="1" fill="#f7d54a"/><rect x="13" y="17" width="1" height="1" fill="#f7d54a"/><rect x="14" y="17" width="1" height="1" fill="#f7d54a"/><rect x="15" y="17" width="1" height="1" fill="#f7d54a"/><rect x="16" y="17" width="1" height="1" fill="#f7d54a"/><rect x="17" y="17" width="1" height="1" fill="#f7d54a"/><rect x="18" y="17" width="1" height="1" fill="#f7d54a"/><rect x="19" y="17" width="1" height="1" fill="#f7d54a"/><rect x="20" y="17" width="1" height="1" fill="#c9951b"/><rect x="21" y="17" width="1" height="1" fill="#c9951b"/><rect x="22" y="17" width="1" height="1" fill="#c9951b"/><rect x="8" y="18" width="1" height="1" fill="#c9951b"/><rect x="9" y="18" width="1" height="1" fill="#c9951b"/><rect x="10" y="18" width="1" height="1" fill="#c9951b"/><rect x="11" y="18" width="1" height="1" fill="#f7d54a"/><rect x="12" y="18" width="1" height="1" fill="#f7d54a"/><rect x="13" y="18" width="1" height="1" fill="#f7d54a"/><rect x="14" y="18" width="1" height="1" fill="#f7d54a"/><rect x="15" y="18" width="1" height="1" fill="#f7d54a"/><rect x="16" y="18" width="1" height="1" fill="#f7d54a"/><rect x="17" y="18" width="1" height="1" fill="#f7d54a"/><rect x="18" y="18" width="1" height="1" fill="#f7d54a"/><rect x="19" y="18" width="1" height="1" fill="#f7d54a"/><rect x="20" y="18" width="1" height="1" fill="#f7d54a"/><rect x="21" y="18" width="1" height="1" fill="#c9951b"/><rect x="22" y="18" width="1" height="1" fill="#c9951b"/><rect x="23" y="18" width="1" height="1" fill="#c9951b"/><rect x="7" y="19" width="1" height="1" fill="#c9951b"/><rect x="8" y="19" width="1" height="1" fill="#c9951b"/><rect x="9" y="19" width="1" height="1" fill="#f7d54a"/><rect x="10" y="19" width="1" height="1" fill="#f7d54a"/><rect x="11" y="19" width="1" height="1" fill="#f7d54a"/><rect x="12" y="19" width="1" height="1" fill="#f7d54a"/><rect x="13" y="19" width="1" height="1" fill="#f7d54a"/><rect x="14" y="19" width="1" height="1" fill="#f7d54a"/><rect x="15" y="19" width="1" height="1" fill="#f7d54a"/><rect x="16" y="19" width="1" height="1" fill="#f7d54a"/><rect x="17" y="19" width="1" height="1" fill="#f7d54a"/><rect x="18" y="19" width="1" height="1" fill="#f7d54a"/><rect x="19" y="19" width="1" height="1" fill="#f7d54a"/><rect x="20" y="19" width="1" height="1" fill="#f7d54a"/><rect x="21" y="19" width="1" height="1" fill="#f7d54a"/><rect x="22" y="19" width="1" height="1" fill="#f2c230"/><rect x="23" y="19" width="1" height="1" fill="#c9951b"/><rect x="24" y="19" width="1" height="1" fill="#c9951b"/><rect x="6" y="20" width="1" height="1" fill="#c9951b"/><rect x="7" y="20" width="1" height="1" fill="#c9951b"/><rect x="8" y="20" width="1" height="1" fill="#c9951b"/><rect x="9" y="20" width="1" height="1" fill="#f7d54a"/><rect x="10" y="20" width="1" height="1" fill="#f7d54a"/><rect x="11" y="20" width="1" height="1" fill="#f7d54a"/><rect x="12" y="20" width="1" height="1" fill="#f7d54a"/><rect x="13" y="20" width="1" height="1" fill="#f7d54a"/><rect x="14" y="20" width="1" height="1" fill="#f7d54a"/><rect x="15" y="20" width="1" height="1" fill="#f7d54a"/><rect x="16" y="20" width="1" height="1" fill="#f7d54a"/><rect x="17" y="20" width="1" height="1" fill="#f7d54a"/><rect x="18" y="20" width="1" height="1" fill="#f7d54a"/><rect x="19" y="20" width="1" height="1" fill="#f7d54a"/><rect x="20" y="20" width="1" height="1" fill="#f7d54a"/><rect x="21" y="20" width="1" height="1" fill="#f2c230"/><rect x="22" y="20" width="1" height="1" fill="#f2c230"/><rect x="23" y="20" width="1" height="1" fill="#c9951b"/><rect x="24" y="20" width="1" height="1" fill="#c9951b"/><rect x="25" y="20" width="1" height="1" fill="#c9951b"/><rect x="6" y="21" width="1" height="1" fill="#c9951b"/><rect x="7" y="21" width="1" height="1" fill="#c9951b"/><rect x="8" y="21" width="1" height="1" fill="#f7d54a"/><rect x="9" y="21" width="1" height="1" fill="#f7d54a"/><rect x="10" y="21" width="1" height="1" fill="#f7d54a"/><rect x="11" y="21" width="1" height="1" fill="#f7d54a"/><rect x="12" y="21" width="1" height="1" fill="#f7d54a"/><rect x="13" y="21" width="1" height="1" fill="#f7d54a"/><rect x="14" y="21" width="1" height="1" fill="#f7d54a"/><rect x="15" y="21" width="1" height="1" fill="#f7d54a"/><rect x="16" y="21" width="1" height="1" fill="#f7d54a"/><rect x="17" y="21" width="1" height="1" fill="#f7d54a"/><rect x="18" y="21" width="1" height="1" fill="#f7d54a"/><rect x="19" y="21" width="1" height="1" fill="#f7d54a"/><rect x="20" y="21" width="1" height="1" fill="#f2c230"/><rect x="21" y="21" width="1" height="1" fill="#f2c230"/><rect x="22" y="21" width="1" height="1" fill="#f2c230"/><rect x="23" y="21" width="1" height="1" fill="#f2c230"/><rect x="24" y="21" width="1" height="1" fill="#c9951b"/><rect x="25" y="21" width="1" height="1" fill="#c9951b"/><rect x="5" y="22" width="1" height="1" fill="#c9951b"/><rect x="6" y="22" width="1" height="1" fill="#c9951b"/><rect x="7" y="22" width="1" height="1" fill="#f7d54a"/><rect x="8" y="22" width="1" height="1" fill="#f7d54a"/><rect x="9" y="22" width="1" height="1" fill="#f7d54a"/><rect x="10" y="22" width="1" height="1" fill="#f7d54a"/><rect x="11" y="22" width="1" height="1" fill="#f7d54a"/><rect x="12" y="22" width="1" height="1" fill="#f7d54a"/><rect x="13" y="22" width="1" height="1" fill="#f7d54a"/><rect x="14" y="22" width="1" height="1" fill="#f7d54a"/><rect x="15" y="22" width="1" height="1" fill="#f7d54a"/><rect x="16" y="22" width="1" height="1" fill="#f7d54a"/><rect x="17" y="22" width="1" height="1" fill="#f7d54a"/><rect x="18" y="22" width="1" height="1" fill="#f7d54a"/><rect x="19" y="22" width="1" height="1" fill="#f2c230"/><rect x="20" y="22" width="1" height="1" fill="#f2c230"/><rect x="21" y="22" width="1" height="1" fill="#f2c230"/><rect x="22" y="22" width="1" height="1" fill="#f2c230"/><rect x="23" y="22" width="1" height="1" fill="#f2c230"/><rect x="24" y="22" width="1" height="1" fill="#f2c230"/><rect x="25" y="22" width="1" height="1" fill="#c9951b"/><rect x="26" y="22" width="1" height="1" fill="#c9951b"/><rect x="5" y="23" width="1" height="1" fill="#c9951b"/><rect x="6" y="23" width="1" height="1" fill="#c9951b"/><rect x="7" y="23" width="1" height="1" fill="#f7d54a"/><rect x="8" y="23" width="1" height="1" fill="#f7d54a"/><rect x="9" y="23" width="1" height="1" fill="#f7d54a"/><rect x="10" y="23" width="1" height="1" fill="#f7d54a"/><rect x="11" y="23" width="1" height="1" fill="#f7d54a"/><rect x="12" y="23" width="1" height="1" fill="#f7d54a"/><rect x="13" y="23" width="1" height="1" fill="#f7d54a"/><rect x="14" y="23" width="1" height="1" fill="#f7d54a"/><rect x="15" y="23" width="1" height="1" fill="#f7d54a"/><rect x="16" y="23" width="1" height="1" fill="#f7d54a"/><rect x="17" y="23" width="1" height="1" fill="#f7d54a"/><rect x="18" y="23" width="1" height="1" fill="#f2c230"/><rect x="19" y="23" width="1" height="1" fill="#f2c230"/><rect x="20" y="23" width="1" height="1" fill="#f2c230"/><rect x="21" y="23" width="1" height="1" fill="#f2c230"/><rect x="22" y="23" width="1" height="1" fill="#f2c230"/><rect x="23" y="23" width="1" height="1" fill="#f2c230"/><rect x="24" y="23" width="1" height="1" fill="#f2c230"/><rect x="25" y="23" width="1" height="1" fill="#c9951b"/><rect x="26" y="23" width="1" height="1" fill="#c9951b"/><rect x="5" y="24" width="1" height="1" fill="#c9951b"/><rect x="6" y="24" width="1" height="1" fill="#c9951b"/><rect x="7" y="24" width="1" height="1" fill="#f7d54a"/><rect x="8" y="24" width="1" height="1" fill="#f7d54a"/><rect x="9" y="24" width="1" height="1" fill="#f7d54a"/><rect x="10" y="24" width="1" height="1" fill="#f7d54a"/><rect x="11" y="24" width="1" height="1" fill="#f7d54a"/><rect x="12" y="24" width="1" height="1" fill="#f7d54a"/><rect x="13" y="24" width="1" height="1" fill="#f7d54a"/><rect x="14" y="24" width="1" height="1" fill="#f7d54a"/><rect x="15" y="24" width="1" height="1" fill="#f7d54a"/><rect x="16" y="24" width="1" height="1" fill="#f7d54a"/><rect x="17" y="24" width="1" height="1" fill="#f2c230"/><rect x="18" y="24" width="1" height="1" fill="#f2c230"/><rect x="19" y="24" width="1" height="1" fill="#f2c230"/><rect x="20" y="24" width="1" height="1" fill="#f2c230"/><rect x="21" y="24" width="1" height="1" fill="#f2c230"/><rect x="22" y="24" width="1" height="1" fill="#f2c230"/><rect x="23" y="24" width="1" height="1" fill="#f2c230"/><rect x="24" y="24" width="1" height="1" fill="#f2c230"/><rect x="25" y="24" width="1" height="1" fill="#c9951b"/><rect x="26" y="24" width="1" height="1" fill="#c9951b"/><rect x="5" y="25" width="1" height="1" fill="#c9951b"/><rect x="6" y="25" width="1" height="1" fill="#c9951b"/><rect x="7" y="25" width="1" height="1" fill="#f7d54a"/><rect x="8" y="25" width="1" height="1" fill="#f7d54a"/><rect x="9" y="25" width="1" height="1" fill="#f7d54a"/><rect x="10" y="25" width="1" height="1" fill="#f7d54a"/><rect x="11" y="25" width="1" height="1" fill="#f7d54a"/><rect x="12" y="25" width="1" height="1" fill="#f7d54a"/><rect x="13" y="25" width="1" height="1" fill="#f7d54a"/><rect x="14" y="25" width="1" height="1" fill="#f7d54a"/><rect x="15" y="25" width="1" height="1" fill="#f7d54a"/><rect x="16" y="25" width="1" height="1" fill="#f2c230"/><rect x="17" y="25" width="1" height="1" fill="#f2c230"/><rect x="18" y="25" width="1" height="1" fill="#f2c230"/><rect x="19" y="25" width="1" height="1" fill="#f2c230"/><rect x="20" y="25" width="1" height="1" fill="#f2c230"/><rect x="21" y="25" width="1" height="1" fill="#f2c230"/><rect x="22" y="25" width="1" height="1" fill="#f2c230"/><rect x="23" y="25" width="1" height="1" fill="#f2c230"/><rect x="24" y="25" width="1" height="1" fill="#f2c230"/><rect x="25" y="25" width="1" height="1" fill="#c9951b"/><rect x="26" y="25" width="1" height="1" fill="#c9951b"/><rect x="5" y="26" width="1" height="1" fill="#c9951b"/><rect x="6" y="26" width="1" height="1" fill="#c9951b"/><rect x="7" y="26" width="1" height="1" fill="#f7d54a"/><rect x="8" y="26" width="1" height="1" fill="#f7d54a"/><rect x="9" y="26" width="1" height="1" fill="#f7d54a"/><rect x="10" y="26" width="1" height="1" fill="#f7d54a"/><rect x="11" y="26" width="1" height="1" fill="#f7d54a"/><rect x="12" y="26" width="1" height="1" fill="#f7d54a"/><rect x="13" y="26" width="1" height="1" fill="#f7d54a"/><rect x="14" y="26" width="1" height="1" fill="#f7d54a"/><rect x="15" y="26" width="1" height="1" fill="#f2c230"/><rect x="16" y="26" width="1" height="1" fill="#f2c230"/><rect x="17" y="26" width="1" height="1" fill="#f2c230"/><rect x="18" y="26" width="1" height="1" fill="#f2c230"/><rect x="19" y="26" width="1" height="1" fill="#f2c230"/><rect x="20" y="26" width="1" height="1" fill="#f2c230"/><rect x="21" y="26" width="1" height="1" fill="#f2c230"/><rect x="22" y="26" width="1" height="1" fill="#f2c230"/><rect x="23" y="26" width="1" height="1" fill="#f2c230"/><rect x="24" y="26" width="1" height="1" fill="#f2c230"/><rect x="25" y="26" width="1" height="1" fill="#c9951b"/><rect x="26" y="26" width="1" height="1" fill="#c9951b"/><rect x="5" y="27" width="1" height="1" fill="#c9951b"/><rect x="6" y="27" width="1" height="1" fill="#c9951b"/><rect x="7" y="27" width="1" height="1" fill="#f7d54a"/><rect x="8" y="27" width="1" height="1" fill="#f7d54a"/><rect x="9" y="27" width="1" height="1" fill="#f7d54a"/><rect x="10" y="27" width="1" height="1" fill="#f7d54a"/><rect x="11" y="27" width="1" height="1" fill="#f7d54a"/><rect x="12" y="27" width="1" height="1" fill="#f7d54a"/><rect x="13" y="27" width="1" height="1" fill="#f7d54a"/><rect x="14" y="27" width="1" height="1" fill="#f2c230"/><rect x="15" y="27" width="1" height="1" fill="#f2c230"/><rect x="16" y="27" width="1" height="1" fill="#f2c230"/><rect x="17" y="27" width="1" height="1" fill="#f2c230"/><rect x="18" y="27" width="1" height="1" fill="#f2c230"/><rect x="19" y="27" width="1" height="1" fill="#f2c230"/><rect x="20" y="27" width="1" height="1" fill="#f2c230"/><rect x="21" y="27" width="1" height="1" fill="#f2c230"/><rect x="22" y="27" width="1" height="1" fill="#f2c230"/><rect x="23" y="27" width="1" height="1" fill="#f2c230"/><rect x="24" y="27" width="1" height="1" fill="#f2c230"/><rect x="25" y="27" width="1" height="1" fill="#c9951b"/><rect x="26" y="27" width="1" height="1" fill="#c9951b"/><rect x="5" y="28" width="1" height="1" fill="#c9951b"/><rect x="6" y="28" width="1" height="1" fill="#c9951b"/><rect x="7" y="28" width="1" height="1" fill="#f7d54a"/><rect x="8" y="28" width="1" height="1" fill="#f7d54a"/><rect x="9" y="28" width="1" height="1" fill="#f7d54a"/><rect x="10" y="28" width="1" height="1" fill="#f7d54a"/><rect x="11" y="28" width="1" height="1" fill="#f7d54a"/><rect x="12" y="28" width="1" height="1" fill="#f7d54a"/><rect x="13" y="28" width="1" height="1" fill="#f2c230"/><rect x="14" y="28" width="1" height="1" fill="#f2c230"/><rect x="15" y="28" width="1" height="1" fill="#f2c230"/><rect x="16" y="28" width="1" height="1" fill="#f2c230"/><rect x="17" y="28" width="1" height="1" fill="#f2c230"/><rect x="18" y="28" width="1" height="1" fill="#f2c230"/><rect x="19" y="28" width="1" height="1" fill="#f2c230"/><rect x="20" y="28" width="1" height="1" fill="#f2c230"/><rect x="21" y="28" width="1" height="1" fill="#f2c230"/><rect x="22" y="28" width="1" height="1" fill="#f2c230"/><rect x="23" y="28" width="1" height="1" fill="#f2c230"/><rect x="24" y="28" width="1" height="1" fill="#f2c230"/><rect x="25" y="28" width="1" height="1" fill="#c9951b"/><rect x="26" y="28" width="1" height="1" fill="#c9951b"/><rect x="5" y="29" width="1" height="1" fill="#c9951b"/><rect x="6" y="29" width="1" height="1" fill="#c9951b"/><rect x="7" y="29" width="1" height="1" fill="#f7d54a"/><rect x="8" y="29" width="1" height="1" fill="#f7d54a"/><rect x="9" y="29" width="1" height="1" fill="#f7d54a"/><rect x="10" y="29" width="1" height="1" fill="#f7d54a"/><rect x="11" y="29" width="1" height="1" fill="#f7d54a"/><rect x="12" y="29" width="1" height="1" fill="#f2c230"/><rect x="13" y="29" width="1" height="1" fill="#f2c230"/><rect x="14" y="29" width="1" height="1" fill="#f2c230"/><rect x="15" y="29" width="1" height="1" fill="#f2c230"/><rect x="16" y="29" width="1" height="1" fill="#f2c230"/><rect x="17" y="29" width="1" height="1" fill="#f2c230"/><rect x="18" y="29" width="1" height="1" fill="#f2c230"/><rect x="19" y="29" width="1" height="1" fill="#f2c230"/><rect x="20" y="29" width="1" height="1" fill="#f2c230"/><rect x="21" y="29" width="1" height="1" fill="#f2c230"/><rect x="22" y="29" width="1" height="1" fill="#f2c230"/><rect x="23" y="29" width="1" height="1" fill="#f2c230"/><rect x="24" y="29" width="1" height="1" fill="#f2c230"/><rect x="25" y="29" width="1" height="1" fill="#c9951b"/><rect x="26" y="29" width="1" height="1" fill="#c9951b"/><rect x="6" y="30" width="1" height="1" fill="#c9951b"/><rect x="7" y="30" width="1" height="1" fill="#c9951b"/><rect x="8" y="30" width="1" height="1" fill="#f7d54a"/><rect x="9" y="30" width="1" height="1" fill="#f7d54a"/><rect x="10" y="30" width="1" height="1" fill="#f7d54a"/><rect x="11" y="30" width="1" height="1" fill="#f2c230"/><rect x="12" y="30" width="1" height="1" fill="#f2c230"/><rect x="13" y="30" width="1" height="1" fill="#f2c230"/><rect x="14" y="30" width="1" height="1" fill="#f2c230"/><rect x="15" y="30" width="1" height="1" fill="#f2c230"/><rect x="16" y="30" width="1" height="1" fill="#f2c230"/><rect x="17" y="30" width="1" height="1" fill="#f2c230"/><rect x="18" y="30" width="1" height="1" fill="#f2c230"/><rect x="19" y="30" width="1" height="1" fill="#f2c230"/><rect x="20" y="30" width="1" height="1" fill="#f2c230"/><rect x="21" y="30" width="1" height="1" fill="#f2c230"/><rect x="22" y="30" width="1" height="1" fill="#f2c230"/><rect x="23" y="30" width="1" height="1" fill="#f2c230"/><rect x="24" y="30" width="1" height="1" fill="#c9951b"/><rect x="25" y="30" width="1" height="1" fill="#c9951b"/><rect x="6" y="31" width="1" height="1" fill="#c9951b"/><rect x="7" y="31" width="1" height="1" fill="#c9951b"/><rect x="8" y="31" width="1" height="1" fill="#c9951b"/><rect x="9" y="31" width="1" height="1" fill="#f7d54a"/><rect x="10" y="31" width="1" height="1" fill="#f2c230"/><rect x="11" y="31" width="1" height="1" fill="#f2c230"/><rect x="12" y="31" width="1" height="1" fill="#f2c230"/><rect x="13" y="31" width="1" height="1" fill="#f2c230"/><rect x="14" y="31" width="1" height="1" fill="#f2c230"/><rect x="15" y="31" width="1" height="1" fill="#f2c230"/><rect x="16" y="31" width="1" height="1" fill="#f2c230"/><rect x="17" y="31" width="1" height="1" fill="#f2c230"/><rect x="18" y="31" width="1" height="1" fill="#f2c230"/><rect x="19" y="31" width="1" height="1" fill="#f2c230"/><rect x="20" y="31" width="1" height="1" fill="#f2c230"/><rect x="21" y="31" width="1" height="1" fill="#f2c230"/><rect x="22" y="31" width="1" height="1" fill="#f2c230"/><rect x="23" y="31" width="1" height="1" fill="#c9951b"/><rect x="24" y="31" width="1" height="1" fill="#c9951b"/><rect x="25" y="31" width="1" height="1" fill="#c9951b"/><rect x="7" y="32" width="1" height="1" fill="#c9951b"/><rect x="8" y="32" width="1" height="1" fill="#c9951b"/><rect x="9" y="32" width="1" height="1" fill="#f2c230"/><rect x="10" y="32" width="1" height="1" fill="#f2c230"/><rect x="11" y="32" width="1" height="1" fill="#f2c230"/><rect x="12" y="32" width="1" height="1" fill="#f2c230"/><rect x="13" y="32" width="1" height="1" fill="#f2c230"/><rect x="14" y="32" width="1" height="1" fill="#f2c230"/><rect x="15" y="32" width="1" height="1" fill="#f2c230"/><rect x="16" y="32" width="1" height="1" fill="#f2c230"/><rect x="17" y="32" width="1" height="1" fill="#f2c230"/><rect x="18" y="32" width="1" height="1" fill="#f2c230"/><rect x="19" y="32" width="1" height="1" fill="#f2c230"/><rect x="20" y="32" width="1" height="1" fill="#f2c230"/><rect x="21" y="32" width="1" height="1" fill="#f2c230"/><rect x="22" y="32" width="1" height="1" fill="#f2c230"/><rect x="23" y="32" width="1" height="1" fill="#c9951b"/><rect x="24" y="32" width="1" height="1" fill="#c9951b"/><rect x="8" y="33" width="1" height="1" fill="#c9951b"/><rect x="9" y="33" width="1" height="1" fill="#c9951b"/><rect x="10" y="33" width="1" height="1" fill="#c9951b"/><rect x="11" y="33" width="1" height="1" fill="#f2c230"/><rect x="12" y="33" width="1" height="1" fill="#f2c230"/><rect x="13" y="33" width="1" height="1" fill="#f2c230"/><rect x="14" y="33" width="1" height="1" fill="#f2c230"/><rect x="15" y="33" width="1" height="1" fill="#f2c230"/><rect x="16" y="33" width="1" height="1" fill="#f2c230"/><rect x="17" y="33" width="1" height="1" fill="#f2c230"/><rect x="18" y="33" width="1" height="1" fill="#f2c230"/><rect x="19" y="33" width="1" height="1" fill="#f2c230"/><rect x="20" y="33" width="1" height="1" fill="#f2c230"/><rect x="21" y="33" width="1" height="1" fill="#c9951b"/><rect x="22" y="33" width="1" height="1" fill="#c9951b"/><rect x="23" y="33" width="1" height="1" fill="#c9951b"/><rect x="9" y="34" width="1" height="1" fill="#c9951b"/><rect x="10" y="34" width="1" height="1" fill="#c9951b"/><rect x="11" y="34" width="1" height="1" fill="#c9951b"/><rect x="12" y="34" width="1" height="1" fill="#f2c230"/><rect x="13" y="34" width="1" height="1" fill="#f2c230"/><rect x="14" y="34" width="1" height="1" fill="#f2c230"/><rect x="15" y="34" width="1" height="1" fill="#f2c230"/><rect x="16" y="34" width="1" height="1" fill="#f2c230"/><rect x="17" y="34" width="1" height="1" fill="#f2c230"/><rect x="18" y="34" width="1" height="1" fill="#f2c230"/><rect x="19" y="34" width="1" height="1" fill="#f2c230"/><rect x="20" y="34" width="1" height="1" fill="#c9951b"/><rect x="21" y="34" width="1" height="1" fill="#c9951b"/><rect x="22" y="34" width="1" height="1" fill="#c9951b"/><rect x="10" y="35" width="1" height="1" fill="#c9951b"/><rect x="11" y="35" width="1" height="1" fill="#c9951b"/><rect x="12" y="35" width="1" height="1" fill="#c9951b"/><rect x="13" y="35" width="1" height="1" fill="#c9951b"/><rect x="14" y="35" width="1" height="1" fill="#c9951b"/><rect x="15" y="35" width="1" height="1" fill="#c9951b"/><rect x="16" y="35" width="1" height="1" fill="#c9951b"/><rect x="17" y="35" width="1" height="1" fill="#c9951b"/><rect x="18" y="35" width="1" height="1" fill="#c9951b"/><rect x="19" y="35" width="1" height="1" fill="#c9951b"/><rect x="20" y="35" width="1" height="1" fill="#c9951b"/><rect x="21" y="35" width="1" height="1" fill="#c9951b"/><rect x="12" y="36" width="1" height="1" fill="#c9951b"/><rect x="13" y="36" width="1" height="1" fill="#c9951b"/><rect x="14" y="36" width="1" height="1" fill="#c9951b"/><rect x="15" y="36" width="1" height="1" fill="#c9951b"/><rect x="16" y="36" width="1" height="1" fill="#c9951b"/><rect x="17" y="36" width="1" height="1" fill="#c9951b"/><rect x="18" y="36" width="1" height="1" fill="#c9951b"/><rect x="19" y="36" width="1" height="1" fill="#c9951b"/><rect x="13" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="17" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="18" y="18" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="19" width="1" height="1" fill="#4fa63a"/><rect x="15" y="19" width="1" height="1" fill="#4fa63a"/><rect x="16" y="19" width="1" height="1" fill="#4fa63a"/><rect x="17" y="19" width="1" height="1" fill="#4fa63a"/><rect x="18" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="19" y="19" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="20" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="20" width="1" height="1" fill="#4fa63a"/><rect x="14" y="20" width="1" height="1" fill="#4fa63a"/><rect x="15" y="20" width="1" height="1" fill="#4fa63a"/><rect x="16" y="20" width="1" height="1" fill="#4fa63a"/><rect x="17" y="20" width="1" height="1" fill="#4fa63a"/><rect x="18" y="20" width="1" height="1" fill="#4fa63a"/><rect x="19" y="20" width="1" height="1" fill="#2f7a2c"/><rect x="11" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="21" width="1" height="1" fill="#4fa63a"/><rect x="14" y="21" width="1" height="1" fill="#4fa63a"/><rect x="15" y="21" width="1" height="1" fill="#4fa63a"/><rect x="16" y="21" width="1" height="1" fill="#4fa63a"/><rect x="17" y="21" width="1" height="1" fill="#4fa63a"/><rect x="18" y="21" width="1" height="1" fill="#4fa63a"/><rect x="19" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="20" y="21" width="1" height="1" fill="#2f7a2c"/><rect x="11" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="22" width="1" height="1" fill="#4fa63a"/><rect x="14" y="22" width="1" height="1" fill="#4fa63a"/><rect x="15" y="22" width="1" height="1" fill="#4fa63a"/><rect x="16" y="22" width="1" height="1" fill="#4fa63a"/><rect x="17" y="22" width="1" height="1" fill="#4fa63a"/><rect x="18" y="22" width="1" height="1" fill="#4fa63a"/><rect x="19" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="20" y="22" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="23" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="23" width="1" height="1" fill="#4fa63a"/><rect x="14" y="23" width="1" height="1" fill="#4fa63a"/><rect x="15" y="23" width="1" height="1" fill="#4fa63a"/><rect x="16" y="23" width="1" height="1" fill="#4fa63a"/><rect x="17" y="23" width="1" height="1" fill="#4fa63a"/><rect x="18" y="23" width="1" height="1" fill="#4fa63a"/><rect x="19" y="23" width="1" height="1" fill="#2f7a2c"/><rect x="12" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="24" width="1" height="1" fill="#4fa63a"/><rect x="15" y="24" width="1" height="1" fill="#4fa63a"/><rect x="16" y="24" width="1" height="1" fill="#4fa63a"/><rect x="17" y="24" width="1" height="1" fill="#4fa63a"/><rect x="18" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="19" y="24" width="1" height="1" fill="#2f7a2c"/><rect x="13" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="14" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="17" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="18" y="25" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="26" width="1" height="1" fill="#2f7a2c"/><rect x="16" y="26" width="1" height="1" fill="#2f7a2c"/><rect x="15" y="25" width="2" height="7" fill="#6b4a2a"/><rect x="12" y="32" width="8" height="1" fill="#8a5a2b"/></svg>
+        <p class="med-titulo">Cidade salva!</p>
+      </div>
       <p id="resHit" class="hit"></p>
       <p id="resText"></p>
       <p class="meta" id="resScore"></p>
@@ -621,6 +689,7 @@ try {
 // nível da água: quando chove ela sobe (o alagamento dobra) e depois desce de volta. NIVEL_Y é a altura extra, em metros
 const NIVEL_NORMAL = 0.3, NIVEL_U = {value: 0};
 let NIVEL_Y = 0, nivelK = 0;
+let DRENO = 0; // 0 = enchente normal, 1 = a água esvaziou (cidade salva)
 const VC = new THREE.MeshLambertMaterial({vertexColors: true});
 // objetos com a base submersa: tom de água funda abaixo da linha d'água e uma faixa molhada logo acima
 VC.onBeforeCompile = sh => {
@@ -650,6 +719,8 @@ let AMP = 1;
 function wave(x, z, t) {
   return NIVEL_Y + AMP * (Math.sin(x * 0.11 + t * 1.1) * 0.10 + Math.sin(z * 0.17 - t * 1.4) * 0.08 + Math.sin((x - z) * 0.31 + t * 2.1) * 0.04);
 }
+// com a água vazia o chão fica na altura da enchente (0,3 m) e sem marola: o que boiava passa a andar no asfalto
+function waveSeco(x, z, t) { return wave(x, z, t) * (1 - DRENO) + NIVEL_NORMAL * DRENO; }
 function pip(x, z, pts) {
   let ins = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -753,7 +824,9 @@ void main(){
     u.uCam.value.setFromMatrixPosition(camera.matrixWorld); u.uTime.value = uTime.value; u.uNivel.value = NIVEL_U.value;
     // reflexo mais barato quando a resolução já teve que cair: 16 passos (normal), 11 ou 8, cobrindo o mesmo alcance
     const lento = QUAL < 0.75 ? 2 : QUAL < 0.9 ? 1 : 0; u.uPassos.value = [16, 11, 8][lento]; u.uCresce.value = [1.38, 1.6, 1.9][lento];
-    if (!rb.depthTexture) u.uStr.value = 0;
+    if (ssrPass.str0 === undefined) ssrPass.str0 = u.uStr.value;
+    if (!rb.depthTexture) ssrPass.str0 = 0;
+    u.uStr.value = ssrPass.str0 * (1 - DRENO); // com a água vazia a rua não reflete
     baseRender(r, wb, rb, dt, mask);
   };
 }
@@ -779,9 +852,9 @@ ps2Pass.enabled = false; composer.addPass(ps2Pass);
 const syncPs2 = () => { const v = new THREE.Vector2(); renderer.getDrawingBufferSize(v); ps2Pass.uniforms.uRes.value.copy(v); };
 syncPs2();
 
-const fogUniforms = {uFogColor: {value: FOG}, uFogNear: {value: FOG_NEAR}, uFogFar: {value: FOG_FAR}, uLight: {value: 1}, uAmp: {value: 1}, uNight: {value: 0}, uOut: {value: 0}, uOutR: {value: 190}, uOutC: {value: new THREE.Vector2()}, uHP: {value: new THREE.Vector3()}, uHD: {value: new THREE.Vector3(0, 0, -1)}, uHOn: {value: 0}, uSkiP: {value: new THREE.Vector2(1e5, 1e5)}, uSkiD: {value: new THREE.Vector2(0, -1)}, uTop: {value: new THREE.Color(0x8ec5e6)}, uCeu: {value: MUNDO ? 1 : 0}, uNivel: NIVEL_U, uRio: {value: new THREE.Vector4()}};
+const fogUniforms = {uFogColor: {value: FOG}, uFogNear: {value: FOG_NEAR}, uFogFar: {value: FOG_FAR}, uLight: {value: 1}, uAmp: {value: 1}, uNight: {value: 0}, uOut: {value: 0}, uOutR: {value: 190}, uOutC: {value: new THREE.Vector2()}, uHP: {value: new THREE.Vector3()}, uHD: {value: new THREE.Vector3(0, 0, -1)}, uHOn: {value: 0}, uSkiP: {value: new THREE.Vector2(1e5, 1e5)}, uSkiD: {value: new THREE.Vector2(0, -1)}, uTop: {value: new THREE.Color(0x8ec5e6)}, uCeu: {value: MUNDO ? 1 : 0}, uNivel: NIVEL_U, uRio: {value: new THREE.Vector4()}, uSeco: {value: 0}, uMolhado: {value: 0}, uVerde: {value: 0}};
 // farol do jetski nos materiais feitos à mão (água, chão, prédios): cone de luz quente a partir do farol
-const HEAD_GLSL = `uniform vec3 uHP, uHD; uniform float uHOn;
+const HEAD_GLSL = `uniform vec3 uHP, uHD; uniform float uHOn, uSeco, uVerde;
 float headL(vec3 w){ vec3 d = w - uHP; float L = max(length(d), .001); float ca = dot(d / L, uHD); return uHOn * smoothstep(.80, .94, ca) * (1. - smoothstep(8., 60., L)) * (.6 + .4 * smoothstep(0., 6., L)); }
 `;
 const ALCANCE_VISTA = 900; // no percurso sem fim, até onde a cidade aparece com tempo limpo
@@ -1198,13 +1271,22 @@ let segueChao = null;
         else { m=step(abs(abs(p.x)+abs(p.y)-2.),.35); }
         float d=.95+.05*h2(pc+7.);
         vec3 c=mix(vec3(.88,.87,.82),vec3(.16,.17,.18),m)*d;
-        c=mix(c,vec3(0.403, 0.363, 0.228),.54);
+        // nos bairros de casas (azul da máscara) o chão é de concreto, como o passeio da calçada; a cada árvore plantada mais placas viram grama
+        float grama=0.;
+        if(texture2D(uMask,(vW.xz-uCentro+1450.)/2900.).b>.5){
+          vec2 cel=floor(vW.xz/3.), f=fract(vW.xz/3.);
+          c=vec3(.74,.72,.66)*(.95+.08*h2(floor(vW.xz/.5)+3.));
+          c*=1.-.16*(1.-step(.045,min(f.x,f.y)))*(1.-smoothstep(30.,70.,vD));
+          grama=step(h2(cel*1.31+17.),uVerde*.85)*step(.045,min(f.x,f.y));
+          c=mix(c,vec3(.30,.53,.20)*(.82+.34*h2(floor(vW.xz/.5)*1.7+5.)),grama);
+        }
+        c=mix(c,vec3(0.403, 0.363, 0.228),.54*(1.-uSeco));
         { vec3 cl=pow(c,vec3(2.2)); c=cl*uLight+cl*vec3(1.,.92,.75)*headL(vW)*2.5; }
         gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.42);
       }`
   });
   m.uniforms.uMask = {value: maskTex}; m.uniforms.uCentro = {value: new THREE.Vector2()};
-  m.fragmentShader = 'uniform sampler2D uMask; uniform vec2 uCentro;\n' + m.fragmentShader.replace('gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.42);', 'vec4 mk=texture2D(uMask,(vW.xz-uCentro+1450.)/2900.); gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.29*(1.-mk.r)*(1.-.92*mk.g));');
+  m.fragmentShader = 'uniform sampler2D uMask; uniform vec2 uCentro;\n' + m.fragmentShader.replace('gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.42);', 'vec4 mk=texture2D(uMask,(vW.xz-uCentro+1450.)/2900.); gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),mix(mix(.29,.65,grama),1.,uSeco)*(1.-mk.r)*(1.-.92*mk.g));');
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = -3; mesh.frustumCulled = false; scene.add(mesh);
   // no percurso sem fim, o chão muda de lugar e a máscara é redesenhada com a pista daquele pedaço
   if (MUNDO) segueChao = (cx, cz) => {
@@ -1213,7 +1295,15 @@ let segueChao = null;
     // no parque o petit pavé some (canal verde da máscara): lá o chão é grama e água
     gmg.strokeStyle = '#0f0'; gmg.lineWidth = 420 * gmk; gmg.beginPath();
     for (let i = 0, f = Math.floor(MUNDO.PARQUE_FIM / TRK.step) + 40; i < f && i < TRK.n; i += 3) { const x = TRK.X[i] - cx, z = TRK.Z[i] - cz; gmg[i ? 'lineTo' : 'moveTo']((x + GMH) * gmk, (z + GMH) * gmk); }
-    gmg.stroke(); gmg.strokeStyle = '#fff';
+    gmg.stroke();
+    // bairros de casas no canal azul: uma faixa larga em volta da pista só nos trechos de bairro
+    gmg.strokeStyle = '#00f'; gmg.lineWidth = 230 * gmk; gmg.lineCap = 'butt'; gmg.beginPath();
+    for (let i = 0, dentro = false; i < TRK.n; i += 3) {
+      const x = TRK.X[i] - cx, z = TRK.Z[i] - cz, aqui = Math.abs(x) <= GMH + 120 && Math.abs(z) <= GMH + 120 && MUNDO.bairroEm(TRK.semente, i * TRK.step);
+      if (aqui) gmg[dentro ? 'lineTo' : 'moveTo']((x + GMH) * gmk, (z + GMH) * gmk);
+      dentro = aqui;
+    }
+    gmg.stroke(); gmg.lineCap = 'round'; gmg.strokeStyle = '#fff';
     gmg.lineWidth = 18 * gmk; gmg.beginPath();
     let desenhando = false;
     for (let i = 0; i < TRK.n; i += 3) {
@@ -1811,6 +1901,52 @@ GEO.salgueiro_lod = montaArvore([
     return [[sai, dobra, .2, .32], [dobra, ponta, .32, .04]].map(p => [galho(...p, 4, true), cor]);
   }).flat(),
 ]);
+// versão leve da araucária para a distância (de ~314 para ~70 triângulos): tronco fino e duas copas achatadas, nas mesmas cores e alturas.
+// Importante quando o jogador planta muitas árvores e o cenário fica bem mais cheio
+GEO.araucaria_lod = montaArvore([
+  [new THREE.CylinderGeometry(.45, .75, 12.5, 5).translate(0, 6.2, 0), 0x6e4a30],
+  [new THREE.IcosahedronGeometry(5.2, 0).scale(1, .42, 1).translate(0, 14.8, 0), 0x408a45],
+  [new THREE.IcosahedronGeometry(3.4, 0).scale(1, .5, 1).translate(0, 12.6, 0), 0x1a5e38],
+]);
+// saco de sementes: saco de aniagem amarrado no pescoço, com uma etiqueta verde e um brotinho saindo da boca
+GEO.saco_sementes = montaArvore([
+  [new THREE.CylinderGeometry(.46, .6, 1.05, 8).translate(0, .52, 0), 0xc9a368],
+  [new THREE.CylinderGeometry(.3, .46, .3, 8).translate(0, 1.2, 0), 0xb58f55],
+  [new THREE.CylinderGeometry(.34, .34, .07, 8).translate(0, 1.1, 0), 0x6b4a2a],
+  [new THREE.CylinderGeometry(.2, .3, .22, 8).translate(0, 1.4, 0), 0xc9a368],
+  [new THREE.BoxGeometry(.46, .4, .06).translate(0, .5, .52), 0x5aa845],
+  [new THREE.BoxGeometry(.1, .24, .07).translate(0, .5, .53), 0xf2f7e0],
+  [new THREE.BoxGeometry(.3, .08, .07).translate(0, .52, .53), 0xf2f7e0],
+  [new THREE.BoxGeometry(.06, .34, .06).translate(0, 1.7, 0), 0x3f8a3a],
+  [tufo(-.16, 1.86, 0, .16, .6), 0x6cc04a], [tufo(.16, 1.9, 0, .16, .6), 0x7ed05a],
+]);
+// bicicleta: no lugar do jet ski quando a água seca. A frente é -z, como no jet ski; a capivara senta no selim (y ~ 0,7)
+GEO.bicicleta = (() => {
+  const roda = z => [[new THREE.TorusGeometry(.56, .075, 6, 14).rotateY(Math.PI / 2).translate(0, .56, z), 0x2b2b2b], [new THREE.CylinderGeometry(.09, .09, .16, 6).rotateZ(Math.PI / 2).translate(0, .56, z), 0xc9ccc0]];
+  const raios = z => [0, 1, 2].map(i => [new THREE.BoxGeometry(.03, 1.0, .03).rotateX(i * Math.PI / 3).translate(0, .56, z), 0xd7d9cf]);
+  const F = 0xb5cc2e, B = 0xf4f4ec; // quadro lima e branco, como o jet ski
+  return montaArvore([
+    ...roda(-1.15), ...roda(.95), ...raios(-1.15), ...raios(.95),
+    [galho([0, .56, .95], [0, .42, -.05], .06, .06, 5), F],   // garfo traseiro (base)
+    [galho([0, .42, -.05], [0, 1.02, -.92], .06, .06, 5), B], // tubo diagonal
+    [galho([0, .95, .22], [0, 1.02, -.92], .055, .055, 5), F],// tubo superior
+    [galho([0, .42, -.05], [0, .92, .22], .06, .06, 5), F],   // tubo do selim
+    [galho([0, .56, .95], [0, .92, .22], .05, .05, 5), B],    // suporte traseiro
+    [galho([0, 1.02, -.92], [0, .56, -1.15], .06, .05, 5), B],// garfo dianteiro
+    [new THREE.BoxGeometry(.3, .08, .52).translate(0, .98, .2), 0x2b2b2b], // selim
+    [new THREE.CylinderGeometry(.04, .04, .16, 5).translate(0, .92, -.92), 0x2b2b2b], // mesa do guidão
+    [new THREE.BoxGeometry(.78, .06, .06).translate(0, 1.15, -.92), 0x2b2b2b], // guidão
+    [new THREE.BoxGeometry(.24, .05, .1).translate(.24, .4, -.05), 0x2b2b2b], [new THREE.BoxGeometry(.24, .05, .1).translate(-.24, .4, -.05), 0x2b2b2b], // pedais
+    [new THREE.BoxGeometry(.5, .32, .34).translate(0, 1.0, -1.18), 0x8a5a2b], // cestinha
+  ]);
+})();
+// canteiro da muda: um quadradinho de terra com grama em cima, ao lado da via
+GEO.canteiro = montaArvore([
+  [new THREE.BoxGeometry(6.4, 1.1, 6.4).translate(0, .25, 0), 0x6b4a2a],
+  [new THREE.BoxGeometry(6, .22, 6).translate(0, .84, 0), 0x5faa3f],
+  [new THREE.BoxGeometry(2.2, .08, 2.2).translate(-1.4, .98, 1.2), 0x74c04e],
+  [new THREE.BoxGeometry(1.6, .08, 1.6).translate(1.6, .98, -1.4), 0x4c9a34],
+]);
 // quem corta árvore: gente com EPI (capacete, abafador, viseira, colete com faixas refletivas, luvas e botas). Olha para +z
 const caixaCor = (l, a, p, x, y, z, cor) => [new THREE.BoxGeometry(l, a, p).translate(x, y, z), cor];
 const pessoaEPI = (capacete, maos) => {
@@ -1936,7 +2072,14 @@ for (const l of LMK) {
 // ---------- praças do caminho (a onda recua ao passar por elas) ----------
 const checkpoints = (MUNDO ? [] : TRK.legs).filter(l => l.kind === 'praca').map(l => { const [x, z] = trackAt(l.s); return {x, z, s: l.s, name: l.name}; });
 // placas com o nome real da rua, onde a rua muda
-if (!window.__glowTex) { const gc = document.createElement('canvas'); gc.width = gc.height = 64; const gx = gc.getContext('2d'); const gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64); window.__glowTex = new THREE.CanvasTexture(gc); }
+// brilho redondo (postes, farol, flashes, rastro, faíscas): calculado pixel a pixel, branco e com o alfa caindo do centro à borda.
+// Desenhado com degradê num canvas, o iPhone entregava a cor com pontilhado colorido, que aparecia dentro das luzes
+if (!window.__glowTex) {
+  const N = 64, px = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) px.set([255, 255, 255, Math.round(255 * Math.max(0, 1 - Math.hypot(x + .5 - N / 2, y + .5 - N / 2) / (N / 2)))], (y * N + x) * 4);
+  const t = new THREE.DataTexture(px, N, N); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  window.__glowTex = t;
+}
 const ANIM = new Set(); // objetos animados dos trechos (gente nas boias)
 // ---------- placas de curva: uma pouco antes de cada curva, com o desenho do tipo dela ----------
 const PLACA_ANTES = 30; // metros entre a placa e o começo da curva
@@ -2097,6 +2240,9 @@ function marcoDoPedaco(k, ch, s0, keep) {
     return;
   }
 }
+// quanto o jogador já plantou: cada árvore soma 25% ao sorteio de árvores do cenário (função com try porque o primeiro pedaço do mundo
+// é montado antes de o estado do jogo existir)
+function arvMult() { try { return MUNDO ? 1 + 0.25 * Math.min(ARV_META, G.arv || 0) : 1; } catch (e) { return 1; } }
 // ---------- parque: morrinhos de grama furando a água ----------
 const degrauJ = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 // altura do chão (m acima da água) em qualquer ponto perto deste pedaço: o relevo sorteado, rebaixado junto da pista e no fim do parque
@@ -2303,6 +2449,40 @@ function ponteDoParque(ch, s0, s1, keep) {
 }
 const MENOS_ARVORES = .2; // no percurso sem fim, fração das árvores do cenário que fica de fora
 const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide});
+// áreas verdes que crescem com as árvores plantadas: o gramado fica no chão, como as ruas (meio submerso na enchente, cheio quando seca)
+const VERDE_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide});
+const FLORES = [0xe85d75, 0xf2c230, 0xf6f3e6, 0xb86ad8, 0xff8a3d];
+// asfalto do endgame: com a rua seca (uSeco = 1) a pista ganha cor e granulado de asfalto de verdade, 
+function asfaltoSeco(sh) {
+  sh.uniforms.uSeco = fogUniforms.uSeco; sh.uniforms.uMolhado = fogUniforms.uMolhado; sh.uniforms.uTempo = uTime;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uSeco, uMolhado, uTempo; varying vec3 vWp;
+float hsA(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } // hash sem seno: dá o mesmo em qualquer placa de vídeo
+float vnA(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsA(i), hsA(i + vec2(1., 0.)), f.x), mix(hsA(i + vec2(0., 1.)), hsA(i + vec2(1., 1.)), f.x), f.y); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  if (uSeco > 0.) {
+    float gr = hsA(floor(vWp.xz * 5.)), gr2 = hsA(floor(vWp.xz * 17.) + 3.);
+    float mancha = .88 + .24 * vnA(vWp.xz / 7.) ;
+    vec3 asf = vec3(0.034, 0.035, 0.038) * (.82 + .22 * gr + .12 * gr2) * mancha;
+    // chovendo: asfalto levemente molhado (mais escuro, com poças rasas e um brilho de céu na luz rasante)
+    float poca = smoothstep(.5, .75, vnA(vWp.xz / 13. + 3.1));
+    float umido = uMolhado * (.6 + .4 * poca);
+    asf *= 1. - .38 * umido;
+    float graz = pow(1. - clamp(normalize(cameraPosition - vWp).y, 0., 1.), 3.);
+    asf += vec3(0.060, 0.068, 0.078) * umido * graz * (.5 + .9 * poca);
+    // pingos de chuva: anéis pequenos que abrem e somem, um sorteio novo a cada ciclo (só perto, para não cintilar ao longe)
+    vec2 gp = vWp.xz * 1.1, cel = floor(gp);
+    float tp = uTempo * 1.8 + hsA(cel) * 7., ciclo = mod(floor(tp), 61.), fp = fract(tp) / .55;
+    vec2 meio = .25 + .5 * vec2(hsA(cel + ciclo * .37 + 11.), hsA(cel + ciclo * .71 + 23.));
+    float anel = 1. - smoothstep(.02, .055, abs(length(fract(gp) - meio) - (.04 + .18 * fp)));
+    float pingo = anel * step(fp, 1.) * (1. - fp * fp) * step(1. - .6 * uMolhado, hsA(cel + ciclo * 1.3 + 5.));
+    pingo *= 1. - smoothstep(20., 38., length(cameraPosition - vWp));
+    asf += vec3(0.16, 0.19, 0.23) * pingo * step(.01, uMolhado);
+    diffuseColor.rgb = mix(diffuseColor.rgb, asf, uSeco);
+  }`);
+}
 function cidadeDoPedaco(k, ch, s0, s1, keep) {
   marcoDoPedaco(k, ch, s0, keep);
   const alt = s0 < MUNDO.PARQUE_FIM ? relevoDoPedaco(s0, s1) : null;
@@ -2315,27 +2495,52 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
   const t = {pos: [], nor: [], inf: [], neo: []};
   const registra = col => { if (col) ch.colisores.push(poeColisor(col)); return col; };
   const arvores = [], cabeArvore = (x, z, copa) => routeNear(x, z) >= 12.5 && !nearLandmark(x, z, 4) && !insideAny(x, z, copa) && (!alt || alt(x, z) > 0.4) && !naObraDoParque(x, z);
+  const vd = {pos: [], col: [], pecas: []};
   const travessas = MUNDO.loteia({
-    semente: TRK.semente, k, s0, s1, trackAt, viradas: TRK.viradas, serve: terrenoLivre,
+    verde: d => { // jardim, praça arborizada ou parque: gramado, cerca viva, flores, e nos maiores um caminho e um laguinho
+      const {cantos, centro: [cx, cz], rumo: [dx, dz], larg, prof, tipo, numero} = d;
+      const xs = cantos.map(p => p[0]), zs = cantos.map(p => p[1]);
+      const col = registra({pts: cantos, minx: Math.min(...xs), maxx: Math.max(...xs), minz: Math.min(...zs), maxz: Math.max(...zs)});
+      const aqui = (u, w) => [cx + dx * u - dz * w, cz + dz * u + dx * w], ang = -Math.atan2(dz, dx), H = i => hash(numero * 7.13 + i * 1.7);
+      const tri = (a, b, c, y, cor) => { for (const p of [a, b, c]) { vd.pos.push(p[0], y, p[1]); vd.col.push(...cor); } };
+      const quadro = (u0, u1, w0, w1, y, cor) => { const a = aqui(u0, w0), b = aqui(u1, w0), c = aqui(u1, w1), e = aqui(u0, w1); tri(a, b, c, y, cor); tri(a, c, e, y, cor); };
+      const T = 4, nu = Math.ceil(larg / T), nv = Math.ceil(prof / T), gr = [lin(0x4f8c36), lin(0x5a9a3c)];
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) quadro(-larg / 2 + i * larg / nu, -larg / 2 + (i + 1) * larg / nu, -prof / 2 + j * prof / nv, -prof / 2 + (j + 1) * prof / nv, 0.322, gr[(i + j) & 1]);
+      if (tipo !== 'jardim') quadro(-larg / 2 + 1, larg / 2 - 1, -1.1, 1.1, 0.325, lin(0xcfc6a8)); // caminho
+      if (tipo === 'parque') { const l = aqui(larg * .18, prof * .22), r = 4.2 + H(1) * 1.5; for (let i = 0; i < 10; i++) { const a0 = i / 10 * Math.PI * 2, a1 = (i + 1) / 10 * Math.PI * 2; tri(l, [l[0] + Math.cos(a0) * r, l[1] + Math.sin(a0) * r], [l[0] + Math.cos(a1) * r, l[1] + Math.sin(a1) * r], 0.327, lin(0x4f8fb0)); } }
+      const caixa = (w, h, p, u, v, cor) => { const [x, z] = aqui(u, v); vd.pecas.push([new THREE.BoxGeometry(w, h, p).rotateY(ang).translate(x, 0.322 + h / 2, z), cor]); };
+      const peca = 2.4; // cerca viva em volta
+      for (let u = -larg / 2 + peca / 2; u < larg / 2; u += peca) for (const v of [-prof / 2 + .4, prof / 2 - .4]) caixa(peca - .15, .5, .7, u, v, 0x2f6b2a);
+      for (let v = -prof / 2 + peca / 2 + .4; v < prof / 2 - .4; v += peca) for (const u of [-larg / 2 + .4, larg / 2 - .4]) caixa(.7, .5, peca - .15, u, v, 0x2f6b2a);
+      const nFlor = tipo === 'parque' ? 16 : tipo === 'praca' ? 12 : 9;
+      for (let i = 0; i < nFlor; i++) { const u = (H(i + 3) - .5) * (larg - 4), v = (H(i + 40) - .5) * (prof - 3); if (tipo !== 'jardim' && Math.abs(v) < 1.8) continue; caixa(.55, .32, .55, u, v, FLORES[Math.floor(H(i + 80) * FLORES.length)]); }
+      return col;
+    },
+    semente: TRK.semente, k, s0, s1, trackAt, viradas: TRK.viradas, serve: terrenoLivre, arv: arvMult,
     aceita: (cantos, altura, i) => registra(predioComFormato(t, cantos, altura, i)),
     casa: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero))) ergueTelhado(t, dados); },
     predinho: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero, true))) ergueSacadas(t, dados); },
     loja: dados => { if (registra(erguePredio(t, dados.cantos, dados.alt, dados.numero, true))) ergueLoja(t, dados); },
     araucaria: (x, z, tamanho, densa) => { // longe umas das outras, para se espalharem (na floresta do parque, bem mais juntas)
-      const vao = densa ? 5.5 : null;
-      if (cabeArvore(x, z, 2.2) && !arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (vao || (p[3] === 'araucaria' ? 13 : 7)))) arvores.push([x, z, tamanho, 'araucaria']);
+      const aperto = 1 / Math.sqrt(arvMult()), vao = densa ? 5.5 : null; // com mais árvores plantadas, elas podem ficar mais juntas
+      if (cabeArvore(x, z, 2.2) && !arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (vao || Math.max(5, (p[3] === 'araucaria' ? 13 : 7) * aperto)))) arvores.push([x, z, tamanho, 'araucaria']);
     },
     bosque: (mudas, especie, quantas, denso) => { // 'quantas' árvores da mesma espécie com as copas quase se tocando; menos de 3 não é grupo
       const grupo = [], copa = {imbuia: 3.2, salgueiro: 2.8}[especie]; // copas baixas: pedem distância das construções
       for (const [x, z, tamanho] of mudas) {
         if (grupo.length >= quantas) break;
-        if (!cabeArvore(x, z, copa) || grupo.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 3.6 : 5)) || arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 5 : 12))) continue;
+        if (!cabeArvore(x, z, copa) || grupo.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 3.6 : 5)) || arvores.some(p => Math.hypot(p[0] - x, p[1] - z) < (denso ? 5 : Math.max(5, 12 / Math.sqrt(arvMult()))))) continue;
         grupo.push([x, z, .7 + (tamanho - .75) * .6, especie]);
       }
       if (grupo.length < 3) return false;
       arvores.push(...grupo); return true;
     },
   });
+  if (vd.pos.length) { // áreas verdes do chão e as peças em pé (cerca viva, flores)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(vd.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(vd.col, 3));
+    ch.geos.push(g); keep(new THREE.Mesh(g, VERDE_MAT)).renderOrder = -1;
+    if (vd.pecas.length) { const gp = montaArvore(vd.pecas); ch.geos.push(gp); keep(new THREE.Mesh(gp, VC)); }
+  }
   if (alt) { // no parque os salgueiros ficam na beira dos lagos: onde o chão está logo acima da água e há água a poucos metros
     const R = MUNDO.sorteador((TRK.semente ^ Math.imul(k + 5, 0x27D4EB2F)) >>> 0), entre = (u, v) => u + (v - u) * R(), fim = Math.min(s1, MUNDO.PARQUE_FIM - 10);
     for (let n = 0, plantados = 0; n < 220 && plantados < 14 && fim > s0; n++) {
@@ -2371,13 +2576,16 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
 // árvores com versão leve para a distância: o trecho inteiro troca de modelo quando está longe da câmera
 function comLod(ch, im, nome) { if (!GEO[nome + '_lod']) return; im.userData.lod = {alto: GEO[nome], baixo: GEO[nome + '_lod'], longe: false}; ch.lods.push(im); }
 let lodCont = 0;
+const LOD_ARAUCARIA = 190; // além disso (a distância é até o grupo de árvores do trecho) entra o modelo leve
 function atualizaLods() {
   if (++lodCont % 6) return; // a cada 6 quadros basta
-  const cx = camera.position.x, cz = camera.position.z;
+  const cx = camera.position.x, cz = camera.position.z, lim = Math.max(60, 130 / Math.sqrt(arvMult())); // com o cenário mais cheio, a versão leve entra mais cedo
   for (const ch of chunks.values()) for (const im of ch.lods) {
     if (!im.boundingSphere) im.computeBoundingSphere();
     const c = im.boundingSphere.center, d = Math.hypot(c.x - cx, c.z - cz) - im.boundingSphere.radius, u = im.userData.lod;
-    if (!u.longe && d > 130) { im.geometry = u.baixo; u.longe = true; } else if (u.longe && d < 110) { im.geometry = u.alto; u.longe = false; }
+    // a araucária é alta e de copa recortada: a troca de modelo aparece muito, então ela fica detalhada até bem mais longe
+    const l = u.alto === GEO.araucaria ? Math.max(LOD_ARAUCARIA, lim) : lim;
+    if (!u.longe && d > l) { im.geometry = u.baixo; u.longe = true; } else if (u.longe && d < l * 0.85) { im.geometry = u.alto; u.longe = false; }
   }
 }
 function buildChunk(k) {
@@ -2401,8 +2609,10 @@ function buildChunk(k) {
     { const a = trackAt(s, -5.3), b = trackAt(s, 5.3), c2 = trackAt(s + 2, 5.3), d = trackAt(s + 2, -5.3);
       for (const p of [a, b, c2, a, c2, d]) { AS.push(p[0], 0.315, p[1]); AC.push(ASPH[0], ASPH[1], ASPH[2]); } }
     if (!(MUNDO && s < MUNDO.GRAMA_FIM)) for (const sd of [-1, 1]) { // no campo de grama do parque não há calçada
-      const a0 = trackAt(s, sd * 5.75), a1 = trackAt(s, sd * 8.35), b0 = trackAt(s + 2, sd * 5.75), b1 = trackAt(s + 2, sd * 8.35);
-      for (const [p, v, u] of [[a0, 0, s], [a1, 2.6, s], [b1, 2.6, s + 2], [a0, 0, s], [b1, 2.6, s + 2], [b0, 0, s + 2]]) { SW.push(p[0], 0.33, p[1]); SU.push(u, v, sd > 0 ? 1 : 0); }
+      // nos bairros de casas e no comércio a calçada é mais larga, de blocos de pedra com passeio de concreto
+      const bairro = !!MUNDO && (MUNDO.bairroEm(TRK.semente, s) || MUNDO.comercioEm(TRK.semente, s)), fora = MUNDO ? 10.7 : 8.35, larg = fora - 5.75, z = (sd > 0 ? 1 : 0) + (bairro ? 2 : MUNDO ? 4 : 0); // no percurso sorteado: 2 = bairro, 4 = centro
+      const a0 = trackAt(s, sd * 5.75), a1 = trackAt(s, sd * fora), b0 = trackAt(s + 2, sd * 5.75), b1 = trackAt(s + 2, sd * fora);
+      for (const [p, v, u] of [[a0, 0, s], [a1, larg, s], [b1, larg, s + 2], [a0, 0, s], [b1, larg, s + 2], [b0, 0, s + 2]]) { SW.push(p[0], 0.33, p[1]); SU.push(u, v, z); }
     }
   }
   const g1 = new THREE.BufferGeometry(); g1.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g1.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
@@ -2412,7 +2622,7 @@ function buildChunk(k) {
   const g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(SW, 3)); g3.setAttribute('aP', new THREE.Float32BufferAttribute(SU, 3));
   ch.geos.push(g3); keep(new THREE.Mesh(g3, SIDEWALK_MAT));
   const g4 = new THREE.BufferGeometry(); g4.setAttribute('position', new THREE.Float32BufferAttribute(AS, 3)); g4.setAttribute('color', new THREE.Float32BufferAttribute(AC, 3));
-  const m4 = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide});
+  const m4 = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6 + 0.4 * DRENO, depthWrite: false, side: THREE.DoubleSide}); m4.userData.asfalto = true; m4.onBeforeCompile = asfaltoSeco;
   ch.geos.push(g4); ch.mats.push(m4); keep(new THREE.Mesh(g4, m4)).renderOrder = -1;
   // estações-tubo: só cenário, na calçada ao lado da pista (a base fica afundada na água)
   for (let m = Math.ceil((s0 - 30) / 60); 60 * m + 30 < s1; m++) {
@@ -2475,7 +2685,7 @@ function buildChunk(k) {
   const COPAS = ['arvore_verde', 'arvore_verde', 'arvore_verde', 'imbuia', 'imbuia', 'imbuia', 'salgueiro', 'salgueiro', 'salgueiro', 'ipe_amarelo', 'ipe_roxo'], OUTROS = kinds.filter(k => !COPAS.includes(k));
   const sorteia = lista => lista[Math.floor(Math.random() * lista.length)];
   let fileira = null;
-  for (let s = s0 + rnd(4, 12); s < s1; s += rnd(9, 16)) {
+  for (let s = s0 + rnd(4, 12); s < s1; s += rnd(9, 16) / arvMult()) {
     if (nearCp(s) || (MUNDO && s < MUNDO.PARQUE_FIM)) { fileira = null; continue; } // no parque as árvores vêm do bosque, não da calçada
     const comSalgueiro = MUNDO && MUNDO.salgueiroEm(TRK.semente, s); // perto dos prédios altos não há salgueiro
     if (fileira && fileira.kd === 'salgueiro' && !comSalgueiro) fileira = null; // a fileira acaba antes de chegar ao centro
@@ -2552,9 +2762,55 @@ const SIDEWALK_MAT = new THREE.ShaderMaterial({
       float d=.95+.05*h2(pc);
       vec3 c=mix(vec3(.88,.87,.82),vec3(.16,.17,.18),m)*d;
       c=mix(c,vec3(.16,.17,.18)*d,step(v,.4));
-      c=mix(c,vec3(0.403, 0.363, 0.228),.52);
+      if (vP.z > 1.5 && vP.z < 3.5) { // calçada dos bairros e do comércio: blocos de pedra quadrados, passeio de concreto no meio e canteiros de grama junto ao meio-fio
+        float U = vP.x, V = vP.y, longe = smoothstep(18., 42., vD); // ao longe as juntas somem, para não cintilar
+        vec2 g = vec2(U, V) / .48, cel = floor(g), f = fract(g);
+        float escura = step(h2(vec2(floor(U / 1.44), cel.y + vP.z * 5.)), .48), tom = .86 + .28 * h2(cel + vP.z);
+        vec3 pedra = mix(vec3(.60,.57,.53), vec3(.31,.32,.36), escura) * tom * (.93 + .14 * h2(floor(vec2(U, V) / .09)));
+        vec3 terra = vec3(.50,.36,.27);
+        float junta = max(1. - step(.11, f.x), 1. - step(.11, f.y));
+        c = mix(pedra, mix(terra, pedra, longe), junta);
+        c = mix(c, terra * tom, step(.965, h2(cel * 1.7 + 9.))); // um ou outro bloco faltando, com a terra à mostra
+        if (V > 1.5 && V < 3.4) { // passeio liso de concreto
+          c = vec3(.74,.72,.66) * (.95 + .08 * h2(floor(vec2(U, V) / .12)));
+          c *= 1. - .22 * (1. - step(.03, fract(U / 3.))) * (1. - longe); // junta de dilatação
+          c *= 1. - .25 * (1. - step(.07, min(V - 1.5, 3.4 - V)));
+        }
+        float cu = mod(U + vP.z * 3.5, 7.5);
+        if (cu < 2.2 && V > .32 && V < 1.46) { // canteiro de grama com moldura de pedra
+          float borda = step(min(min(cu, 2.2 - cu), min(V - .32, 1.46 - V)), .13);
+          c = mix(vec3(.30,.53,.20) * (.82 + .34 * h2(floor(vec2(U, V) / .14))), vec3(.66,.64,.59), borda);
+        }
+        if (V < .3) c = vec3(.55,.55,.52) * (.95 + .1 * h2(vec2(floor(U / 1.), 3.))); // meio-fio
+      }
+      if (vP.z > 3.5) { // calçada do centro: petit pavé com rosáceas e ondas, faixa escura no meio-fio e passeio de concreto junto aos prédios
+        float U = vP.x, V = vP.y, longe = smoothstep(16., 40., vD);
+        vec2 q = vec2(U, V) / .2, cel = floor(q), f = fract(q), w = (cel + .5) * .2; // mosaico de pedrinhas (blocos maiores = visual de resolução mais baixa)
+        float preto = 0.;
+        if (mod(floor(U / 52.), 3.) < 2.) { // rosáceas de oito pétalas, como as das avenidas do centro
+          vec2 p = vec2(mod(w.x, 5.2) - 2.6, w.y - 1.62) / .8; float r = length(p), a = mod(atan(p.y, p.x) + .3927, .7854) - .3927;
+          float abre = .10 + .22 * min(r / 1.3, 1.);
+          float petala = step(.34, r) * step(r, 1.3) * step(abs(a), abre);
+          float miolo = step(.72, r) * step(r, 1.14) * step(abs(a) * r, abre * r - .15);
+          preto = max(petala * (1. - miolo), step(r, .24));
+        } else preto = step(fract((w.y + .34 * sin(w.x * 1.8)) / .92), .44); // ondas
+        float tom = .9 + .18 * h2(cel);
+        vec3 pedra = mix(vec3(.90,.89,.84), vec3(.24,.25,.27), preto) * tom;
+        float junta = max(1. - step(.09, f.x), 1. - step(.09, f.y));
+        c = mix(pedra, pedra * mix(.68, 1., longe), junta);
+        if (V < .52) c = vec3(.27,.28,.30) * tom * (1. - .25 * junta * (1. - longe)); // faixa escura
+        if (V > 2.72) { // passeio de concreto
+          c = vec3(.74,.73,.69) * (.95 + .08 * h2(floor(vec2(U, V) / .24)));
+          c *= 1. - .2 * (1. - step(.03, fract(U / 2.5))) * (1. - longe);
+          float tx = mod(U + vP.z * 4., 11.);
+          if (tx < 1.1 && V > 3.0 && V < 3.55) c = vec3(.46,.47,.47) * (1. - .18 * step(.5, fract(tx / .16)) * (1. - longe)); // tampa de metal
+          if (V > 4.6) c = vec3(.42,.42,.42) * tom; // rodapé de pedrinhas junto às fachadas
+        }
+        if (V < .3) c = vec3(.62,.62,.59) * (.95 + .1 * h2(vec2(floor(U), 7.))); // meio-fio
+      }
+      c=mix(c,vec3(0.403, 0.363, 0.228),.52*(1.-uSeco));
       { vec3 cl=pow(c,vec3(2.2)); c=cl*uLight+cl*vec3(1.,.92,.75)*headL(vWp)*2.5; }
-      gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),.38);
+      gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),mix(.38,1.,uSeco));
     }`
 });
 // brilho das luminárias em sprites (quadrados de verdade): Points dependia do tamanho máximo de ponto da GPU e bugava no celular
@@ -2621,7 +2877,35 @@ updateChunks(0);
 
 // ---------- pinhões nas faixas ----------
 const PIN_MAX = 900;
-const pinMesh = new THREE.InstancedMesh(GEO.pinhao, new THREE.MeshLambertMaterial({vertexColors: true, emissive: 0x2a1006}), PIN_MAX);
+// pinhão cozido num potinho de madeira: sementes compridas e brilhantes, do vinho ao âmbar, empilhadas na cumbuca
+{
+  const pos = [], nor = [], cor = [];
+  const junta = (g, pintar) => {
+    g = g.index ? g.toNonIndexed() : g; const P = g.attributes.position, N = g.attributes.normal;
+    for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); const c = pintar.cor[i]; cor.push(c.r, c.g, c.b); }
+  };
+  const pinta = (g, f) => { const G2 = g.index ? g.toNonIndexed() : g, P = G2.attributes.position; return [G2, {cor: Array.from({length: P.count}, (_, i) => f(P.getX(i), P.getY(i), P.getZ(i)))}]; };
+  const v = (x, y) => new THREE.Vector2(x, y);
+  // a cumbuca: madeira escura por fora, mais fechada por dentro, borda um pouco mais clara
+  const pote = new THREE.LatheGeometry([v(0, -.55), v(.55, -.55), v(.86, -.34), v(1.04, .02), v(1.06, .2), v(.93, .22), v(.88, .04), v(.7, -.24), v(0, -.32)], 10).scale(1, .75, 1);
+  const madeira = new THREE.Color(0x6a4025), borda = new THREE.Color(0x9a683c), dentro = new THREE.Color(0x40261a);
+  junta(...pinta(pote, (x, y, z) => y > .17 ? borda : Math.hypot(x, z) < .9 && y > -.34 && y < .05 ? dentro : madeira));
+  // quatro pinhões, meio deitados e abertos em leque, saindo do pote: o formato (base larga, bico claro) é o que se reconhece
+  const perfil = [v(0, -.55), v(.17, -.5), v(.27, -.22), v(.25, .08), v(.17, .34), v(.09, .5), v(.085, .6), v(0, .62)];
+  const vinho = new THREE.Color(0xa62a22), castanho = new THREE.Color(0xc4521f), bico = new THREE.Color(0xfbe3ab);
+  // [x, z, inclinação para o lado, inclinação para a frente, cor]
+  for (const [x, z, lado, frente, c] of [[-.38, .05, 1.05, .12, castanho], [-.1, -.2, .36, -.45, vinho], [.24, -.14, -.45, -.4, castanho], [.34, .22, -1.08, .16, vinho]]) {
+    const [g2, p] = pinta(new THREE.LatheGeometry(perfil, 7), (px, py) => py > .42 ? bico : c); // uma cor só por pinhão, e o bico claro
+    g2.scale(1.16, 1.24, .9).rotateZ(lado).rotateX(frente).translate(x * 1.15, .34, z); junta(g2, p);
+  }
+  const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); r.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
+  GEO.pinhao = r;
+}
+// material com luz própria (na cor de cada parte) e um brilho leve de casca úmida
+const PIN_MAT = new THREE.MeshPhongMaterial({vertexColors: true, specular: 0x4a3a30, shininess: 30});
+PIN_MAT.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.32;'); };
+const pinTombo = new THREE.Quaternion(), pinVira = new THREE.Quaternion(), EIXO_X = new THREE.Vector3(1, 0, 0);
+const pinMesh = new THREE.InstancedMesh(GEO.pinhao, PIN_MAT, PIN_MAX);
 pinMesh.frustumCulled = false; scene.add(pinMesh);
 const ringG = new THREE.RingGeometry(0.7, 1.0, 20); ringG.rotateX(-Math.PI / 2);
 const ringMesh = new THREE.InstancedMesh(ringG, new THREE.MeshBasicMaterial({color: 0xb5cc2e, transparent: true, opacity: 0.8, depthWrite: false}), PIN_MAX);
@@ -2648,9 +2932,6 @@ const headSpot = new THREE.SpotLight(0xfff0c8, 0, 0, 0.5, 0.55, 0); scene.add(he
 {
   ski.add(new THREE.Mesh(GEO.jetski, VC), new THREE.Mesh(GEO.capivara, VC));
   // brilho embaixo
-  const gc = document.createElement('canvas'); gc.width = gc.height = 64; const gx = gc.getContext('2d');
-  const gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64);
-  window.__glowTex = new THREE.CanvasTexture(gc);
   BEAM_MAT.userData.lens.material.map = window.__glowTex;
   const under = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 7), new THREE.MeshBasicMaterial({map: window.__glowTex, color: new THREE.Color(.35, .4, .38), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false}));
   // (o clarão agora é desenhado pela própria água: o plano ficava rente à superfície ondulada e brigava com ela na profundidade,
@@ -2758,32 +3039,17 @@ WEATHER.forEach(w => { w.fogC = new THREE.Color(w.fog); w.topC = new THREE.Color
 const WX = {i: 0, prev: 0, t: 0, id: 'sol', rain: 0};
 // mascotes dos avisos de amanhecer, anoitecer e neblina (SVG com contorno verde-escuro, no traço do jogo)
 const MASCOTE = {
-  sol: `<svg class="masc" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#1e5e34" stroke-width="5" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="50" y1="9" x2="50" y2="20" transform="rotate(${a} 50 50)"/>`).join('')}</g>
-    <circle cx="50" cy="50" r="25" fill="#f2c230" stroke="#1e5e34" stroke-width="5"/>
-    <circle cx="41" cy="46" r="3.6" fill="#1e5e34"/><circle cx="59" cy="46" r="3.6" fill="#1e5e34"/>
-    <path d="M38 56 Q50 68 62 56" fill="none" stroke="#1e5e34" stroke-width="4.5" stroke-linecap="round"/>
-    <circle cx="34" cy="55" r="4" fill="#f39a2b" opacity=".7"/><circle cx="66" cy="55" r="4" fill="#f39a2b" opacity=".7"/></svg>`,
-  lua: `<svg class="masc" viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M60 12 A38 38 0 1 0 88 70 A44 44 0 0 1 60 12 Z" fill="#f4ecc0" stroke="#1e5e34" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M27 50 Q32 55 37 50 M44 52 Q49 57 54 52" fill="none" stroke="#1e5e34" stroke-width="4" stroke-linecap="round"/>
-    <path d="M36 66 Q41 69 46 66" fill="none" stroke="#1e5e34" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="27" cy="60" r="3.5" fill="#f39a2b" opacity=".5"/>
-    <text x="68" y="34" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#fff" stroke="#1e5e34" stroke-width="3" paint-order="stroke">z</text>
-    <text x="78" y="22" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#1e5e34" stroke-width="2.5" paint-order="stroke">z</text></svg>`,
-  nuvem: `<svg class="masc" viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M24 72 A15 15 0 0 1 22 43 A19 19 0 0 1 56 30 A17 17 0 0 1 82 46 A14 14 0 0 1 78 72 Z" fill="#e6ebee" stroke="#1e5e34" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M36 51 h9 M57 51 h9" stroke="#1e5e34" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M38 55 a3.5 3.5 0 0 0 7 0 M59 55 a3.5 3.5 0 0 0 7 0" fill="#1e5e34"/>
-    <path d="M44 63 h14" stroke="#1e5e34" stroke-width="4" stroke-linecap="round"/>
-    <path d="M33 44 l10 3 M69 44 l-10 3" stroke="#1e5e34" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  sol: `<svg class="masc px" viewBox="0 0 20 20" aria-hidden="true"><rect x="8" y="4" width="4" height="1" fill="#f2c230"/><rect x="6" y="5" width="8" height="1" fill="#f2c230"/><rect x="5" y="6" width="10" height="1" fill="#f2c230"/><rect x="5" y="7" width="10" height="1" fill="#f2c230"/><rect x="4" y="8" width="12" height="1" fill="#f2c230"/><rect x="4" y="9" width="12" height="1" fill="#f2c230"/><rect x="4" y="10" width="12" height="1" fill="#f2c230"/><rect x="4" y="11" width="12" height="1" fill="#f2c230"/><rect x="5" y="12" width="10" height="1" fill="#f2c230"/><rect x="5" y="13" width="10" height="1" fill="#f2c230"/><rect x="6" y="14" width="8" height="1" fill="#f2c230"/><rect x="8" y="15" width="4" height="1" fill="#f2c230"/><rect x="9" y="0" width="2" height="1" fill="#f39a2b"/><rect x="9" y="1" width="2" height="1" fill="#f39a2b"/><rect x="3" y="3" width="2" height="1" fill="#f39a2b"/><rect x="15" y="3" width="2" height="1" fill="#f39a2b"/><rect x="3" y="4" width="2" height="1" fill="#f39a2b"/><rect x="15" y="4" width="2" height="1" fill="#f39a2b"/><rect x="8" y="8" width="1" height="1" fill="#1e5e34"/><rect x="11" y="8" width="1" height="1" fill="#1e5e34"/><rect x="0" y="9" width="2" height="1" fill="#f39a2b"/><rect x="8" y="9" width="1" height="1" fill="#1e5e34"/><rect x="11" y="9" width="1" height="1" fill="#1e5e34"/><rect x="18" y="9" width="2" height="1" fill="#f39a2b"/><rect x="0" y="10" width="2" height="1" fill="#f39a2b"/><rect x="18" y="10" width="2" height="1" fill="#f39a2b"/><rect x="8" y="12" width="1" height="1" fill="#1e5e34"/><rect x="11" y="12" width="1" height="1" fill="#1e5e34"/><rect x="9" y="13" width="2" height="1" fill="#1e5e34"/><rect x="3" y="15" width="2" height="1" fill="#f39a2b"/><rect x="15" y="15" width="2" height="1" fill="#f39a2b"/><rect x="3" y="16" width="2" height="1" fill="#f39a2b"/><rect x="15" y="16" width="2" height="1" fill="#f39a2b"/><rect x="9" y="18" width="2" height="1" fill="#f39a2b"/><rect x="9" y="19" width="2" height="1" fill="#f39a2b"/><rect x="7" y="11" width="1" height="1" fill="#f39a2b"/><rect x="12" y="11" width="1" height="1" fill="#f39a2b"/></svg>`,
+  lua: `<svg class="masc px" viewBox="1 0.5 18 18" aria-hidden="true"><rect x="4" y="4" width="4" height="1" fill="#f4ecc0"/><rect x="3" y="5" width="4" height="1" fill="#f4ecc0"/><rect x="2" y="6" width="4" height="1" fill="#f4ecc0"/><rect x="1" y="7" width="5" height="1" fill="#f4ecc0"/><rect x="1" y="8" width="5" height="1" fill="#f4ecc0"/><rect x="1" y="9" width="5" height="1" fill="#f4ecc0"/><rect x="1" y="10" width="5" height="1" fill="#f4ecc0"/><rect x="1" y="11" width="6" height="1" fill="#f4ecc0"/><rect x="1" y="12" width="6" height="1" fill="#f4ecc0"/><rect x="1" y="13" width="7" height="1" fill="#f4ecc0"/><rect x="1" y="14" width="9" height="1" fill="#f4ecc0"/><rect x="14" y="14" width="1" height="1" fill="#f4ecc0"/><rect x="2" y="15" width="12" height="1" fill="#f4ecc0"/><rect x="3" y="16" width="10" height="1" fill="#f4ecc0"/><rect x="4" y="17" width="8" height="1" fill="#f4ecc0"/><rect x="4" y="10" width="2" height="1" fill="#1e5e34"/><rect x="5" y="13" width="2" height="1" fill="#1e5e34"/><rect x="4" y="12" width="1" height="1" fill="#f39a2b"/><rect x="16" y="1" width="3" height="1" fill="#ffffff"/><rect x="18" y="2" width="1" height="1" fill="#ffffff"/><rect x="17" y="3" width="1" height="1" fill="#ffffff"/><rect x="16" y="4" width="1" height="1" fill="#ffffff"/><rect x="16" y="5" width="3" height="1" fill="#ffffff"/><rect x="12" y="8" width="3" height="1" fill="#ffffff"/><rect x="14" y="9" width="1" height="1" fill="#ffffff"/><rect x="13" y="10" width="1" height="1" fill="#ffffff"/><rect x="12" y="11" width="1" height="1" fill="#ffffff"/><rect x="12" y="12" width="3" height="1" fill="#ffffff"/></svg>`,
+  nuvem: `<svg class="masc px" viewBox="2 2 16 16" aria-hidden="true"><rect x="8" y="4" width="4" height="1" fill="#e6ebee"/><rect x="7" y="5" width="6" height="1" fill="#e6ebee"/><rect x="6" y="6" width="8" height="1" fill="#e6ebee"/><rect x="6" y="7" width="8" height="1" fill="#e6ebee"/><rect x="5" y="8" width="12" height="1" fill="#e6ebee"/><rect x="3" y="9" width="14" height="1" fill="#e6ebee"/><rect x="3" y="10" width="15" height="1" fill="#e6ebee"/><rect x="2" y="11" width="16" height="1" fill="#e6ebee"/><rect x="2" y="12" width="16" height="1" fill="#e6ebee"/><rect x="3" y="13" width="14" height="1" fill="#e6ebee"/><rect x="3" y="14" width="13" height="1" fill="#e6ebee"/><rect x="5" y="15" width="10" height="1" fill="#e6ebee"/><rect x="5" y="8" width="1" height="1" fill="#1e5e34"/><rect x="14" y="8" width="1" height="1" fill="#1e5e34"/><rect x="6" y="9" width="1" height="1" fill="#1e5e34"/><rect x="13" y="9" width="1" height="1" fill="#1e5e34"/><rect x="6" y="10" width="2" height="1" fill="#1e5e34"/><rect x="12" y="10" width="2" height="1" fill="#1e5e34"/><rect x="7" y="11" width="1" height="1" fill="#1e5e34"/><rect x="12" y="11" width="1" height="1" fill="#1e5e34"/><rect x="8" y="13" width="4" height="1" fill="#1e5e34"/></svg>`,
 };
 // a abertura é de sol, mas a corrida sempre começa na garoa (índice 1 de WEATHER); depois segue o ciclo de sempre
 function comecaChovendo() { WX.i = WX.prev = 1; WX.t = 0; }
-const semAlagamentoExtra = () => { nivelK = 0; NIVEL_Y = NIVEL_U.value = 0; }
+const semAlagamentoExtra = () => { nivelK = 0; DRENO = 0; NIVEL_Y = NIVEL_U.value = 0; }
 function updateWeather(dt, running) {
   if (running) WX.t += dt;
   if (WX.t > WEATHER[WX.i].dur) { WX.prev = WX.i; WX.i = (WX.i + 1) % WEATHER.length; WX.t = 0; avisaClima(WEATHER[WX.i]); }
-  if (AVISOS.length && toastT <= 0 && running) { const [m, d] = AVISOS.shift(); toast(m, d); } // um aviso de cada vez, na ordem em que aconteceram
+  if (AVISOS.length && toastT <= 0 && running && !FILA.length && !popupAberto()) { const [m, d] = AVISOS.shift(); toast(m, d); } // um aviso de cada vez, na ordem em que aconteceram
   const a = WEATHER[WX.prev], b = WEATHER[WX.i], k = Math.min(1, WX.t / 6);
   FOG.lerpColors(a.fogC, b.fogC, k); scene.fog.color.copy(FOG); scene.background.copy(FOG);
   window.__sky.material.uniforms.uTop.value.lerpColors(a.topC, b.topC, k);
@@ -2797,8 +3063,8 @@ function updateWeather(dt, running) {
   WX.id = b.id;
   // chuva: a água sobe até o dobro do alagamento normal e, quando a chuva passa, volta ao normal (suave, ~5 s para cada lado)
   // (no percurso sem fim, só depois do Parque Barigui: o parque fica com o alagamento normal, e a água sobe ao chegar nas casas)
-  if (running) { const alvo = degrauJ(0, 700, WX.rain) * (!MUNDO || G.s >= MUNDO.PARQUE_FIM ? 1 : 0); nivelK += (alvo - nivelK) * (1 - Math.exp(-dt / 2.2)); }
-  NIVEL_Y = NIVEL_U.value = NIVEL_NORMAL * nivelK;
+  if (running) { const alvo = degrauJ(0, 700, WX.rain) * (G.vitoria ? 0 : !MUNDO || G.s >= MUNDO.PARQUE_FIM ? 1 : 0); nivelK += (alvo - nivelK) * (1 - Math.exp(-dt / 2.2)); }
+  NIVEL_Y = NIVEL_U.value = NIVEL_NORMAL * nivelK - 1.9 * DRENO;
   // dia e noite: ~2,5 min por volta completa
   const {n, dusk} = dayNight(dt, running);
   FOG.lerp(DUSK_C, dusk * 0.35).lerp(NIGHT_FOG, n); scene.fog.color.copy(FOG); scene.background.copy(FOG);
@@ -2815,7 +3081,7 @@ function updateWeather(dt, running) {
     else { BO.t -= dt; if (BO.t <= 0) { BO.t = 0; BO.cool = rnd(24, 40); toast('Voltou a luz', 1); } }
   } else if (running && n > 0.6) {
     BO.cool -= dt;
-    if (!BO.warned && BO.cool < 2.6) { BO.warned = true; showBlackoutAlert(); }
+    if (!BO.warned && BO.cool < 2.6 && !toastFixo) { BO.warned = true; showBlackoutAlert(); }
     if (BO.cool <= 0) { BO.t = BO_DUR; BO.warned = false; blip([330, 220, 140], 0.12, 'sawtooth', 0.09); }
   }
   if (n <= 0.6 && BO.t <= 0) { BO.cool = Math.max(BO.cool, rnd(5, 10)); BO.warned = false; }
@@ -2845,7 +3111,7 @@ function updateWeather(dt, running) {
   }
   if (LIGHTNING.thunderAt > 0) { LIGHTNING.thunderAt -= dt; if (LIGHTNING.thunderAt <= 0) thunder(LIGHTNING.far); }
   const isNight = n > 0.5;
-  if (running && isNight !== DAY.night) { DAY.night = isNight; AVISOS.push([isNight ? MASCOTE.lua + 'Anoiteceu em Curitiba' : MASCOTE.sol + 'Amanheceu', 5]); }
+  if (running && isNight !== DAY.night) { DAY.night = isNight; AVISOS.push([isNight ? MASCOTE.lua + 'Anoiteceu em Curitiba' : MASCOTE.sol + 'Amanheceu', 1]); }
 }
 const DAY = {t: 0, period: 150, night: false};
 // avisos de clima e de dia/noite: entram numa fila (antes um apagava o outro) e o texto leva em conta a hora do dia
@@ -2854,28 +3120,22 @@ function avisaClima(w) {
   const {n, dusk} = noiteAgora();
   let msg = w.msg, dur = 1.6;
   if (w.id === 'sol') msg = n > 0.5 ? 'O céu abriu: noite limpa e estrelada' : dusk > 0.35 || n > 0.1 ? 'O céu abriu' : 'Abriu o sol'; // 'Abriu o sol' só de dia
-  else if (w.id === 'neblina') { msg = MASCOTE.nuvem + w.msg; dur = 5; }
+  else if (w.id === 'neblina') { msg = MASCOTE.nuvem + w.msg; dur = 1; }
   AVISOS.push([msg, dur]);
 }
 const LIGHTNING = {t: 0, cool: 8, str: 1, far: 0, thunderAt: 0}, LIGHT_C = new THREE.Color(0xe8f0ff);
 function lightning(far) { LIGHTNING.t = 0.75; LIGHTNING.far = far; LIGHTNING.str = 1 - far * 0.5; LIGHTNING.thunderAt = 0.15 + far * 1.8; }
 const BO = {t: 0, cool: 6, k: 0, head: 0, warned: false, alertT: 0};
 const BO_DUR = 10.6; // apagão: ~0,5 s piscando + 10 s no escuro
-// alerta de emergência no celular (como o da Defesa Civil): os dois tons juntos de 853 Hz e 960 Hz, em toques longos,
-// com o celular vibrando por baixo
+// alerta no celular: um aviso de notificação urgente, de notas suaves que sobem ("ti-ri-ri", três vezes),
+// sem tom sustentado (que soava como buzina), com o celular vibrando por baixo
 function civilAlert() {
   const ac = audio.ctx; if (!ac || !audio.on) return;
-  const t = ac.currentTime;
-  for (let k = 0; k < 3; k++) {
-    const t0 = t + k * 0.7;
-    for (const f of [853, 960]) {
-      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'square'; o.frequency.value = f;
-      og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.055, t0 + 0.015); og.gain.setValueAtTime(0.055, t0 + 0.52); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.56);
-      o.connect(og); og.connect(audio.master); o.start(t0); o.stop(t0 + 0.6);
-    }
-    sfxTone(k * 0.7, 0.5, 0.12, 'sawtooth', 62, 58); // vibração
+  for (const ini of [0, 0.55, 1.1]) {
+    [988, 1319, 1760].forEach((f, n) => { sfxTone(ini + n * 0.09, 0.22, 0.13, 'sine', f); sfxTone(ini + n * 0.09, 0.12, 0.025, 'triangle', f * 2); });
+    sfxTone(ini, 0.3, 0.07, 'sine', 90, 80); // vibração
   }
-  try { navigator.vibrate && navigator.vibrate([500, 200, 500, 200, 500]); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([250, 150, 250, 150, 250]); } catch (e) {}
 }
 function showBlackoutAlert() {
   // hora do jogo: o dia de 150 s vira 24 h (fim de tarde perto de 17h, noite das 19h às 3h)
@@ -3266,6 +3526,29 @@ function alternaMusica() {
   try { localStorage.setItem('jetski-cwb-musica', musicaLigada ? 'sim' : 'nao'); } catch (e) {}
   mostraMusica(); if (audio.on) somBotao(musicaLigada);
 }
+// bicicleta: a catraca fazendo "tec-tec" (mais rápido quanto mais veloz), no lugar do motor do jet ski
+function somDaBicicleta(now) {
+  const ac = audio.ctx;
+  if (!audio.bikeG) {
+    if (!G.bici) return;
+    const sr = ac.sampleRate, buf = ac.createBuffer(1, sr, sr), d = buf.getChannelData(0);
+    for (let t = 0; t < 10; t++) { const ini = Math.floor(t * sr / 10), forte = t % 2 ? 0.55 : 1; for (let i = 0; i < sr * 0.012; i++) d[ini + i] = (Math.random() * 2 - 1) * forte * Math.exp(-i / (sr * 0.0018)); }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.1;
+    audio.bikeG = ac.createGain(); audio.bikeG.gain.value = 0; src.connect(bp); bp.connect(audio.bikeG); audio.bikeG.connect(audio.master); src.start();
+    audio.bikeS = src;
+  }
+  audio.bikeS.playbackRate.setTargetAtTime(0.55 + Math.min(45, G.speed) / 32, now, 0.15);
+  audio.bikeG.gain.setTargetAtTime(G.bici && G.state === 'race' ? 0.5 : 0, now, 0.1);
+}
+// sininho da bicicleta: dois toques limpos e bem rápidos ("tlim-tlim"), uma única vez por desvio
+// (várias batidas muito juntas soavam como um sapo coaxando)
+let ultimoSino = 0, sinoDaTroca = null;
+function sininho() {
+  if (!audio.ctx || !audio.on || sinoDaTroca === G.lastSwitch || audio.ctx.currentTime - ultimoSino < 0.8) return;
+  ultimoSino = audio.ctx.currentTime; sinoDaTroca = G.lastSwitch; // o mesmo desvio pode passar por vários obstáculos
+  for (const [at, d] of [[0, 0.1], [0.1, 0.28]]) for (const [f, v, p] of [[2640, 0.15, 1], [5280, 0.045, 0.65], [7110, 0.028, 0.4]]) sfxTone(at, d * p, v, 'sine', f);
+}
 function startMusic() {
   if (!audio.ctx) return;
   if (!MUSIC.gain) { MUSIC.gain = audio.ctx.createGain(); MUSIC.gain.gain.value = musicaLigada ? 1.0 : 0; MUSIC.gain.connect(audio.master);
@@ -3415,7 +3698,7 @@ function curvaAntes(s) {
   return false;
 }
 const cpNear = s => checkpoints.some(c => Math.abs(c.s - s) < 26);
-function resetGen() { GEN.galhoFrom = GEN.galhoTo = 0; GEN.prevFree = null; GEN.prevS = undefined; TUBE_CACHE.clear(); FALLERS.clear(); CORTADOS.clear(); POLE_MESH.forEach(m => { m.visible = true; }); clearObstacles(); pinhoes.length = 0; GEN.s = 80; GEN.nextStar = rnd(800, 1100); GEN.nextLixo = rnd(250, 400); }
+function resetGen() { GEN.galhoFrom = GEN.galhoTo = 0; GEN.prevFree = null; GEN.prevS = undefined; TUBE_CACHE.clear(); FALLERS.clear(); CORTADOS.clear(); POLE_MESH.forEach(m => { m.visible = true; }); clearObstacles(); pinhoes.length = 0; GEN.s = 80; GEN.nextStar = rnd(800, 1100); GEN.nextLixo = rnd(250, 400); GEN.nextSemente = rnd(900, 1300); GEN.semLivre = null; }
 function genUntil(limit) {
   const end = TRK.len - 25;
   while (GEN.s < Math.min(limit, end)) {
@@ -3437,11 +3720,19 @@ function genUntil(limit) {
     else if (r < .70) { type = 'tapume'; const free = Math.floor(Math.random() * 3) - 1; lanes = [-1, 0, 1].filter(l => l !== free); }
     else if (r < .78) { type = 'arvore_corte'; lanes = Math.random() < .5 ? [0, 1] : [-1, 0]; }
     else if (r < .825) { type = 'poste'; lanes = Math.random() < .5 ? [0, 1] : [-1, 0]; }
-    else if (r < .95) { type = 'bueiro'; lanes = one(); }
+    else if (r < .95) { type = G.bici ? 'cratera' : 'bueiro'; lanes = one(); } // no endgame a rua está seca: sem bueiro entupido (vira cratera)
     else { type = bus ? 'onibus' : 'cones'; lanes = one(); }
     if (s < 500 && (type === 'tapume' || type === 'poste' || type === 'arvore_corte' || type === 'onibus')) { type = 'cones'; lanes = one(); }
     if (GEN.galhoTo && s > GEN.galhoFrom && s < GEN.galhoTo) { const q = Math.random(); if (q < .7) { type = 'galho_cai'; lanes = one(); } else if (q < .756) { type = 'poste'; } else if (q >= .775 && q < .875) { type = 'arvore_corte'; lanes = Math.random() < .5 ? [0, 1] : [-1, 0]; } }
     if (type === 'cones' && s >= 500 && Math.random() < 0.6 * DIF) { type = Math.random() < .5 ? 'galho_cai' : 'cratera'; lanes = one(); }
+    if (G.bici && (type === 'galho' || type === 'galho_cai' || type === 'arvore_corte')) { type = Math.random() < .5 ? 'cratera' : 'cones'; lanes = one(); } // endgame: nada de árvore caída, caindo ou sendo cortada
+    // depois de um saco de sementes, a faixa dele fica livre de obstáculos por 100 m (para dar tempo de pegar e plantar)
+    const sl = GEN.semLivre, naJanela = x => !!sl && x >= sl.de - 14 && x < sl.ate;
+    if (naJanela(s) && (type === 'poste' || lanes.includes(sl.lane))) {
+      const outras = [-1, 0, 1].filter(l => l !== sl.lane), outra = outras[Math.floor(Math.random() * 2)];
+      if (type === 'poste' || (lanes.length > 1 && type !== 'onibus')) type = 'cones'; // os de duas faixas (tapume, árvore, poste) viram um cone numa faixa vizinha
+      lanes = [outra];
+    }
     let sObs = s;
     // faixas livres do obstáculo anterior: a nova faixa livre precisa estar a uma troca delas, ou haver tempo para duas trocas
     const reach = ln => { const fr = [-1, 0, 1].filter(l => !ln.includes(l)); return !GEN.prevFree || GEN.prevFree.some(f => fr.some(g => Math.abs(f - g) <= 1)); };
@@ -3459,9 +3750,11 @@ function genUntil(limit) {
     }
     // combinação: um segundo obstáculo noutra faixa, no mesmo ponto (até 35% das vezes no fim), deixando uma faixa livre alcançável
     if (DIF > 0.2 && lanes.length === 1 && type !== 'onibus' && type !== 'galho_cai' && Math.random() < 0.35 * DIF) {
-      const l2 = [-1, 0, 1].filter(l => l !== lanes[0])[Math.random() < .5 ? 0 : 1];
-      if (reach([lanes[0], l2])) { makeObstacle(Math.random() < .5 ? 'cratera' : 'bueiro', sObs, [l2]); lanes = [lanes[0], l2]; }
+      const cand = [-1, 0, 1].filter(l => l !== lanes[0] && !(naJanela(sObs) && l === sl.lane)), l2 = cand[Math.random() < .5 ? 0 : cand.length - 1];
+      if (l2 !== undefined && reach([lanes[0], l2])) { makeObstacle(Math.random() < .5 || G.bici ? 'cratera' : 'bueiro', sObs, [l2]); lanes = [lanes[0], l2]; }
     }
+    // rede de segurança: se o obstáculo andou para dentro da janela (vaga da árvore, espaçamento), ele sai dela
+    if (type !== 'poste' && naJanela(sObs) && sObs > sl.de && lanes.includes(sl.lane)) { sObs = sl.ate; GEN.s = Math.max(GEN.s, sObs); }
     GEN.prevFree = [-1, 0, 1].filter(l => !lanes.includes(l)); GEN.prevS = sObs;
     makeObstacle(type, sObs, lanes);
     const freeLanes = [-1, 0, 1].filter(l => !lanes.includes(l)), fl = () => freeLanes[Math.floor(Math.random() * freeLanes.length)];
@@ -3469,10 +3762,14 @@ function genUntil(limit) {
     // um power-up especial a cada 0,8–1,15 km (pinhão, guarda-chuva ou Ligeirinho, sem repetir em sequência); lixo a cada 280–450 m
     if (s >= GEN.nextStar) {
       if (!GEN.bag.length) GEN.bag = ['pin', 'chuva', 'lig'].sort(() => Math.random() - .5);
-      const kind = GEN.bag.pop();
+      let kind = GEN.bag.pop(); if (G.bici && kind === 'chuva') kind = GEN.bag.length ? GEN.bag.pop() : 'pin'; // endgame: sem guarda-chuva (não há chuva de galhos)
       pinhoes.push({s: s + gap / 2, lane: fl(), alive: true, ph: 0, kind}); GEN.nextStar = s + rnd(800, 1150);
       // guarda-chuva: logo depois vem uma chuva de galhos, do tamanho dos 8 s de proteção
       if (kind === 'chuva') { GEN.galhoFrom = s + gap / 2 + 35; GEN.galhoTo = GEN.galhoFrom + v * 7.5; }
+    }
+    // saco de sementes (só no percurso sem fim): de vez em quando, numa das faixas livres
+    if (MUNDO && s >= GEN.nextSemente && !G.vitoria) {
+      const sBag = s + gap * 0.5 + 18, lBag = fl(); pinhoes.push({s: sBag, lane: lBag, alive: true, ph: 0, kind: 'semente'}); GEN.semLivre = {lane: lBag, de: sBag, ate: sBag + SEMENTE_FAIXA_LIVRE}; GEN.nextSemente = s + rnd(SEMENTE_A_CADA[0], SEMENTE_A_CADA[1]);
     }
     GEN.s += gap;
   }
@@ -3525,7 +3822,34 @@ GEO.guarda_chuva = (() => {
   return g;
 })();
 const umbMesh = new THREE.InstancedMesh(GEO.guarda_chuva, METAL_MAT, 8), ligMesh = new THREE.InstancedMesh(GEO.ligeirinho, VC, 8);
-umbMesh.frustumCulled = ligMesh.frustumCulled = false; scene.add(umbMesh, ligMesh);
+// o saco tem material próprio: um pouco de luz própria (na cor dele) e sem o escurecido de água dos outros objetos
+const SACO_MAT = new THREE.MeshLambertMaterial({vertexColors: true});
+SACO_MAT.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.55;'); };
+const sacoMesh = new THREE.InstancedMesh(GEO.saco_sementes, SACO_MAT, 8); sacoMesh.count = 0;
+umbMesh.frustumCulled = ligMesh.frustumCulled = sacoMesh.frustumCulled = false; scene.add(umbMesh, ligMesh, sacoMesh);
+// brilho dourado "angelical" atrás de cada saco de sementes: um halo com raios de luz, para ele chamar a atenção de longe
+const SACO_BRILHOS = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.translate(64, 64);
+  for (let i = 0; i < 14; i++) { // raios, alternando longos e curtos
+    const r = i % 2 ? 46 : 63, gr = g.createRadialGradient(0, 0, 8, 0, 0, r);
+    gr.addColorStop(0, 'rgba(255,236,150,.95)'); gr.addColorStop(1, 'rgba(255,196,40,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -0.11, 0.11); g.fill(); g.rotate(Math.PI / 7);
+  }
+  const halo = g.createRadialGradient(0, 0, 0, 0, 0, 44);
+  halo.addColorStop(0, 'rgba(255,252,225,1)'); halo.addColorStop(.42, 'rgba(255,218,90,.85)'); halo.addColorStop(1, 'rgba(255,190,30,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 44, 0, Math.PI * 2); g.fill();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({map: tex, transparent: true, opacity: 0.6, depthWrite: false, fog: false, toneMapped: false});
+  return Array.from({length: 8}, () => { const sp = new THREE.Sprite(mat); sp.visible = false; scene.add(sp); return sp; });
+})();
+const brilhoV = new THREE.Vector3();
+// o brilho fica um pouco além do saco (visto da câmera), pulsando e com os raios girando devagar
+function poeBrilho(sp, x, y, z, t) {
+  brilhoV.set(x - camera.position.x, y - camera.position.y, z - camera.position.z).normalize();
+  sp.position.set(x + brilhoV.x * 0.9, y + 0.2 + brilhoV.y * 0.9, z + brilhoV.z * 0.9);
+  sp.scale.setScalar(4.5 + Math.sin(t * 4) * 0.4); sp.material.rotation = t * 0.5; sp.visible = true;
+}
 { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 8; i++) { umbMesh.setMatrixAt(i, z); ligMesh.setMatrixAt(i, z); } }
 const umbOnSki = new THREE.Mesh(GEO.guarda_chuva, METAL_MAT); umbOnSki.position.set(0, 1.9, 0.3); umbOnSki.scale.setScalar(0.85); umbOnSki.visible = false; ski.add(umbOnSki);
 const rideBus = new THREE.Mesh(GEO.ligeirinho, VC); rideBus.visible = false; scene.add(rideBus);
@@ -3632,17 +3956,63 @@ const WAVE_JUNK = [];
     waveG.add(m); WAVE_JUNK.push(m);
   }
 }
+// ---------- endgame: sem água não há onda — quem persegue a capivara de bicicleta é a polícia ----------
+const policiaG = new THREE.Group(); policiaG.visible = false; scene.add(policiaG);
+const VIATURAS = (() => {
+  const caixa = (l, a, p, x, y, z, cor) => [new THREE.BoxGeometry(l, a, p).translate(x, y, z), cor];
+  const pecas = [ // a frente é -z, como na bicicleta
+    caixa(2.1, .7, 4.4, 0, .78, 0, 0xf2f4f6), caixa(2.14, .22, 4.42, 0, .74, 0, 0x1f3f8c), // lataria branca com faixa azul
+    caixa(1.9, .66, 2.2, 0, 1.45, .25, 0xf2f4f6), caixa(1.93, .42, 1.9, 0, 1.46, .25, 0x1c2a36), caixa(1.7, .42, 2.23, 0, 1.46, .25, 0x1c2a36), // cabine e vidros
+    caixa(.5, .2, .05, -.65, .86, -2.22, 0xfff2b0), caixa(.5, .2, .05, .65, .86, -2.22, 0xfff2b0), // faróis
+    caixa(.45, .2, .05, -.7, .86, 2.22, 0xc8322b), caixa(.45, .2, .05, .7, .86, 2.22, 0xc8322b), // lanternas
+    caixa(1.5, .14, .55, 0, 1.84, .25, 0x2b2b2b)]; // base do giroflex
+  for (const x of [-1.02, 1.02]) for (const z of [-1.45, 1.45]) pecas.push([new THREE.CylinderGeometry(.46, .46, .34, 8).rotateZ(Math.PI / 2).translate(x, .46, z), 0x222222]);
+  const geo = montaArvore(pecas), luzG = new THREE.BoxGeometry(.62, .24, .44);
+  const vermelho = new THREE.MeshBasicMaterial({color: 0xff2a2a}), azul = new THREE.MeshBasicMaterial({color: 0x2a6bff});
+  return [-1, 0, 1].map(faixa => {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(geo, VC));
+    const a = new THREE.Mesh(luzG, vermelho), b = new THREE.Mesh(luzG, azul); a.position.set(-.38, 2.02, .25); b.position.set(.38, 2.02, .25); g.add(a, b);
+    policiaG.add(g); return {g, a, b, faixa, atraso: faixa === 0 ? 0 : 2.6};
+  });
+})();
+function somDaSirene(volume, t) {
+  const ac = audio.ctx; if (!ac) return;
+  if (!audio.sireneG) {
+    if (volume <= 0) return;
+    const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 1800; g.gain.value = 0;
+    o.connect(lp); lp.connect(g); g.connect(audio.master); o.start(); audio.sireneO = o; audio.sireneG = g;
+  }
+  audio.sireneO.frequency.setTargetAtTime(620 + 520 * Math.abs(Math.sin(t * 2.1)), ac.currentTime, 0.05); // o "uiu-uiu" que sobe e desce
+  audio.sireneG.gain.setTargetAtTime(volume, ac.currentTime, 0.15);
+}
+const SIRENE_PERTO = 14;
+function updatePolicia(t, show) {
+  policiaG.visible = show && G.bici;
+  // a sirene só toca com a polícia perto (a uns 14 m, quando começa a aparecer na tela) e aumenta conforme ela encosta
+  const perto = Math.max(0, Math.min(1, (SIRENE_PERTO - G.waveVis) / 10));
+  somDaSirene(G.bici && perto > 0 && (G.state === 'race' || G.state === 'count') ? 0.008 + perto * 0.035 : 0, t);
+  if (!policiaG.visible) return;
+  const pisca = Math.floor(t * 6) % 2 === 0;
+  for (const v of VIATURAS) {
+    // na pegada, as viaturas param logo atrás em vez de passar por cima
+    const s = Math.max(0, G.s - Math.max(G.state === 'over' ? 4.6 : -60, G.waveVis) - v.atraso);
+    const [x, z, dx, dz] = trackAt(s, v.faixa * 3.2 + Math.sin(t * 1.7 + v.faixa * 2) * 0.25);
+    v.g.position.set(x, 0.3 + Math.abs(Math.sin(t * 13 + v.faixa)) * 0.03, z); v.g.rotation.y = headingOf(dx, dz);
+    v.a.visible = pisca === (v.faixa !== 0); v.b.visible = !v.a.visible;
+  }
+}
 function updateWave(t, dt) {
   if (G.waveVis === undefined) G.waveVis = G.wave;
   if (G.state === 'count') G.waveVis = 13 + Math.sin(t * 2) * 1.5;
   else G.waveVis += (G.wave - G.waveVis) * Math.min(1, dt * (G.wave > G.waveVis ? 1.2 : 8)); // depois da largada fica para trás devagar; quando a onda alcança, acompanha na hora
   const show = G.state !== 'title' && G.waveVis < 32;
-  waveG.visible = show;
+  waveG.visible = show && !G.bici;
   const near = G.state === 'race' ? Math.max(0, Math.min(1, (20 - G.wave) / 18)) : 0;
-  $('wavefx').style.opacity = near.toFixed(2);
-  if (audio.rumble) audio.rumble.gain.setTargetAtTime(near * 0.5, audio.ctx.currentTime, 0.2);
-  if (near > 0.6) S.shake = Math.max(S.shake, (near - 0.6) * 0.5);
-  if (!show) return;
+  updatePolicia(t, show);
+  $('wavefx').style.opacity = (G.bici ? 0 : near).toFixed(2); // o véu de água é só da onda
+  if (audio.rumble) audio.rumble.gain.setTargetAtTime(G.bici ? 0 : near * 0.5, audio.ctx.currentTime, 0.2);
+  if (near > 0.6 && !G.bici) S.shake = Math.max(S.shake, (near - 0.6) * 0.5);
+  if (!show || G.bici) return;
   const s = G.s - Math.max(-60, G.waveVis);
   const [x, z, dx, dz] = trackAt(Math.max(0, s));
   waveG.position.set(x, -0.3 + Math.sin(t * 3) * 0.2, z); waveG.rotation.set(0, headingOf(dx, dz), 0);
@@ -3652,11 +4022,30 @@ function updateWave(t, dt) {
 
 // ---------- estado do jogo ----------
 const S = {x: 0, z: 0, a: 0, y: 0, roll: 0, pitch: 0, shake: 0};
-const G = {state: 'title', dist: 0, cps: 0, s: 0, speed: 0, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, cp: 0, t: 0, slow: 0, galhoT: 6, lastHit: '', lastSwitch: -9, paused: false, hint: 0};
+let camBici = 0; // 0 = câmera do jet ski, 1 = câmera mais perto, da bicicleta
+const G = {state: 'title', dist: 0, cps: 0, s: 0, speed: 0, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, cp: 0, t: 0, slow: 0, galhoT: 6, lastHit: '', lastSwitch: -9, paused: false, hint: 0, arv: 0, plantio: null, vitoria: null, tr: 0, bici: false};
 let best = null; try { best = parseFloat(localStorage.getItem('jetski-cwb-score')) || null; } catch (e) {}
+let melhorSalvou = null; try { melhorSalvou = parseFloat(localStorage.getItem('jetski-cwb-salvou-km')) || null; } catch (e) {} // menor distância (km) em que salvou a cidade
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0'); };
-let toastT = 0;
-function toast(msg, dur = 1.6, mid = false) { const el = $('toast'); el.innerHTML = msg; el.classList.toggle('mid', mid); el.classList.add('on'); toastT = dur; }
+// um popup de cada vez: durante a corrida, um aviso novo espera o anterior sair, e todos esperam enquanto o botão de plantar ou o
+// alerta de apagão estão na tela. Passam na frente a contagem da largada (mid) e os de batida (agora); quem espera demais é descartado
+let toastT = 0, toastMsg = '', toastFixo = false; // toastFixo: o letreiro de cidade salva, que nenhum alerta interrompe
+const FILA = [];
+const popupAberto = () => !$('plantar').hidden || $('alerta').classList.contains('on');
+function toast(msg, dur = 1.6, mid = false, agora = false) {
+  if (G.state === 'race' && (popupAberto() || (toastT > 0 && !mid && !agora))) {
+    if (msg !== toastMsg && !FILA.some(a => a.msg === msg)) FILA[agora ? 'unshift' : 'push']({msg, dur, mid, ate: uTime.value + 6});
+    return;
+  }
+  const el = $('toast'); el.innerHTML = msg; el.classList.toggle('mid', mid); el.classList.add('on'); toastT = dur; toastMsg = msg; toastFixo = false;
+}
+function tiraToast() { toastT = 0; toastMsg = ''; toastFixo = false; $('toast').classList.remove('on'); }
+function fechaPopups() { FILA.length = 0; BO.alertT = 0; $('alerta').classList.remove('on'); $('plantar').hidden = true; tiraToast(); }
+function passaToast(dt) {
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0 || (popupAberto() && G.state === 'race' && !toastFixo)) tiraToast(); return; }
+  if (G.state !== 'race' || popupAberto()) return;
+  while (FILA.length) { const a = FILA.shift(); if (a.ate >= uTime.value) { toast(a.msg, a.dur, a.mid); break; } }
+}
 const skiMeshes = ski.children.slice(0, 2);
 const starMat = new THREE.MeshLambertMaterial({vertexColors: true, emissive: 0xffaa00});
 function setStarLook(on) { for (const m of skiMeshes) m.material = on ? starMat : VC; }
@@ -3676,9 +4065,10 @@ function shockSound() {
 }
 let corridas = 0;
 function startRun() {
-  Object.assign(G, {state: 'count', count: 3, lvl: 0, lastN: null, s: 0, speed: 24, waveVis: 13, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, umbN: 0, ligN: 0, cp: 0, cps: 0, t: 0, slow: 0, galhoT: 6, dist: 0, lastSwitch: -9, paused: false, hint: 10});
+  Object.assign(G, {state: 'count', count: 3, lvl: 0, lastN: null, s: 0, speed: 24, waveVis: 13, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, umbN: 0, ligN: 0, cp: 0, cps: 0, t: 0, slow: 0, galhoT: 6, dist: 0, lastSwitch: -9, paused: false, hint: 10, arv: 0, plantio: null, vitoria: null, tr: 0, bici: false});
+  zeraPlantio(); viraBicicleta(false);
   umbOnSki.visible = false; rideBus.visible = false; G.zap = 0; setZapLook(false); G.riv = 0; G.rioIn = false; DAY.t = 0; DAY.night = false; BO.t = 0; BO.cool = 6; BO.k = 0; BO.head = 0; BO.warned = false; BO.alertT = 0; $('alerta').classList.remove('on');
-  WX.i = WX.prev = 0; WX.t = 0; AVISOS.length = 0; resetVida(); srvInicia(); try { speechSynthesis.cancel(); } catch (e) {}
+  WX.i = WX.prev = 0; WX.t = 0; AVISOS.length = 0; fechaPopups(); resetVida(); srvInicia(); try { speechSynthesis.cancel(); } catch (e) {}
   LM_PASS.forEach(l => l.done = false);
   // no percurso sem fim, cada corrida depois da primeira sorteia um percurso novo (com &semente=, repete o mesmo)
   if (MUNDO && corridas++ && !PARAMS.has('semente')) { for (const k of [...chunks.keys()]) disposeChunk(k); TUBE_CACHE.clear(); reiniciaMundo(MUNDO.novaSemente()); }
@@ -3705,7 +4095,7 @@ function destinoNome(km) { let d = null; for (const x of DESTINOS) if (km >= x[0
 function heroShot(S = 640, capiGeo = null, opt = {}) {
   const rt = new THREE.WebGLRenderTarget(S, S); rt.texture.colorSpace = THREE.SRGBColorSpace;
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x99aa88, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(3, 5, 4); sc.add(dl);
-  const g = new THREE.Group(), rider = new THREE.Mesh(capiGeo || SKIN.capi, VC); g.add(new THREE.Mesh(SKIN.jet, VC), rider); rider.visible = !opt.soJet; setHat(rider, opt.hat !== undefined ? opt.hat : SKIN.hat); for (const x of opt.extras || []) rider.add(new THREE.Mesh(x, VC)); g.rotation.set(0.1, 2.5, 0); sc.add(g);
+  const g = new THREE.Group(), rider = new THREE.Mesh(capiGeo || SKIN.capi, VC); g.add(new THREE.Mesh(opt.bici ? GEO.bicicleta : SKIN.jet, VC), rider); rider.visible = !opt.soJet; setHat(rider, opt.hat !== undefined ? opt.hat : SKIN.hat); for (const x of opt.extras || []) rider.add(new THREE.Mesh(x, VC)); g.rotation.set(0.1, 2.5, 0); sc.add(g);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); cam.position.set(0, opt.soJet ? 3.2 : opt.inteiro ? 2.5 : 2.3, opt.soJet ? 8.4 : opt.inteiro ? 7.4 : 5.4); cam.lookAt(0, opt.soJet ? 0.6 : opt.inteiro ? 0.95 : 1.05, 0); // 'inteiro' e 'soJet' afastam a câmera para o jet ski não sair cortado
   const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
@@ -3741,19 +4131,27 @@ async function makeCard(km, score, rec, foto) {
   g.imageSmoothingEnabled = false;
   const nf = (v, d = 1) => v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const FER = km >= 100;
+  // quem plantou todas as árvores leva a medalha no card também (o mesmo desenho da tela final, virado em imagem)
+  let medalha = null;
+  if (G.vitoria) try {
+    const el = document.querySelector('#resMedalha svg').cloneNode(true);
+    el.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); el.setAttribute('width', '128'); el.setAttribute('height', '160');
+    medalha = new Image(); medalha.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(el)); await medalha.decode();
+  } catch (e) { medalha = null; }
   const [PAPER, INK, LIME, ORANGE, LEAF] = FER ? ['#ffe6c2', '#0b5f6a', '#ff5c8a', '#ffb000', '#ff5c8a'] : ['#f2ecd3', '#14301f', '#b5cc2e', '#f0892a', '#5a9a4a'];
   const link = GAME_URL.replace('https://', '').replace(/\/$/, '');
   // diminui a letra até o texto caber na largura
   const cabe = (s, max, size, peso = 700) => { size = Math.round(size * PX_K); g.font = `${peso} ${size}px ${BS}`; while (g.measureText(s).width > max && size > 24) { size -= 2; g.font = `${peso} ${size}px ${BS}`; } return size; };
-  // cabeçalho comum: "Fugi da enchente por:", os km com 3 casas e o destino
+  // cabeçalho comum: "Fugi da enchente por:", a distância em metros e o destino
   const cabecalho = col => {
     g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = col;
-    cabe('Fugi da enchente por:', W - 2 * M, 62); g.fillText('Fugi da enchente por:', M - 2, 290);
+    const frase = 'Fugi da enchente por:';
+    cabe(frase, W - 2 * M, 62); g.fillText(frase, M - 2, 290);
     // o selo de recorde fica na linha dos km, à direita; o número diminui o quanto precisar para não encostar nele
     g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 52;
-    g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; const vaga = rec ? W - 2 * M - rw - 28 - 10 - g.measureText('km').width : 700;
-    const num = nf(km, 3); let fs = Math.round(200 * PX_K); g.font = `700 ${fs}px ${BS}`; while (g.measureText(num).width > Math.min(700, vaga) && fs > 90) { fs -= 4; g.font = `700 ${fs}px ${BS}`; }
-    g.fillText(num, M - 8, 500); const nw = g.measureText(num).width; g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; g.fillText('km', M + nw + 10, 500);
+    g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; const vaga = rec ? W - 2 * M - rw - 28 - 10 - g.measureText('m').width : 700;
+    const num = Math.round(km * 1000).toLocaleString('pt-BR'); /* o card mostra a distância em metros */ let fs = Math.round(200 * PX_K); g.font = `700 ${fs}px ${BS}`; while (g.measureText(num).width > Math.min(700, vaga) && fs > 90) { fs -= 4; g.font = `700 ${fs}px ${BS}`; }
+    g.fillText(num, M - 8, 500); const nw = g.measureText(num).width; g.font = `700 ${Math.round(84 * PX_K)}px ${BS}`; g.fillText('m', M + nw + 10, 500);
     if (rec) { const sv = g.fillStyle; caixaPx(g, W - M - rw, 436, rw, 62, ORANGE, col, 5, 8); g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; g.fillStyle = FER ? '#0b5f6a' : '#14301f'; g.textBaseline = 'middle'; g.fillText(selo, W - M - rw + 26, 468); g.textBaseline = 'alphabetic'; g.fillStyle = sv; }
     g.fillStyle = col; cabe(FER ? 'De férias: do Barigui até' : 'Dava pra ir do Barigui até', W - 2 * M, 44, 600); g.fillText(FER ? 'De férias: do Barigui até' : 'Dava pra ir do Barigui até', M, 588);
     const dn = destinoNome(km), dnome = dn.charAt(0).toUpperCase() + dn.slice(1); cabe(dnome, W - 2 * M, 72); g.fillText(dnome, M - 2, 670);
@@ -3772,6 +4170,31 @@ async function makeCard(km, score, rec, foto) {
   // moldura de pixels em volta do card (os cantos ficam sem o quadradinho, como nas placas do jogo)
   const moldura = col => { g.fillStyle = col; g.fillRect(40, 28, W - 80, 12); g.fillRect(40, H - 40, W - 80, 12); g.fillRect(28, 40, 12, H - 80); g.fillRect(W - 40, 40, 12, H - 80); };
 
+  // quem salvou a cidade ganha um card próprio, mais limpo: medalha, as duas distâncias e a capivara de bicicleta
+  if (G.vitoria && !FER) {
+    g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+    const meio = (txt, x, y, tam, max, peso = 700) => { cabe(txt, max, tam, peso); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(txt, x, y); };
+    if (medalha) g.drawImage(medalha, W / 2 - 80, 140, 160, 200);
+    g.fillStyle = INK;
+    meio('Cidade salva', W / 2, 505, 112, W - 2 * M); meio('da enchente!', W / 2, 625, 112, W - 2 * M);
+    meio('Todas as árvores plantadas!', W / 2, 705, 44, W - 2 * M, 600);
+    const lw = (W - 2 * M - 40) / 2, metros = v => Math.round(v * 1000).toLocaleString('pt-BR') + ' m';
+    [['Escapei da enchente por', G.vitoria.kmSalvou], ['Depois pedalei por', kmDeBici()]].forEach(([rotulo, v], k) => {
+      const x = M + k * (lw + 40), y = 765;
+      caixaPx(g, x, y, lw, 210, k ? LIME : '#fbf7ea', INK, 6, 10); g.fillStyle = INK;
+      meio(rotulo, x + lw / 2, y + 68, 40, lw - 24, 600); meio(metros(v), x + lw / 2, y + 168, 96, lw - 40);
+    });
+    if (foto) polaroidNoCard(g, foto, W / 2 - 192, 1012, 384, 0, BS); // cabe inteira entre as caixas e o rodapé
+    else try { const S = 560; g.drawImage(heroShot(150, null, {inteiro: true, bici: true}), W / 2 - S / 2, 955, S, S); } catch (e) {}
+    g.fillStyle = INK; g.fillRect(0, 1510, W, H - 1510);
+    for (let x = 0; x < W; x += 80) { g.fillRect(x, 1494, 40, 16); g.fillRect(x + 20, 1478, 24, 16); }
+    if (rec) { g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 52; caixaPx(g, W - M - rw, 90, rw, 62, ORANGE, INK, 5, 8); g.fillStyle = '#14301f'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(selo, W - M - rw + 26, 122); }
+    rodape(1630, PAPER, PAPER, INK, 'Sobreviva');
+    g.fillStyle = INK; g.fillRect(40, 28, W - 80, 12); g.fillRect(28, 40, 12, 1438); g.fillRect(W - 40, 40, 12, 1438);
+    g.fillStyle = PAPER; g.fillRect(40, H - 40, W - 80, 12); g.fillRect(28, 1520, 12, H - 1560); g.fillRect(W - 40, 1520, 12, H - 1560);
+    return c;
+  }
+
   if (FER) {
     // praia ao pôr do sol: céu de areia, sol listrado no horizonte, mar e areia; a capivara numa cadeira de praia
     g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
@@ -3782,55 +4205,65 @@ async function makeCard(km, score, rec, foto) {
     g.fillStyle = 'rgba(255,230,194,.4)';
     for (let k = 0; k < 4; k++) { const y = HZ + 40 + k * 46; for (let x = 40 + (k % 2) * 60; x < W - 80; x += 180) { g.fillRect(x, y, 40, 8); g.fillRect(x + 40, y - 8, 40, 8); } }
     g.fillStyle = '#f3cf8e'; for (let x = 0; x < W; x += 40) g.fillRect(x, HZ + 230 + Math.round(Math.sin(x / 70) * 8 / 8) * 8, 40, H);
-    cabecalho(INK);
+    if (G.vitoria) { // férias de quem também salvou a cidade: medalha, as duas distâncias e o destino
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK;
+      if (medalha) g.drawImage(medalha, M, 84, 112, 140);
+      cabe('Cidade salva', W - 2 * M - 140, 72); g.fillText('Cidade salva', M + 138, 148);
+      cabe('da enchente!', W - 2 * M - 140, 72); g.fillText('da enchente!', M + 138, 218);
+      const lw = (W - 2 * M - 40) / 2;
+      [['Escapei da enchente por', G.vitoria.kmSalvou], ['Depois pedalei por', kmDeBici()]].forEach(([rotulo, v], k) => {
+        const x = M + k * (lw + 40), y = 270, num = Math.round(v * 1000).toLocaleString('pt-BR') + ' m';
+        caixaPx(g, x, y, lw, 200, k ? '#ffd3de' : '#fff6e6', INK, 6, 10); g.fillStyle = INK; g.textAlign = 'center';
+        cabe(rotulo, lw - 24, 40, 600); g.fillText(rotulo, x + lw / 2, y + 66);
+        cabe(num, lw - 40, 92); g.fillText(num, x + lw / 2, y + 162);
+      });
+      g.textAlign = 'left'; cabe('De férias: do Barigui até', W - 2 * M, 44, 600); g.fillText('De férias: do Barigui até', M, 560);
+      const d = destinoNome(km), dnome = d.charAt(0).toUpperCase() + d.slice(1); cabe(dnome, W - 2 * M, 72); g.fillText(dnome, M - 2, 646);
+      if (rec) { g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 52; caixaPx(g, W - M - rw, 590, rw, 62, ORANGE, INK, 5, 8); g.fillStyle = INK; g.textBaseline = 'middle'; g.fillText(selo, W - M - rw + 26, 622); g.textBaseline = 'alphabetic'; }
+    } else {
+      cabecalho(INK);
+      if (MUNDO) { g.textAlign = 'left'; g.fillStyle = INK; const txt = `Árvores plantadas: ${G.arv || 0}/${ARV_META}`; cabe(txt, W - 2 * M, 48, 600); g.fillText(txt, M, 180); }
+    }
     if (foto) polaroidNoCard(g, foto, W / 2 - 280, 735, 560, 0, BS);
     else try {
-      g.drawImage(heroShot(155, null, {soJet: true}), -20, 820, 620, 620); // o jet ski da skin, estacionado no mar
+      g.drawImage(heroShot(155, null, {soJet: true, bici: !!G.vitoria}), -20, 820, 620, 620); // o jet ski da skin (ou a bicicleta, de quem salvou a cidade), estacionado ao lado
       const S = 740; g.drawImage(feriasShot(185), W / 2 - S / 2 + 100, 1420 - S, S, S);
     } catch (e) {}
-    rodape(1470, INK, INK, PAPER, 'Sobrevivi');
+    rodape(1470, INK, INK, PAPER, 'Sobreviva');
     moldura(INK);
     return c;
   }
 
-  // régua de nível (escala logarítmica de 0,5 a 100 km), mais para cima para sobrar espaço embaixo
-  const Y0 = 1360, Y1 = 790, yOf = k => Y0 - (Math.log10(Math.min(100, Math.max(0.5, k)) / 0.5) / Math.log10(200)) * (Y0 - Y1);
-  const level = yOf(km);
+  // card de quem não plantou todas: o mesmo desenho limpo do card de cidade salva, com a distância, as árvores e o destino
   g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
-  g.fillStyle = INK; g.fillRect(0, level, W, H - level);
-  // a água termina em dentes de pixel, como a onda do menu
-  g.fillStyle = INK; for (let x = 0; x < W; x += 80) { g.fillRect(x, level - 16, 40, 16); g.fillRect(x + 20, level - 32, 24, 16); }
-  const dual = fn => {
-    g.save(); g.beginPath(); g.rect(0, 0, W, level - 32); g.clip(); fn(INK); g.restore();
-    g.save(); g.beginPath(); g.rect(0, level, W, H - level); g.clip(); fn(PAPER); g.restore();
-  };
-  const GX = W - M - 76, GW = 76;
-  dual(col => {
-    g.fillStyle = col;
-    g.fillRect(GX, Y1 - 20, GW, 8); g.fillRect(GX, Y1 - 20, 8, Y0 - Y1 + 40); g.fillRect(GX + GW - 8, Y1 - 20, 8, Y0 - Y1 + 40); g.fillRect(GX, Y0 + 12, GW, 8);
-    for (let y = Y1 - 12, k = 0; y < Y0 + 12; y += 16, k++) if (k % 2 === 0) g.fillRect(GX + 8, y, (GW - 16) * (k % 10 === 0 ? 1 : 0.42), 8);
-  });
-  const MARK = [[1.5, 'Torre Panorâmica'], [2.6, 'Bosque Alemão'], [3.7, 'Rua XV'], [5.1, 'Ópera de Arame'], [7.2, 'Jardim Botânico'],
-    [18, 'Aeroporto'], [22.6, 'Campo Largo'], [48, 'Morretes'], [81, 'Paranaguá']];
-  dual(col => {
-    g.fillStyle = col; g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (const [k, n] of MARK) {
-      const y = yOf(k); if (Math.abs(y - level) < 44) continue;
-      g.font = `700 ${Math.round(28 * PX_K)}px ${BS}`; g.fillText(n, GX - 120, y);
-      g.font = `600 ${Math.round(22 * PX_K)}px ${BS}`; g.globalAlpha = 0.7; g.fillText(nf(k, k < 10 ? 1 : 0), GX - 36, y); g.globalAlpha = 1;
-      g.fillRect(GX - 24, y - 3, 16, 6);
-    }
-  });
-  // a linha do nível (lima) e a seta que aponta para a régua, em degraus de pixel
-  g.fillStyle = LIME; g.fillRect(0, level - 6, W, 12);
-  for (let i = 0; i < 5; i++) { const w = [8, 16, 24, 16, 8][i]; g.fillRect(GX - 4 - w, level + (i - 2) * 8 - 4, w, 8); }
-  dual(cabecalho);
-  // sem foto: card padrão, com a capivara e o jet ski nas roupas escolhidas (heroShot usa SKIN), por cima da faixa e da linha
-  if (!foto) try { const S = 560; g.drawImage(heroShot(140, null, {inteiro: true}), M - 70, Math.max(690, level - S * 0.66), S, S); } catch (e) {}
-  if (foto) polaroidNoCard(g, foto, M - 20, 735, 460, 0, BS); // por cima da água e da régua, à esquerda dos nomes
-  rodape(1490, PAPER, PAPER, INK, 'Sobreviva');
-  g.save(); g.beginPath(); g.rect(0, 0, W, level); g.clip(); moldura(INK); g.restore();
-  g.save(); g.beginPath(); g.rect(0, level, W, H - level); g.clip(); moldura(PAPER); g.restore();
+  const meio = (txt, x, y, tam, max, peso = 700) => { cabe(txt, max, tam, peso); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(txt, x, y); };
+  g.fillStyle = INK;
+  meio('Fugi da enchente por', W / 2, 250, 62, W - 2 * M);
+  meio(Math.round(km * 1000).toLocaleString('pt-BR') + ' m', W / 2, 505, 220, W - 2 * M);
+  const lw = (W - 2 * M - 40) / 2, y = 600, comArvores = !!MUNDO;
+  const dn = destinoNome(km), destino = dn.charAt(0).toUpperCase() + dn.slice(1);
+  if (comArvores) {
+    caixaPx(g, M, y, lw, 250, LIME, INK, 6, 10); g.fillStyle = INK;
+    meio('Árvores plantadas', M + lw / 2, y + 70, 40, lw - 24, 600); meio(`${G.arv || 0}/${ARV_META}`, M + lw / 2, y + 200, 118, lw - 40);
+  }
+  { // o destino quebra em duas linhas quando é comprido
+    const x = comArvores ? M + lw + 40 : M, l = comArvores ? lw : W - 2 * M;
+    caixaPx(g, x, y, l, 250, '#fbf7ea', INK, 6, 10); g.fillStyle = INK;
+    meio('Dava pra ir até', x + l / 2, y + 70, 40, l - 24, 600);
+    const palavras = destino.split(' ');
+    if (destino.length > 14 && palavras.length > 1) {
+      let corte = 1; while (corte < palavras.length - 1 && palavras.slice(0, corte + 1).join(' ').length <= destino.length / 2 + 2) corte++;
+      meio(palavras.slice(0, corte).join(' '), x + l / 2, y + 148, 58, l - 40); meio(palavras.slice(corte).join(' '), x + l / 2, y + 212, 58, l - 40);
+    } else meio(destino, x + l / 2, y + 178, 72, l - 40);
+  }
+  if (foto) polaroidNoCard(g, foto, W / 2 - 240, 925, 480, 0, BS);
+  else try { const S = 680; g.drawImage(heroShot(170, null, {inteiro: true}), W / 2 - S / 2, 850, S, S); } catch (e) {}
+  g.fillStyle = INK; g.fillRect(0, 1510, W, H - 1510);
+  for (let x = 0; x < W; x += 80) { g.fillRect(x, 1494, 40, 16); g.fillRect(x + 20, 1478, 24, 16); }
+  if (rec) { g.font = `700 ${Math.round(32 * PX_K)}px ${BS}`; const selo = 'Novo recorde!', rw = g.measureText(selo).width + 52; caixaPx(g, W / 2 - rw / 2, 90, rw, 62, ORANGE, INK, 5, 8); g.fillStyle = '#14301f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(selo, W / 2, 122); }
+  rodape(1630, PAPER, PAPER, INK, 'Sobreviva');
+  g.fillStyle = INK; g.fillRect(40, 28, W - 80, 12); g.fillRect(28, 40, 12, 1438); g.fillRect(W - 40, 40, 12, 1438);
+  g.fillStyle = PAPER; g.fillRect(40, H - 40, W - 80, 12); g.fillRect(28, 1520, 12, H - 1560); g.fillRect(W - 40, 1520, 12, H - 1560);
   return c;
 }
 // capivara de férias numa cadeira de praia, com coco, óculos escuros e colar de flores; colete e chapéu são os da skin escolhida
@@ -3860,7 +4293,7 @@ async function prepareCard(km, score, rec) {
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   if (vez !== cardVez) return;
   cardBlob = blob; $('shareBtn').disabled = false;
-  cardText = `Fiz ${km.toLocaleString('pt-BR', {maximumFractionDigits: 1})} km fugindo da onda no Sobreviva a Curitiba! ${GAME_URL}`;
+  cardText = `Fiz ${km.toLocaleString('pt-BR', {maximumFractionDigits: 1})} km fugindo ${G.bici ? 'da polícia' : 'da onda'} no Sobreviva a Curitiba! ${GAME_URL}`;
 }
 async function shareCard() {
   // celular: abre a folha de compartilhar do sistema com a imagem (dá para mandar direto pros stories)
@@ -3875,17 +4308,27 @@ async function shareCard() {
   $('cardView').hidden = false;
 }
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const textoPego = () => G.bici ? 'A polícia te pegou' : 'A onda te levou';
+const textoDaCorrida = () => `Você andou ${Math.round(G.dist).toLocaleString('pt-BR')} m em ${fmt(G.t)}. Pegou ${plural(G.pin, 'pinhão', 'pinhões')}, ${plural(G.umbN || 0, 'guarda-chuva', 'guarda-chuvas')} e ${plural(G.ligN || 0, 'carona', 'caronas')} no Ligeirinho.`;
+function mostraMedalha(on) {
+  $('resCard').hidden = false;
+  $('resMedalha').hidden = !on;
+}
 function endRun(zerou) {
   G.state = 'over'; MUSIC.playing = false; $('hint').hidden = true; setStarLook(false);
   const score = Math.round(G.score);
   let rec = false;
   if (!best || score > best) { best = score; rec = true; try { localStorage.setItem('jetski-cwb-score', String(best)); } catch (e) {} }
-  $('resTitle').textContent = 'A onda te levou';
-  $('resHit').textContent = zerou || G.lastHit === 'A onda te levou!' ? '' : G.lastHit;
-  $('resText').textContent = `Você andou ${Math.round(G.dist).toLocaleString('pt-BR')} m em ${fmt(G.t)}. Pegou ${plural(G.pin, 'pinhão', 'pinhões')}, ${plural(G.umbN || 0, 'guarda-chuva', 'guarda-chuvas')} e ${plural(G.ligN || 0, 'carona', 'caronas')} no Ligeirinho.`;
+  // a tela de fim é a de sempre; quem salvou a cidade ganha nela a medalha com "Cidade salva!"
+  const salvou = !!G.vitoria;
+  if (salvou) salvaKmSalvou(G.vitoria.kmSalvou);
+  $('resTitle').textContent = textoPego();
+  $('resHit').textContent = zerou || G.lastHit === textoPego() + '!' ? '' : G.lastHit;
+  $('resText').textContent = textoDaCorrida();
+  mostraMedalha(salvou);
   $('resScore').textContent = `${score.toLocaleString('pt-BR')} pontos` + (rec ? ' · novo recorde' : ` · recorde ${Math.round(best).toLocaleString('pt-BR')}`);
   salvaRecordeKm(G.dist / 1000);
-  Object.assign(ULTIMA, {km: G.dist / 1000, pontos: score, enviada: false, partida: null});
+  Object.assign(ULTIMA, {km: G.dist / 1000, pontos: score, enviada: false, partida: null, salvou: !!G.vitoria});
   $('resGanho').textContent = 'Contando pinhões…';
   mostraPolaroids();
   const tinhaLaranja = LOJA.tem.includes('chapeu:laranja');
@@ -4052,13 +4495,18 @@ $('cardClose').addEventListener('click', () => { $('cardView').hidden = true; })
 $('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(GAME_URL); $('copyLink').textContent = 'Link copiado!'; } catch (e) { $('copyLink').textContent = GAME_URL; } });
 $('hint').querySelector('span').textContent = matchMedia('(pointer:coarse)').matches ? 'Deslize para os lados para trocar de faixa' : 'Use ← → para trocar de faixa';
 
+const ARV_META = 20, SEMENTE_A_CADA = [700, 1100], PLANTIO = {janela: 1.5, atraso: 2, lento: 0.3};
+// o menu sempre abre com o saco de sementes já selecionado (com a explicação à mostra)
+let marcaSementes = () => {};
 // miniaturas dos power-ups, renderizadas dos próprios modelos
 {
   const POWER = [
-    ['pinhao', 'Pinhão', '5 s invencível e bem mais rápido, atravessando tudo.'],
-    ['guarda_chuva', 'Guarda-chuva', 'Aparece antes de uma chuva de galhos: por 8 s, galho e fio de poste não te pegam.'],
-    ['ligeirinho', 'Ligeirinho', '4 s de carona em cima do ônibus: mais rápido, sem batida, desvia sozinho.'],
+    ['pinhao', 'Pinhão cozido', '5s invencível e bem mais rápido, atravessando tudo.'],
+    ['guarda_chuva', 'Guarda-chuva', 'Galhos e postes caindo não te pegam.'],
+    ['ligeirinho', 'Ligeirinho', '4s de carona em cima do ônibus: mais rápido, sem batida, desvia sozinho.'],
   ];
+  // o saco de sementes só existe no percurso sem fim
+  if (MUNDO) POWER.push(['saco_sementes', 'Sementes', `Plante ${ARV_META} sementes para reflorestar a cidade e drenar a enchente!`]);
   // miniaturas desenhadas pelo próprio renderizador do jogo num alvo fora da tela (sem criar um segundo contexto WebGL,
   // que alguns navegadores recusam); cada ícone tem sua própria proteção e o erro vai para o console
   const urls = [];
@@ -4072,20 +4520,35 @@ $('hint').querySelector('span').textContent = matchMedia('(pointer:coarse)').mat
       let u = '';
       try {
         const geo = GEO[k]; geo.computeBoundingSphere(); const bs = geo.boundingSphere;
-        const mat = k === 'guarda_chuva' ? METAL_MAT : new THREE.MeshLambertMaterial({vertexColors: true, color: col || 0xffffff});
+        const mat = k === 'guarda_chuva' ? METAL_MAT : k === 'saco_sementes' ? SACO_MAT : k === 'pinhao' ? PIN_MAT : new THREE.MeshLambertMaterial({vertexColors: true, color: col || 0xffffff});
         const m = new THREE.Mesh(geo, mat); m.rotation.set(k === 'pinhao' ? 0.45 : 0, -0.6, 0); sc.add(m);
         const d = bs.radius * 3.2; cam.position.set(bs.center.x + d * 0.5, bs.center.y + d * 0.35, bs.center.z + d); cam.lookAt(bs.center);
         renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
         renderer.readRenderTargetPixels(rt, 0, 0, S, S, px);
         for (let y = 0; y < S; y++) img.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); // a leitura vem de cabeça para baixo
         cx.putImageData(img, 0, 0); u = cv.toDataURL();
-        sc.remove(m); if (mat !== METAL_MAT) mat.dispose();
+        sc.remove(m); if (mat !== METAL_MAT && mat !== SACO_MAT && mat !== PIN_MAT) mat.dispose();
       } catch (err) { console.warn('Miniatura de ' + k + ' falhou:', err); }
       urls.push(u);
     }
     renderer.setRenderTarget(null); renderer.setClearColor(oc, oa); rt.dispose();
   }
   $('pw').innerHTML = POWER.map(([, name, what], i) => `<button class="row" role="listitem" data-i="${i}" aria-expanded="false">${urls[i] ? `<img src="${urls[i]}" alt="">` : '<span></span>'}<div><b>${name}</b><span>${what}</span></div></button>`).join('');
+  $('pw').style.gridTemplateColumns = `repeat(${POWER.length},minmax(0,1fr))`;
+  marcaSementes = () => {
+    const i = POWER.findIndex(p => p[0] === 'saco_sementes'); if (i < 0) return;
+    for (const x of $('pw').querySelectorAll('.row')) x.setAttribute('aria-expanded', String(+x.dataset.i === i));
+    const [, name, what] = POWER[i]; $('pwDesc').innerHTML = `<b>${name}:</b> ${what}`; $('pwDesc').hidden = false;
+  };
+  marcaSementes();
+  // reserva sempre a altura da explicação mais comprida, para o menu não pular ao trocar de item
+  const reservaDesc = () => {
+    const d = $('pwDesc'); if (!d.clientWidth) return;
+    const antes = d.innerHTML; d.style.minHeight = ''; let alto = 0;
+    for (const [, nome, o] of POWER) { d.innerHTML = `<b>${nome}:</b> ${o}`; alto = Math.max(alto, d.offsetHeight); }
+    d.innerHTML = antes; d.style.minHeight = alto + 'px';
+  };
+  requestAnimationFrame(reservaDesc); addEventListener('resize', reservaDesc); document.fonts && document.fonts.ready.then(reservaDesc);
   // tocar num power-up mostra o que ele faz; tocar de novo esconde
   $('pw').onclick = e => {
     const b = e.target.closest('.row'); if (!b) return;
@@ -4276,7 +4739,7 @@ function runIntro(dt) {
   // clarão no fim e começa a corrida
   if (T > INTRO.dur - 0.45) G.flash = Math.max(G.flash || 0, (T - (INTRO.dur - 0.45)) / 0.45);
   { const f = (G.flash || 0).toFixed(2); if (f !== flashDOM) { flashDOM = f; elFlash.style.opacity = f; } }
-  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  passaToast(dt);
   musicTick();
   if (T >= INTRO.dur) { G.state = 'count'; comecaChovendo(); G.flash = 1; $('skip').hidden = true; $('hint').hidden = false; }
 }
@@ -4359,7 +4822,7 @@ function hit(o) {
   else thud();
   if (o.type === 'bueiro') G.spin = 1;
   if (o.type === 'cratera') G.sink = 1;
-  toast(G.lastHit, 1.1);
+  toast(G.lastHit, 1.1, false, true);
 }
 const tmpColor = new THREE.Color();
 function step(dt) {
@@ -4403,7 +4866,7 @@ function step(dt) {
   if (G.state === 'over') target = 0;
   if (running) {
     G.wave = Math.min(WAVE_MAX, G.wave + (G.speed - base * 0.97) * dt);
-    if (G.wave <= 0) { G.lastHit = 'A onda te levou!'; toast('A onda te levou!', 1.4); noiseBurst(300, 'lowpass', 1.2, 0.9); endRun(false); }
+    if (G.wave <= 0) { G.lastHit = textoPego() + '!'; fechaPopups(); toast(G.lastHit, 1.4); if (!G.bici) noiseBurst(300, 'lowpass', 1.2, 0.9); endRun(false); }
   } else if (G.state === 'over') G.wave -= 18 * dt;
   G.speed += (target - G.speed) * Math.min(1, dt * (G.state === 'over' ? 3 : (G.speed < target ? 3.2 : 1.6)));
   if (G.state !== 'title') { G.s = Math.min(TRK.len, G.s + G.speed * dt); if (running) G.dist += G.speed * dt; }
@@ -4420,7 +4883,12 @@ function step(dt) {
   if (G.hint > 0 && running) { G.hint -= dt; if (G.hint <= 0) $('hint').hidden = true; }
   if (G.ride > 0 && running) {
     const blocked = l => OBS.some(o => { if (o.done || !o.lanes.includes(l)) return false; const c = o.type === 'onibus' ? o.s + 9.8 : o.s; return c - G.s > -4 && c - G.s < 50; });
-    if (blocked(G.lane)) { const opt = [G.lane - 1, G.lane + 1, G.lane - 2, G.lane + 2].filter(l => l >= -1 && l <= 1 && !blocked(l)); if (opt.length) G.lane = opt[0]; }
+    // o desvio automático nunca vai para a faixa de um saco de sementes (pegar o saco é escolha do jogador): sem outra faixa livre, ele fica onde está
+    const temSaco = l => pinhoes.some(q => q.kind === 'semente' && q.alive && q.lane === l && q.s - G.s > -3 && q.s - G.s < 170);
+    // de carona no Ligeirinho, ele sempre vai buscar o saco de sementes que aparece à frente (se nenhum obstáculo estiver no caminho até lá)
+    const saco = pinhoes.filter(q => q.kind === 'semente' && q.alive && q.s - G.s > -1 && q.s - G.s < 110).sort((p, q) => p.s - q.s)[0];
+    if (saco && saco.lane !== G.lane && !OBS.some(o => { if (o.done || !o.lanes.includes(saco.lane)) return false; const c = o.type === 'onibus' ? o.s + 9.8 : o.s; return c - G.s > -4 && c < saco.s + 6; })) G.lane = saco.lane;
+    if (blocked(G.lane)) { const opt = [G.lane - 1, G.lane + 1, G.lane - 2, G.lane + 2].filter(l => l >= -1 && l <= 1 && !blocked(l)), semSaco = opt.filter(l => !temSaco(l)); if (semSaco.length) G.lane = semSaco[0]; } // se a única faixa livre é a do saco, fica onde está (de carona não há batida)
   }
   const tgt = laneOff(G.lane);
   G.off += (tgt - G.off) * Math.min(1, dt * 13);
@@ -4430,9 +4898,9 @@ function step(dt) {
   S.x = x; S.z = z; S.a = headingOf(dx, dz);
   if (G.spin > 0) { G.spin -= dt * 1.2; S.a += (1 - G.spin) * Math.PI * 4; }
   let sink = 0; if (G.sink > 0) { G.sink -= dt * 1.4; sink = Math.sin(Math.max(0, G.sink) * Math.PI) * 1.8; }
-  const wy = wave(x, z, t);
+  const wy = waveSeco(x, z, t); // com a água vazia, o jet ski anda por cima do asfalto
   G.lift += ((G.ride > 0 ? 3.45 : 0) - G.lift) * Math.min(1, dt * 6);
-  S.y = wy + 0.3 + Math.min(0.3, G.speed * 0.01) - sink + G.lift;
+  S.y = (G.bici ? 0.34 : wy + 0.3 + Math.min(0.3, G.speed * 0.01)) - sink + G.lift; // a bicicleta anda no asfalto, sem a marola do jet ski
   if (rideBus.visible) { rideBus.position.set(x, wy + 0.2, z); rideBus.rotation.set(0, headingOf(dx, dz) + Math.PI / 2, 0); }
   S.roll += ((G.off - tgt) * 0.12 - S.roll) * Math.min(1, dt * 10);
   S.pitch += ((G.star > 0 ? 0.12 : 0.05) + Math.sin(t * 3) * 0.02 - S.pitch) * Math.min(1, dt * 5);
@@ -4457,12 +4925,12 @@ function step(dt) {
     fogUniforms.uHOn.value = BO.head; BEAM_MAT.uniforms.uOn.value = BO.head; BEAM_MAT.userData.lens.material.opacity = BO.head;
     headSpot.position.copy(hp); headSpot.target.position.copy(hp).addScaledVector(hd, 20); headSpot.intensity = 4 * BO.head;
   }
-  ski.visible = G.inv <= 0 || Math.floor(G.inv * 12) % 2 === 0;
-  if (G.state === 'over' && G.wave < 2) { const k = Math.min(1, (2 - G.wave) / 25); ski.position.y += k * 5; ski.rotateX(-k * 7); ski.rotateZ(k * 3); ski.visible = true; }
+  ski.visible = G.inv <= 0 || G.inv > 100 || Math.floor(G.inv * 12) % 2 === 0; // (inv enorme = invencível da vitória: não pisca)
+  if (G.state === 'over' && G.wave < 2 && !G.bici) { const k = Math.min(1, (2 - G.wave) / 25); ski.position.y += k * 5; ski.rotateX(-k * 7); ski.rotateZ(k * 3); ski.visible = true; }
 
   // esteira
   const fx = dx, fz = dz, rx = -dz, rz = dx;
-  if (G.speed > 3) {
+  if (G.speed > 3 && !G.bici) { // (bicicleta não levanta espuma)
     const n = Math.min(4, Math.floor(G.speed / 8) + 1);
     // de carona no Ligeirinho a espuma sai da água atrás do ônibus (12 m de comprimento), não de cima dele
     const onBus = G.lift > 0.3, back = onBus ? 6.4 : 1.4, wid = onBus ? 2.6 : 1.2, wy0 = S.y - G.lift;
@@ -4541,9 +5009,9 @@ function step(dt) {
     if (o.type === 'onibus') {
       if (o.state === 'wait' && ds < 150 && live) { o.state = 'move'; busHorn(); toast('Olha o biarticulado!', 1.2); }
       if (o.state === 'move' && live) o.s -= 9 * dt;
-      o.secs.forEach((m, k) => { const [bx, bz, bdx, bdz] = trackAt(o.s + k * 9.8, laneOff(o.lanes[0])); m.position.set(bx, 1.0 + wave(bx, bz, t), bz); m.rotation.set(0, headingOf(bdx, bdz), 0); m.visible = !o.done; });
+      o.secs.forEach((m, k) => { const [bx, bz, bdx, bdz] = trackAt(o.s + k * 9.8, laneOff(o.lanes[0])); m.position.set(bx, 1.0 + waveSeco(bx, bz, t), bz); m.rotation.set(0, headingOf(bdx, bdz), 0); m.visible = !o.done; });
     }
-    if (o.type === 'galho') o.root.position.y = 0.3 + wave(o.root.position.x, o.root.position.z, t) * 0.8;
+    if (o.type === 'galho') o.root.position.y = 0.3 + waveSeco(o.root.position.x, o.root.position.z, t) * 0.8;
     if (!live || o.done) continue;
     if (o.type === 'galho_cai' && o.state !== 'down' && !(o.state === 'fall' && o.k > 0.75)) continue;
     if (o.type === 'poste' && o.state === 'wait') continue;
@@ -4553,15 +5021,19 @@ function step(dt) {
       if (o.lanes.some(l => Math.abs(G.off - laneOff(l)) < 1.9)) hit(o);
     } else if (!o.near && G.s > center + o.len / 2 + 1.2) {
       o.near = true;
+      // de bicicleta, o sininho toca quando a capivara desvia: trocou de faixa há pouco e passou ao lado do obstáculo
+      if (G.bici && G.inv <= 0 && G.t - G.lastSwitch < 2.5 && o.lanes.some(l => Math.abs(G.off - laneOff(l)) < 3.9)) sininho();
       const adj = o.lanes.some(l => Math.abs(G.off - laneOff(l)) < 3.9);
       if (adj && G.t - G.lastSwitch < 0.7 && G.inv <= 0) { G.boost = Math.max(G.boost, 1.2); G.score += 30; msgOnce('ufa', 'Ufa! Passou raspando', 1.5, 0.8); blip([700, 990], 0.05, 'triangle', 0.08); }
     }
   }
-  if (live && WX.id === 'temporal') {
+  if (live && WX.id === 'temporal' && !G.bici) {
     G.galhoT -= dt;
     if (G.galhoT <= 0) {
       G.galhoT = rnd(3, 5);
-      const s = G.s + 75, lane = Math.floor(Math.random() * 3) - 1;
+      const s = G.s + 75; let lane = Math.floor(Math.random() * 3) - 1;
+      const sl = GEN.semLivre; // os galhos do temporal também respeitam a faixa livre depois do saco de sementes
+      if (sl && s > sl.de - 14 && s < sl.ate && lane === sl.lane) lane = [-1, 0, 1].filter(l => l !== lane)[Math.floor(Math.random() * 2)];
       if (s < TRK.len - 30 && !OBS.some(o => Math.abs(o.s - s) < 14) && !checkpoints.some(c => Math.abs(c.s - s) < 20)) makeObstacle('galho_cai', s, [lane]);
     }
   }
@@ -4578,7 +5050,7 @@ function step(dt) {
   }
 
   // coletáveis
-  let ti = 0, ui = 0, li = 0;
+  let ti = 0, ui = 0, li = 0, si = 0;
   for (let i = 0; i < pinhoes.length && i < PIN_MAX; i++) {
     const q = pinhoes[i], ds = q.s - G.s;
     if (q.alive && live && Math.abs(ds) < 1.8 && Math.abs(G.off - laneOff(q.lane)) < 1.8) {
@@ -4586,21 +5058,29 @@ function step(dt) {
       if (q.kind === 'lixo') { G.lixo++; G.score += 25; G.boost = 2.5; G.wave = Math.min(WAVE_MAX, G.wave + 4); blip([620, 830], 0.05, 'triangle', 0.12); msgOnce('lixo', 'Lixo recolhido: mais velocidade!', 4, 0.9); if (G.lixo % 8 === 0) toast('Descartar errado, nem pensar!', 1.2); }
       else if (q.kind === 'chuva') { G.umbN = (G.umbN || 0) + 1; G.umb = 8; umbOnSki.visible = true; G.score += 60; toast('Guarda-chuva! Vem chuva de galhos aí', 1.3); blip([523, 784, 1046], 0.08, 'triangle', 0.12); }
       else if (q.kind === 'lig') { G.ligN = (G.ligN || 0) + 1; G.ride = 4; rideBus.visible = true; G.score += 60; toast('Carona no Ligeirinho!', 1.3); horn(); falaEstacao(); }
-      else { G.pin++; G.score += 100; G.star = 5; setStarLook(true); toast('PINHÃO! Invencível', 1.2); blip([660, 880, 1320, 1760], 0.07, 'square', 0.1); }
+      else if (q.kind === 'semente') { G.score += 40; iniciaPlantio(q.lane); }
+      else { G.pin++; G.score += 100; G.star = 5; setStarLook(true); toast('PINHÃO COZIDO! Invencível', 1.2); blip([660, 880, 1320, 1760], 0.07, 'square', 0.1); }
     }
     const vis = q.alive && ds > -10 && ds < 300 ? 1 : 0;
     const [px, pz] = vis ? trackAt(q.s, laneOff(q.lane)) : [0, 0];
     if (q.kind === 'lixo') {
       tmpM.makeScale(0, 0, 0); pinMesh.setMatrixAt(i, tmpM); ringMesh.setMatrixAt(i, tmpM);
-      if (ti < 200) { tmpQ.setFromAxisAngle(UP, t + q.ph); tmpM.compose(tmpV.set(px, 0.5 + wave(px, pz, t), pz), tmpQ, tmpS.set(vis * 1.4, vis * 1.4, vis * 1.4)); trashMesh.setMatrixAt(ti, tmpM); { const pr = vis * (1 + Math.sin(t * 5 + q.ph) * 0.12); tmpM.compose(tmpV.set(px, 0.37, pz), tmpQ.identity(), tmpS.set(pr, pr, pr)); trashRing.setMatrixAt(ti, tmpM); } trashMesh.setColorAt(ti, tmpColor.set(q.col)); ti++; }
+      if (ti < 200) { tmpQ.setFromAxisAngle(UP, t + q.ph); tmpM.compose(tmpV.set(px, 0.5 + waveSeco(px, pz, t), pz), tmpQ, tmpS.set(vis * 1.4, vis * 1.4, vis * 1.4)); trashMesh.setMatrixAt(ti, tmpM); { const pr = vis * (1 + Math.sin(t * 5 + q.ph) * 0.12); tmpM.compose(tmpV.set(px, 0.37, pz), tmpQ.identity(), tmpS.set(pr, pr, pr)); trashRing.setMatrixAt(ti, tmpM); } trashMesh.setColorAt(ti, tmpColor.set(q.col)); ti++; }
       continue;
     }
     tmpQ.setFromEuler(tmpE.set(q.kind === 'pin' ? 0.45 : 0.15, t * 2.2, 0, 'YXZ'));
     tmpM.compose(tmpV.set(px, 1.9 + Math.sin(t * 2.5) * 0.25, pz), tmpQ, tmpS.set(vis, vis, vis));
-    if (q.kind === 'pin') pinMesh.setMatrixAt(i, tmpM);
+    if (q.kind === 'pin') {
+      if (vis) { // o potinho fica em pé, inclinado para a câmera (dá para ver os pinhões), girando no próprio eixo
+        const [, , dx, dz] = trackAt(q.s, laneOff(q.lane)); tmpQ.setFromAxisAngle(UP, headingOf(dx, dz)).multiply(pinTombo.setFromAxisAngle(EIXO_X, .3)).multiply(pinVira.setFromAxisAngle(UP, Math.sin(t * 2) * 0.35)); // só balança: o leque de pinhões fica sempre de frente
+        tmpM.compose(tmpV.set(px, 1.5 + Math.sin(t * 2.5) * 0.2, pz), tmpQ, tmpS.set(1.12, 1.12, 1.12));
+      }
+      pinMesh.setMatrixAt(i, tmpM);
+    }
     else {
       pinMesh.setMatrixAt(i, M_ZERO);
       if (q.kind === 'chuva' && ui < 8) { tmpM.compose(tmpV.set(px, 1.4 + Math.sin(t * 2.5) * 0.25, pz), tmpQ, tmpS.set(vis * 0.95, vis * 0.95, vis * 0.95)); umbMesh.setMatrixAt(ui++, tmpM); }
+      if (q.kind === 'semente' && si < 8) { const sy = 1.0 + Math.sin(t * 2.5) * 0.22; tmpM.compose(tmpV.set(px, sy, pz), tmpQ, tmpS.set(vis * 1.45, vis * 1.45, vis * 1.45)); if (vis) poeBrilho(SACO_BRILHOS[si], px, sy + 0.35, pz, t); else SACO_BRILHOS[si].visible = false; sacoMesh.setMatrixAt(si++, tmpM); }
       if (q.kind === 'lig' && li < 8) { tmpM.compose(tmpV.set(px, 1.5 + Math.sin(t * 2.5) * 0.25, pz), tmpQ, tmpS.set(vis * 0.3, vis * 0.3, vis * 0.3)); ligMesh.setMatrixAt(li++, tmpM); }
     }
     tmpM.compose(tmpV.set(px, 0.36, pz), tmpQ.identity(), tmpS.set(vis * 1.3, vis * 1.3, vis * 1.3)); ringMesh.setMatrixAt(i, tmpM);
@@ -4610,11 +5090,12 @@ function step(dt) {
   const pinN = Math.min(pinhoes.length, PIN_MAX);
   pinMesh.count = ringMesh.count = pinN;
   trashMesh.count = trashRing.count = ti;
-  umbMesh.count = ui; ligMesh.count = li;
+  umbMesh.count = ui; ligMesh.count = li; sacoMesh.count = si;
+  for (let i = 0; i < SACO_BRILHOS.length; i++) if (i >= si) SACO_BRILHOS[i].visible = false;
   subirParte(pinMesh.instanceMatrix, pinN * 16); subirParte(ringMesh.instanceMatrix, pinN * 16);
   subirParte(trashMesh.instanceMatrix, ti * 16); subirParte(trashRing.instanceMatrix, ti * 16);
   if (trashMesh.instanceColor) subirParte(trashMesh.instanceColor, ti * 3);
-  subirParte(umbMesh.instanceMatrix, ui * 16); subirParte(ligMesh.instanceMatrix, li * 16);
+  subirParte(umbMesh.instanceMatrix, ui * 16); subirParte(ligMesh.instanceMatrix, li * 16); subirParte(sacoMesh.instanceMatrix, si * 16);
 
   // marcos e praças do caminho
   // (estação-tubo é só cenário, sem bônus)
@@ -4629,7 +5110,9 @@ function step(dt) {
   const sh = S.shake; S.shake = Math.max(0, S.shake - dt * 2.5);
   const portrait = camera.aspect < 1;
   camDir.lerp(tmpV.set(dx, 0, dz), 1 - Math.exp(-dt * 6)).normalize();
-  const back = (camMode ? 20 : (portrait ? 11 : 9)) + G.speed * 0.04, up = camMode ? 13 : (portrait ? 6.4 : 4.6);
+  // a bicicleta é bem menor que o jet ski: no endgame a câmera chega mais perto (aos poucos, na hora da transformação)
+  camBici += ((G.bici ? 1 : 0) - camBici) * Math.min(1, dt * 2.5);
+  const back = ((camMode ? 20 : (portrait ? 11 : 9)) + G.speed * 0.04) * (1 - 0.25 * camBici), up = (camMode ? 13 : (portrait ? 6.4 : 4.6)) * (1 - 0.17 * camBici);
   const [bx, bz] = trackAt(G.s, G.off * (portrait ? 0.45 : 0.6));
   camPos.lerp(tmpV2.set(bx - camDir.x * back, up + S.y * 0.3, bz - camDir.z * back), 1 - Math.exp(-dt * 12));
   camPos.x += (Math.random() - .5) * sh * 0.7; camPos.y += (Math.random() - .5) * sh * 0.7;
@@ -4679,8 +5162,9 @@ function step(dt) {
     audio.o1.frequency.setTargetAtTime(42 + G.speed * 2.6, now, 0.08);
     audio.o2.frequency.setTargetAtTime(43 + G.speed * 2.6, now, 0.08);
     audio.lp.frequency.setTargetAtTime(260 + G.speed * 40, now, 0.1);
-    audio.eg.gain.setTargetAtTime(running ? 0.025 : 0.01, now, 0.1);
-    audio.ng.gain.setTargetAtTime(Math.min(0.06, G.speed * 0.0015), now, 0.1);
+    audio.eg.gain.setTargetAtTime(G.bici ? 0 : running ? 0.025 : 0.01, now, 0.1); // de bicicleta não há motor
+    audio.ng.gain.setTargetAtTime(Math.min(G.bici ? 0.014 : 0.06, G.speed * (G.bici ? 0.0004 : 0.0015)), now, 0.1); // sem água, só um ventinho
+    somDaBicicleta(now);
     ensureSfxLoops();
     // chuva: segue a quantidade de gotas na tela (garoa baixinho, temporal forte)
     audio.rainG.gain.setTargetAtTime(G.state === 'title' || WX.rain < 1 ? 0 : 0.02 + 0.13 * Math.min(1, WX.rain / 2600), now, 0.6); // sem chuva, sem chiado
@@ -4706,7 +5190,7 @@ function step(dt) {
   // o brilho do relâmpago só é escrito no DOM quando muda de valor: mexer em style força recálculo de layout
   G.flash = Math.max(0, (G.flash || 0) - dt * 2.5);
   { const f = G.flash.toFixed(2); if (f !== flashDOM) { flashDOM = f; elFlash.style.opacity = f; } }
-  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  passaToast(dt);
   updateWave(t, dt);
   musicTick();
 }
@@ -4822,9 +5306,16 @@ function fechaLoja() { LOJA.prev = null; applySkin(); menuCapi(); $('loja').hidd
 const PLACAR = {url: 'https://cuwnpzokroxgsdgqglsj.supabase.co', key: 'sb_publishable_IbsawVnc9cf_LlRCLd7YzA_FPXovGE9'}; // chave publicável: feita para ficar no site
 const placarOk = () => !!(PLACAR.url && PLACAR.key);
 async function placarTop(n = 30) {
-  const r = await fetch(`${PLACAR.url}/rest/v1/placar?select=nome,km,pontos&order=km.desc,pontos.desc&limit=${n}`, {headers: {apikey: PLACAR.key}});
-  if (!r.ok) throw new Error('placar ' + r.status); return r.json();
+  const busca = campos => fetch(`${PLACAR.url}/rest/v1/placar?select=${campos}&order=km.desc,pontos.desc&limit=${n}`, {headers: {apikey: PLACAR.key}});
+  let r = await busca('nome,km,pontos,salvou'); // 'salvou' vem de supabase/medalha.sql; sem a coluna, busca o placar como antes
+  if (!r.ok) r = await busca('nome,km,pontos');
+  if (!r.ok) throw new Error('placar ' + r.status);
+  // empate (mesma distância mostrada, com uma casa): quem tem a medalha fica acima
+  const dec = v => Math.round(Number(v) * 10);
+  return (await r.json()).sort((a, b) => dec(b.km) - dec(a.km) || (b.salvou ? 1 : 0) - (a.salvou ? 1 : 0) || b.km - a.km || b.pontos - a.pontos);
 }
+// a medalhinha de quem plantou todas as árvores, ao lado do nome no placar (o mesmo desenho da tela final)
+const medalhaPlacar = () => { const el = document.querySelector('#resMedalha svg').cloneNode(true); el.setAttribute('class', 'px med-placar'); el.setAttribute('aria-label', 'plantou todas as árvores'); el.removeAttribute('aria-hidden'); return el.outerHTML; };
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 async function abrePlacar() {
   $('placar').hidden = false; const ul = $('placarLista');
@@ -4832,7 +5323,7 @@ async function abrePlacar() {
   ul.innerHTML = '<li class="vazio">Carregando…</li>';
   try {
     const top = await placarTop(); let eu = ''; try { eu = (localStorage.getItem('jetski-cwb-nome') || '').toLowerCase(); } catch (e) {}
-    ul.innerHTML = top.length ? top.map((r, i) => `<li class="${r.nome.toLowerCase() === eu ? 'eu' : ''}"><span class="pos">${i + 1}</span><span class="nm">${escHtml(r.nome)}</span><span class="km">${Number(r.km).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} km</span></li>`).join('') : '<li class="vazio">Ninguém ainda. Seja o primeiro!</li>';
+    ul.innerHTML = top.length ? top.map((r, i) => `<li class="${r.nome.toLowerCase() === eu ? 'eu' : ''}"><span class="pos">${i + 1}</span><span class="nm">${escHtml(r.nome)}${r.salvou ? medalhaPlacar() : ''}</span><span class="km">${Number(r.km).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} km</span></li>`).join('') : '<li class="vazio">Ninguém ainda. Seja o primeiro!</li>';
   } catch (e) { ul.innerHTML = '<li class="vazio">Não deu para carregar o placar agora.</li>'; }
 }
 const ULTIMA = {km: 0, pontos: 0, enviada: false, partida: null, fim: null};
@@ -4842,7 +5333,9 @@ async function enviaPlacar() {
   if (ULTIMA.enviada || !ULTIMA.partida) return;
   try { localStorage.setItem('jetski-cwb-nome', nome); } catch (e) {}
   $('enviaBtn').disabled = true; $('enviaBtn').textContent = 'Enviando…';
-  try { await ULTIMA.fim; await rpc('enviar_placar', {p_codigo: SAVE_COD, p_id: ULTIMA.partida, p_nome: nome}); ULTIMA.enviada = true; $('enviaBtn').textContent = 'No placar!'; abrePlacar(); }
+  try { await ULTIMA.fim; const dados = {p_codigo: SAVE_COD, p_id: ULTIMA.partida, p_nome: nome};
+    if (ULTIMA.salvou) await rpc('enviar_placar', {...dados, p_salvou: true}).catch(() => rpc('enviar_placar', dados)); else await rpc('enviar_placar', dados);
+    ULTIMA.enviada = true; $('enviaBtn').textContent = 'No placar!'; abrePlacar(); }
   catch (e) { $('enviaBtn').disabled = false; $('enviaBtn').textContent = 'Tentar de novo'; }
 }
 
@@ -4913,6 +5406,7 @@ function stepHudKm(dt) {
   const rec = Math.max(bestKm, 0); $('kmRec').textContent = rec > 0 ? 'recorde ' + kmTxt(rec) + ' km' : 'primeira corrida';
   $('hudInfo').classList.toggle('novo', bestKm > 0 && km > bestKm);
   $('hudMoe').textContent = LOJA.moedas.toLocaleString('pt-BR') + (LOJA.moedas === 1 ? ' pinhão' : ' pinhões');
+  $('hudArv').hidden = !MUNDO; if (MUNDO) $('hudArvTxt').textContent = G.vitoria ? 'cidade salva!' : `árvores ${G.arv}/${ARV_META}`;
 }
 function salvaRecordeKm(km) { if (km > bestKm) { bestKm = km; try { localStorage.setItem('jetski-cwb-km', String(km)); } catch (e) {} } }
 
@@ -4920,15 +5414,17 @@ function salvaRecordeKm(km) { if (km > bestKm) { bestKm = km; try { localStorage
 function menuCapi() { try { $('mnCapi').src = heroShot(520).toDataURL(); } catch (e) {} }
 function menuRecorde() {
   $('best').textContent = bestKm > 0 ? `Recorde: ${kmTxt(bestKm)} km` : 'Sem recorde ainda';
+  $('bestSalvo').hidden = !melhorSalvou; // medalhinha no menu para quem já salvou a cidade (sem km)
   // a marca do recorde na régua (mesma escala do card: 0,5 a 100 km)
   const y = bestKm > 0 ? Math.min(1, Math.max(0, Math.log10(Math.max(0.5, bestKm) / 0.5) / Math.log10(200))) : 0;
-  $('mnMarca').style.bottom = `calc(${(y * 100).toFixed(1)}% - 1px)`; $('mnMarca').hidden = !(bestKm > 0);
+  // a marca aparece sempre (sem recorde, fica no pé da régua) e nunca desce até a linha da água, onde as ondas a escondiam
+  $('mnMarca').style.bottom = `max(22px, calc(${(y * 100).toFixed(1)}% - 1px))`; $('mnMarca').hidden = false;
 }
 function voltaMenu() {
   G.paused = false; $('pausa').hidden = true; if (audio.ctx) audio.ctx.resume();
   G.state = 'title'; MUSIC.playing = false; G.speed = 0; $('hint').hidden = true; setStarLook(false);
   try { speechSynthesis.cancel(); } catch (e) {}
-  SRV.partida = null; menuCapi(); menuRecorde(); $('overlay').hidden = false; $('start').focus();
+  SRV.partida = null; menuCapi(); menuRecorde(); marcaSementes(); $('overlay').hidden = false; $('start').focus();
 }
 
 // ---------- sons: buzina do biarticulado chegando e a voz do Ligeirinho ----------
@@ -4988,7 +5484,7 @@ function stepVida(dt) {
   for (let i = BARCOS.length - 1; i >= 0; i--) {
     const b = BARCOS[i]; if (barcoLivre(b.s + 6 * dt, b.off)) b.s += 6 * dt; // se o caminho fecha, o barco para ali
     if (b.s < G.s - 40 || b.s > TRK.len - 5) { scene.remove(b.g); b.g.children[0].geometry.dispose(); BARCOS.splice(i, 1); continue; }
-    placeOnTrack(b.g, b.s, b.off); b.g.position.y = wave(b.g.position.x, b.g.position.z, t) * 0.8; b.g.rotation.z = Math.sin(t * 1.2 + i) * 0.03;
+    placeOnTrack(b.g, b.s, b.off); b.g.position.y = waveSeco(b.g.position.x, b.g.position.z, t) * 0.8; b.g.rotation.z = Math.sin(t * 1.2 + i) * 0.03;
     stepTuristas(b, dt);
   }
 }
@@ -5033,12 +5529,21 @@ const FOTOS = []; // as duas mais recentes da partida: {cv, km}
 function tiraFoto(b, q) {
   const S2 = 360, rt = new THREE.WebGLRenderTarget(S2, S2); rt.texture.colorSpace = THREE.SRGBColorSpace;
   try {
-    b.g.updateMatrixWorld(); ski.updateMatrixWorld();
-    const de = q.t.localToWorld(new THREE.Vector3(0, 1.38, 0.7)), alvo = ski.getWorldPosition(new THREE.Vector3()); alvo.y += 1.2;
-    const fov = Math.max(10, Math.min(55, 2 * Math.atan(2.6 / de.distanceTo(alvo)) * 180 / Math.PI)); // zoom para a capivara encher a foto
+    // a foto tem que pegar a capivara: ela aparece mesmo piscando (ou no meio da transformação), e o que poderia passar
+    // na frente da lente (obstáculos, viaturas, itens) sai da cena só nesse instante
+    // também saem os itens da pista (um saco de sementes tapava a capivara) e o facho do farol (virava um clarão sobre a bicicleta)
+    const escondidos = [policiaG, b.g, headBeam, pinMesh, ringMesh, trashMesh, trashRing, umbMesh, ligMesh, sacoMesh, ...SACO_BRILHOS]; for (const o of OBS) escondidos.push(o.root, o.shadow, ...(o.secs || []), ...(o.extra || []));
+    const antes = escondidos.map(o => o && o.visible), skiAntes = ski.visible, escala = SKI_JET.scale.x;
+    for (const o of escondidos) if (o) o.visible = false;
+    ski.visible = true; SKI_JET.scale.setScalar(1); ski.updateMatrixWorld(true);
+    // o fotógrafo mira de cima da pista, um pouco à frente da capivara e para o lado do ônibus: dali não há casa, árvore,
+    // onda nem viatura entre a lente e ela
+    const alvo = ski.getWorldPosition(new THREE.Vector3()); alvo.y += 1.2;
+    const [fx, fz] = trackAt(G.s + 8 + q.t.position.x * 0.2, Math.sign(b.off) * 3.2), de = new THREE.Vector3(fx, alvo.y + 2.1, fz);
+    const fov = Math.max(14, Math.min(55, 2 * Math.atan(2.5 / de.distanceTo(alvo)) * 180 / Math.PI)); // zoom para a capivara encher a foto
     const cam = new THREE.PerspectiveCamera(fov, 1, 0.3, 2600); cam.position.copy(de); cam.lookAt(alvo);
-    const antes = b.g.visible; b.g.visible = false; // o próprio ônibus não pode tampar a lente
-    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); b.g.visible = antes;
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+    escondidos.forEach((o, i) => { if (o) o.visible = antes[i]; }); ski.visible = skiAntes; SKI_JET.scale.setScalar(escala);
     const px = new Uint8Array(S2 * S2 * 4); renderer.readRenderTargetPixels(rt, 0, 0, S2, S2, px);
     const cv = document.createElement('canvas'); cv.width = cv.height = S2; const cx = cv.getContext('2d'), img = cx.createImageData(S2, S2);
     for (let y = 0; y < S2; y++) img.data.set(px.subarray((S2 - 1 - y) * S2 * 4, (S2 - y) * S2 * 4), y * S2 * 4);
@@ -5074,6 +5579,186 @@ function heroFerias(S = 640) {
   try { return heroShot(S, capi, {hat: GEO.chapeu_palha, extras: [GEO.oculos, GEO.colar_flores]}); } finally { capi.dispose(); }
 }
 
+// ---------- mecânica: plantar árvores para salvar a cidade (só no percurso sem fim) ----------
+// De vez em quando há um saco de sementes numa das faixas. Quem pega entra em câmera lenta por 1,5 s, com o botão "Plantar" no meio da
+// tela: se tocar a tempo, ~2 s depois nasce uma árvore ao lado da via, depois da calçada, e o jogo passa a sortear 25% mais árvores
+// (somando). Com +500% (20 árvores) a enchente esvazia, a rua fica seca, o jet ski vira bicicleta e o jogo continua (endgame).
+const PLANTAS = [];
+function zeraPlantio() {
+  for (const p of PLANTAS) removePlanta(p);
+  PLANTAS.length = 0; DRENO = 0; CHAO_SECO.visible = false; $('plantar').hidden = true;
+  const m = $('hudArv'); if (m) m.hidden = true;
+}
+function iniciaPlantio(lane) {
+  if (!MUNDO || G.plantio || G.vitoria) return;
+  G.plantio = {fase: 'janela', t: PLANTIO.janela, lado: lane < 0 ? -1 : lane > 0 ? 1 : (Math.random() < .5 ? -1 : 1)};
+  $('plantar').hidden = false; $('plantarBarra').firstElementChild.style.transform = 'scaleX(1)';
+  blip([392, 523, 659], 0.09, 'triangle', 0.12);
+}
+function plantaAgora() {
+  const p = G.plantio; if (!p || p.fase !== 'janela' || G.paused || G.state !== 'race') return;
+  p.fase = 'espera'; p.t = PLANTIO.atraso; $('plantar').hidden = true;
+  blip([523, 784, 1046], 0.07, 'square', 0.1); toast('Plantou! Já já brota…', 1.3);
+}
+function stepPlantio(dt) { // dt em tempo real, sem o limite de 50 ms dos outros passos: com o jogo travando, os 2 s continuam sendo 2 s
+  if (G.state === 'race') G.tr += dt;
+  const p = G.plantio; if (!p) return;
+  if (G.state !== 'race') { G.plantio = null; $('plantar').hidden = true; return; }
+  p.t -= dt;
+  if (p.fase === 'janela') {
+    $('plantarBarra').firstElementChild.style.transform = `scaleX(${Math.max(0, p.t / PLANTIO.janela).toFixed(3)})`;
+    if (p.t <= 0) { G.plantio = null; $('plantar').hidden = true; toast('A semente se perdeu na enchente…', 1.3); }
+  } else if (p.t <= 0) { G.plantio = null; nasceArvore(p.lado); }
+}
+// onde nasce a muda: à frente da capivara, a ~12 m da pista (depois da calçada), num ponto sem prédio
+function nasceArvore(lado) {
+  const v = Math.max(28, G.speed); let pos = null;
+  busca: for (const f of [1.1, 1.5, 2.0, 2.6]) for (const ld of [lado, -lado]) for (const off of [12.5, 14.5]) {
+    const s = G.s + v * f, [x, z] = trackAt(s, ld * off);
+    if (insideAny(x, z, 3.2) || routeNear(x, z) < 9.5 || nearLandmark(x, z, 4)) continue;
+    pos = {x, z, s}; break busca;
+  }
+  if (!pos) { const s = G.s + v * 1.3, [x, z] = trackAt(s, lado * 13); pos = {x, z, s}; }
+  const g = new THREE.Group(); g.position.set(pos.x, -0.2, pos.z); g.rotation.y = Math.random() * 6.3;
+  const canteiro = new THREE.Mesh(GEO.canteiro, VC); canteiro.scale.set(1, 0.01, 1);
+  const r = Math.random(), nome = r < .5 ? 'araucaria' : r < .8 ? 'imbuia' : 'ipe_amarelo';
+  const arv = new THREE.Mesh(GEO[nome], VC); arv.position.y = 1.0; arv.scale.setScalar(0.01);
+  g.add(canteiro, arv); scene.add(g);
+  // o mesmo brilho dourado dos sacos de semente, atrás da muda enquanto ela cresce
+  const luz = new THREE.Sprite(new THREE.SpriteMaterial({map: SACO_BRILHOS[0].material.map, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false}));
+  scene.add(luz);
+  const esc = 1.05 + Math.random() * .25; GEO[nome].computeBoundingBox(); const topo = GEO[nome].boundingBox.max.y * esc; // a luz acompanha a altura da copa de cada espécie
+  PLANTAS.push({g, canteiro, arv, luz, topo, t: 0, s: pos.s, esc});
+  G.arv++;
+  blip([523, 659, 784, 1046], 0.08, 'triangle', 0.12);
+  toast('Árvore plantada!', 1.6);
+  if (G.arv >= ARV_META) comecaVitoria();
+}
+function removePlanta(p) { scene.remove(p.g, p.luz); p.luz.material.dispose(); }
+const easeBack = k => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+function animaPlantas(dt) {
+  for (let i = PLANTAS.length - 1; i >= 0; i--) {
+    const p = PLANTAS[i]; p.t += dt;
+    if (p.s < G.s - 90 || G.state === 'title') { removePlanta(p); PLANTAS.splice(i, 1); continue; }
+    p.canteiro.scale.y = Math.max(0.01, Math.min(1, p.t / 0.35));
+    const k = Math.max(0, Math.min(1, (p.t - 0.3) / 1.6)); p.arv.scale.setScalar(Math.max(0.01, p.esc * easeBack(k)));
+    // brilho: acende junto com o canteiro, cresce com a árvore e se apaga depois de uns segundos
+    const forca = Math.min(1, p.t / 0.4) * Math.max(0, Math.min(1, (7 - p.t) / 2)), alt = 1.5 + p.topo * .74 * k;
+    p.luz.visible = forca > 0.01;
+    if (p.luz.visible) {
+      const o = p.g.position; brilhoV.set(o.x - camera.position.x, o.y + alt - camera.position.y, o.z - camera.position.z).normalize();
+      p.luz.position.set(o.x + brilhoV.x * 3, o.y + alt + brilhoV.y * 3, o.z + brilhoV.z * 3); // um pouco atrás da copa
+      p.luz.scale.setScalar((5 + Math.max(6, p.topo) * k) * (1 + 0.07 * Math.sin(p.t * 4))); p.luz.material.rotation = p.t * 0.5; p.luz.material.opacity = 0.65 * forca;
+    }
+  }
+}
+function comecaVitoria() {
+  G.vitoria = {t: 0, kmSalvou: G.dist / 1000, distBici0: null, bici: false};
+  G.inv = 999; G.wave = WAVE_MAX; clearObstacles(); pinhoes.length = 0; GEN.s = 1e12; // por uns segundos nada atrapalha: só a água indo embora
+  WX.prev = WX.i; WX.i = 0; WX.t = 0; // o tempo abre
+  fechaPopups(); toast('CURITIBA SALVA!<span class="placa-cai">da enchente!</span>', 4, true); toastFixo = true; // a placa cai logo abaixo do texto
+  blip([523, 659, 784, 1047, 1319], 0.12, 'square', 0.12);
+}
+// com a água vazia o jet ski vira bicicleta e o jogo continua (a corrida só acaba quando a onda pegar a capivara, como sempre)
+// pedalar: no endgame as pernas da capivara saem do corpo (triângulos baixos nas laterais) e giram como num pedal
+const PED = {src: null, corpo: null, pernas: [], fase: 0};
+function fatiaTriangulos(g, tris) { // geometria nova só com esses triângulos (sem índice)
+  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, n = tris.length;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  tris.forEach((v, i) => { pos[i * 3] = P.getX(v); pos[i * 3 + 1] = P.getY(v); pos[i * 3 + 2] = P.getZ(v); if (N) { nor[i * 3] = N.getX(v); nor[i * 3 + 1] = N.getY(v); nor[i * 3 + 2] = N.getZ(v); } if (C) { col[i * 3] = C.getX(v); col[i * 3 + 1] = C.getY(v); col[i * 3 + 2] = C.getZ(v); } });
+  const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(pos, 3)); r.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (C) r.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return r;
+}
+function montaPernas(g) {
+  const idx = g.index ? g.index.array : null, P = g.attributes.position, corpo = [], lado = {'-1': [], 1: []};
+  const v = idx ? i => idx[i] : i => i, n = idx ? idx.length : P.count;
+  // peças soltas do modelo (vértices que se tocam): só as que ficam inteiras abaixo de 1,2 m são perna; braço e patinha (mais altos) ficam no corpo
+  const chave = i => P.getX(i).toFixed(3) + ',' + P.getY(i).toFixed(3) + ',' + P.getZ(i).toFixed(3), pai = new Map();
+  const raiz = k => { while (pai.get(k) !== k) { pai.set(k, pai.get(pai.get(k))); k = pai.get(k); } return k; };
+  for (let t = 0; t < n; t += 3) { const ks = [chave(v(t)), chave(v(t + 1)), chave(v(t + 2))]; for (const k of ks) if (!pai.has(k)) pai.set(k, k); pai.set(raiz(ks[0]), raiz(ks[1])); pai.set(raiz(ks[1]), raiz(ks[2])); }
+  const topo = new Map();
+  for (let t = 0; t < n; t += 3) for (let j = 0; j < 3; j++) { const r = raiz(chave(v(t + j))); topo.set(r, Math.max(topo.has(r) ? topo.get(r) : -1e9, P.getY(v(t + j)))); }
+  for (let t = 0; t < n; t += 3) {
+    const a = v(t), b = v(t + 1), c = v(t + 2), cx = (P.getX(a) + P.getX(b) + P.getX(c)) / 3;
+    (topo.get(raiz(chave(a))) < 1.2 && Math.abs(cx) > 0.1 ? lado[cx < 0 ? '-1' : 1] : corpo).push(a, b, c);
+  }
+  PED.corpo = fatiaTriangulos(g, corpo);
+  PED.pernas = [-1, 1].map(sd => {
+    const geo = fatiaTriangulos(g, lado[sd]); geo.computeBoundingBox(); const bb = geo.boundingBox, pivo = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2);
+    geo.translate(-pivo.x, -pivo.y, -pivo.z);
+    const m = new THREE.Mesh(geo, VC); m.position.copy(pivo); m.userData.pivo = pivo; m.userData.sd = sd; ski.add(m); skiMeshes.push(m); return m;
+  });
+  PED.src = g;
+}
+function paraPernas(on) {
+  for (const m of PED.pernas) { m.visible = on; }
+  if (!on) SKI_CAPI.geometry = SKIN.capi;
+}
+function animaPedal(dt) {
+  if (!G.bici) { if (PED.pernas.length && PED.pernas[0].visible) paraPernas(false); return; }
+  if (PED.src !== SKIN.capi && SKI_CAPI.geometry !== PED.corpo) { // troca de visual (ou primeira vez): refaz as peças
+    for (const m of PED.pernas) { ski.remove(m); const i = skiMeshes.indexOf(m); if (i >= 0) skiMeshes.splice(i, 1); m.geometry.dispose(); }
+    if (PED.corpo) PED.corpo.dispose(); montaPernas(SKIN.capi);
+  }
+  if (SKI_CAPI.geometry !== PED.corpo) SKI_CAPI.geometry = PED.corpo;
+  for (const m of PED.pernas) { m.visible = true; m.material = SKI_CAPI.material; }
+  PED.fase += dt * (4 + Math.min(40, G.speed) * 0.22); // pedala mais rápido quanto mais veloz
+  for (const m of PED.pernas) {
+    const f = PED.fase + (m.userData.sd > 0 ? Math.PI : 0), p = m.userData.pivo;
+    m.position.set(p.x, p.y - 0.2 + 0.16 * Math.sin(f), p.z); m.rotation.x = -0.32 * Math.cos(f); // (sinal certo: o pé sobe para a frente, desce, volta por baixo — pedal para frente)
+  }
+}
+function viraBicicleta(on) {
+  G.bici = on; SKI_JET.geometry = on ? GEO.bicicleta : SKIN.jet; if (!on) { SKI_JET.scale.setScalar(1); paraPernas(false); }
+  headBeam.position.set(0, on ? 1.0 : 0.95, on ? -1.5 : -1.85);
+}
+function stepVitoria(dt) {
+  const v = G.vitoria; if (!v || G.state !== 'race') return;
+  v.t += dt;
+  const k = Math.max(0, Math.min(1, (v.t - 1) / 6)); DRENO = k * k * (3 - 2 * k); // a água baixa devagar
+  if (!v.bici) { G.inv = 999; G.wave = WAVE_MAX; }
+  if (!v.bici && v.t > 7) { // a água secou: o jet ski encolhe numa chuva de faíscas, vira bicicleta e cresce de volta
+    const q = Math.min(1, (v.t - 7) / 1.1), k = q < 0.5 ? 1 - q * 2 : (q - 0.5) * 2; // 1 -> 0 -> 1
+    SKI_JET.scale.setScalar(Math.max(0.04, k * k * (3 - 2 * k)));
+    for (let n = 0; n < 2; n++) spawnSpark(S.x + rnd(-1, 1), S.y + rnd(0.2, 1.6), S.z + rnd(-1, 1));
+    if (!v.trocou && q >= 0.5) {
+      v.trocou = true; viraBicicleta(true);
+      for (let n = 0; n < 40; n++) spawnSpark(S.x + rnd(-1.2, 1.2), S.y + rnd(0.3, 2.4), S.z + rnd(-1.2, 1.2));
+      toast('A água secou! O jet ski virou bicicleta', 2.4); blip([392, 523, 659, 784], 0.09, 'triangle', 0.12);
+    }
+    if (q >= 1) { // volta ao normal
+      v.bici = true; v.distBici0 = G.dist; SKI_JET.scale.setScalar(1);
+      G.inv = 2; G.wave = WAVE_MAX; GEN.s = G.s + 110; GEN.prevFree = null; GEN.prevS = undefined; GEN.nextSemente = 1e12;
+    }
+  }
+}
+const kmDeBici = () => G.vitoria && G.vitoria.bici ? Math.max(0, G.dist - G.vitoria.distBici0) / 1000 : 0;
+// a água foi embora: o chão por baixo aparece (cinza de asfalto e calçada), em vez do fundo do céu
+let ultimoSeco = -1;
+const CHAO_SECO = (() => {
+  const g = new THREE.PlaneGeometry(2600, 2600); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x8e8d79, fog: true, transparent: true, opacity: 0, depthWrite: false}));
+  m.position.y = 0.29; m.renderOrder = -6; m.frustumCulled = false; m.visible = false; scene.add(m); return m;
+})();
+function atualizaChaoSeco() {
+  if (G.bici && SKI_JET.geometry !== GEO.bicicleta) SKI_JET.geometry = GEO.bicicleta; // trocar de visual (lojinha, servidor) no meio do jogo não pode devolver o jet ski
+  // a rua vai ficando seca: camadas que imitavam o fundo da água ganham cor cheia e o reflexo some
+  fogUniforms.uVerde.value = Math.min(1, (G.arv || 0) / ARV_META);
+  fogUniforms.uSeco.value = DRENO; fogUniforms.uMolhado.value = DRENO * degrauJ(60, 1300, WX.rain); AGUA.visible = DRENO < 0.995;
+  LINE_MAT.opacity = 0.32 + 0.6 * DRENO; VERDE_MAT.opacity = 0.6 + 0.4 * DRENO; BED_MAT.opacity = 0.32 * (1 - DRENO);
+  if (DRENO !== ultimoSeco) { ultimoSeco = DRENO; for (const ch of chunks.values()) for (const m of ch.mats) if (m.userData.asfalto) m.opacity = 0.6 + 0.4 * DRENO; }
+  CHAO_SECO.visible = DRENO > 0.02;
+  if (CHAO_SECO.visible) { CHAO_SECO.material.opacity = Math.min(1, DRENO * 1.6); CHAO_SECO.position.x = camera.position.x; CHAO_SECO.position.z = camera.position.z; }
+}
+function salvaKmSalvou(km) { // melhor (menor) distância em que o jogador salvou a cidade, guardada neste aparelho
+  const novo = !melhorSalvou || km < melhorSalvou;
+  if (novo) { melhorSalvou = km; try { localStorage.setItem('jetski-cwb-salvou-km', String(km)); } catch (e) {} }
+  return novo;
+}
+$('plantarBtn').addEventListener('click', plantaAgora);
+addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW') && G.plantio && G.plantio.fase === 'janela') { e.preventDefault(); plantaAgora(); } });
+const SEMENTE_FAIXA_LIVRE = 100; // metros sem obstáculo, na faixa do saco, depois dele
+
 // resolução adaptativa: mede o tempo real entre quadros durante a corrida; se passar de ~20 ms (abaixo de 50 fps)
 // por 1 s, baixa a resolução interna um degrau (até 50%); se ficar abaixo de ~15 ms por 5 s, sobe um degrau
 const RES = {acc: 0, n: 0, good: 0, last: 0};
@@ -5095,8 +5780,10 @@ function aplicaRes() {
 }
 function frame() {
   stepRes();
-  const dt = Math.min(0.05, clock.getDelta());
-  if (!G.paused) { uTime.value += dt; if (G.state === 'intro') runIntro(dt); else { step(dt); stepSpeedWind(dt); stepVida(dt); } }
+  const dtBruto = clock.getDelta(), dt = Math.min(0.05, dtBruto);
+  // câmera lenta enquanto a janela de plantar está aberta (1,5 s no relógio de verdade)
+  const dtj = dt * (!G.paused && G.state === 'race' && G.plantio && G.plantio.fase === 'janela' ? PLANTIO.lento : 1);
+  if (!G.paused) { uTime.value += dtj; if (G.state === 'intro') runIntro(dt); else { step(dtj); stepSpeedWind(dtj); stepVida(dtj); if (MUNDO) { stepPlantio(Math.min(dtBruto, 0.3)); animaPlantas(dt); stepVitoria(dt); atualizaChaoSeco(); animaPedal(dt); } } }
   stepHudKm(dt);
   if (G.state === 'intro') renderIntro(); else { if (MUNDO) { atualizaLods(); animaDiversoes(uTime.value); } composer.render(); }
   // rede de segurança: se a placa de vídeo reclamar de algo nos primeiros quadros, desliga o reflexo em vez de deixar a tela preta
