@@ -456,6 +456,14 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 #hint{font:700 15px/1.3 var(--f-display)}
 #skip{font:700 14px var(--f-display)}
 
+/* telas mais altas que o aparelho (loja, placar, créditos, pause, fim): o cartão centralizado "estourava" para cima e o topo ficava
+   inalcançável. Em coluna flex com margin:auto no cartão, ele fica no meio quando cabe e, quando não cabe, começa pelo topo e rola */
+#loja,#placar,#creditos,#pausa,#cardView,#result{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;
+  padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+#loja[hidden],#placar[hidden],#creditos[hidden],#pausa[hidden],#cardView[hidden],#result[hidden]{display:none!important}
+#loja>.card,#placar>.card,#creditos>.card,#pausa>.card,#result>.card,#cardView>.cardbox{margin-top:auto;margin-bottom:auto;flex:none}
+.screen:not(.menu) .card{min-height:max-content}
+
 </style>
 
 <div id="stage">
