@@ -875,7 +875,7 @@ p.append(box(VIDRO, (0.4, -1.32, 2.2), (9.8, 0.06, 1.2)))
 p.append(box(VIDRO, (0.4, 1.32, 2.2), (9.8, 0.06, 1.2)))
 p.append(box(VIDRO, (6.02, 0, 2.3), (0.06, 2.3, 1.5)))
 p.append(box(PRATA_ESC, (0, 0, 3.2), (11.6, 2.4, 0.2)))
-p.append(box(VERMELHO, (0, -1.34, 1.05), (11.8, 0.04, 0.22)))
+for y in (-1.34, 1.34): p.append(box(VERMELHO, (0, y, 1.05), (11.8, 0.04, 0.22))) # faixa nos dois lados
 p.append(box(BRANCO, (6.04, 0, 3.0), (0.05, 1.6, 0.35)))
 for y in (-0.9, 0.9): p.append(box(AMARELO, (6.04, y, 1.0), (0.05, 0.35, 0.2)))
 for x in (-3.8, 3.8):
