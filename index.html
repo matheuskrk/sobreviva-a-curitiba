@@ -413,6 +413,7 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;f
 #pausa .acoes{display:grid;grid-template-columns:minmax(0,1fr)}
 #pausa .acoes button{width:100%}
 #enviaBtn{min-width:11em}
+@media (max-width:440px){#enviaBtn{min-width:7em}} /* celular: o botão largo deixava só uns 60 px para o apelido */
 /* tudo no menu começa e termina na mesma linha (24 px da borda, contando o contorno de pixel de cada caixa) */
 /* no painel verde o contorno escuro das caixas se confunde com a água: quem marca a linha é a própria caixa */
 #overlay.menu .mn-go{margin-inline:0}
@@ -5836,11 +5837,39 @@ function frame(agora = performance.now()) {
   }
   requestAnimationFrame(frame);
 }
-addEventListener('resize', () => {
+// teclado do celular: ao abrir, a altura da tela encolhe e o palco (sempre 9:16) ficaria estreito, cortando a caixa do apelido.
+// Enquanto se digita, o palco fica travado no tamanho que tinha, e a tela rola para a caixa aparecer acima do teclado
+let digitando = false, sairDigitacao = 0;
+function mostraCaixa() {
+  if (!digitando) return;
+  const vv = window.visualViewport, r = $('apelido').getBoundingClientRect();
+  $('result').scrollTop += r.top + r.height / 2 - ((vv ? vv.offsetTop + vv.height : innerHeight) * 0.5);
+}
+$('apelido').addEventListener('focus', () => {
+  clearTimeout(sairDigitacao);
+  if (!digitando) {
+    const r = stageEl.getBoundingClientRect();
+    Object.assign(stageEl.style, {width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px', transform: 'none'});
+    $('result').style.paddingBottom = Math.round(r.height * 0.6) + 'px'; // sobra para rolar a caixa até acima do teclado
+    digitando = true;
+  }
+  setTimeout(mostraCaixa, 350); // depois que o teclado termina de subir
+});
+$('apelido').addEventListener('blur', () => {
+  // espera um instante: tocar em "Enviar" tira o foco antes do clique, e o botão não pode sair do lugar nessa hora
+  sairDigitacao = setTimeout(() => {
+    digitando = false; for (const k of ['width', 'height', 'left', 'top', 'transform']) stageEl.style[k] = '';
+    $('result').style.paddingBottom = ''; scrollTo(0, 0); aoRedimensionar();
+  }, 250);
+});
+if (window.visualViewport) visualViewport.addEventListener('resize', mostraCaixa);
+function aoRedimensionar() {
+  if (digitando) return;
   aplicaRes();
   camera.aspect = SW() / SH(); camera.updateProjectionMatrix();
   iCam.aspect = SW() / SH(); iCam.updateProjectionMatrix();
-});
+}
+addEventListener('resize', aoRedimensionar);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'race') setPaused(true); });
 // pré-compila os shaders da cena enquanto o menu está aberto: sem isso, a largada e o primeiro redemoinho,
 // cratera ou sombra de galho compilavam shader no meio da corrida (no celular, um tranco visível a cada um).
