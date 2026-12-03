@@ -407,7 +407,7 @@ html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;f
 #overlay.menu #loading{font:600 15px/1.3 var(--f-display)}
 #overlay.menu .mn-go{margin-top:24px;margin-bottom:0}
 #overlay.menu .mn-miolo>.mn-links{margin-block:-6px} /* a fileira Lojinha/Placar/Créditos fica a 14 px do botão de cima e dos itens de baixo */
-#overlay.menu .mn-capi{z-index:1;bottom:calc(52% - 30px)} /* jet ski sobre a linha da água; se a tela for baixa e eles se encontrarem, o botão fica por cima */
+#overlay.menu .mn-capi{--capi:min(40%,230px,calc(var(--mn-w) * 1.78 * .24));width:calc(var(--capi) * 1.36);right:calc(70px - var(--capi) * .18);z-index:1;bottom:calc(52% - 62px - var(--capi) * .18)} /* jet ski sobre a linha da água; se a tela for baixa e eles se encontrarem, o botão fica por cima */
 /* menus que não mudam de tamanho quando um texto muda: no pause os botões têm a largura toda ("ligada"/"desligada" não
    empurra nada); no menu principal a caixa da explicação guarda o lugar mesmo escondida */
 #pausa .acoes{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -4127,6 +4127,7 @@ function heroShot(S = 640, capiGeo = null, opt = {}) {
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x99aa88, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(3, 5, 4); sc.add(dl);
   const g = new THREE.Group(), rider = new THREE.Mesh(capiGeo || SKIN.capi, VC); g.add(new THREE.Mesh(opt.bici ? GEO.bicicleta : SKIN.jet, VC), rider); rider.visible = !opt.soJet; setHat(rider, opt.hat !== undefined ? opt.hat : SKIN.hat); for (const x of opt.extras || []) rider.add(new THREE.Mesh(x, VC)); g.rotation.set(0.1, 2.5, 0); sc.add(g);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); cam.position.set(0, opt.soJet ? 3.2 : opt.inteiro ? 2.5 : 2.3, opt.soJet ? 8.4 : opt.inteiro ? 7.4 : 5.4); cam.lookAt(0, opt.soJet ? 0.6 : opt.inteiro ? 0.95 : 1.05, 0); // 'inteiro' e 'soJet' afastam a câmera para o jet ski não sair cortado
+  if (opt.folga) { cam.fov = 2 * Math.atan(Math.tan(15 * Math.PI / 180) * opt.folga) * 180 / Math.PI; cam.updateProjectionMatrix(); } // mesma vista, com sobra em volta
   const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
   const px = new Uint8Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px);
@@ -5421,7 +5422,7 @@ function stepHudKm(dt) {
 function salvaRecordeKm(km) { if (km > bestKm) { bestKm = km; try { localStorage.setItem('jetski-cwb-km', String(km)); } catch (e) {} } }
 
 // ---------- menu principal ----------
-function menuCapi() { try { $('mnCapi').src = heroShot(520).toDataURL(); } catch (e) {} }
+function menuCapi() { try { $('mnCapi').src = heroShot(707, null, {folga: 1.36}).toDataURL(); } catch (e) {} } // a folga é para chapéu e bico do jet ski não saírem cortados
 function menuRecorde() {
   $('best').textContent = bestKm > 0 ? `Recorde: ${kmTxt(bestKm)} km` : 'Sem recorde ainda';
   $('bestSalvo').hidden = !melhorSalvou; // medalhinha no menu para quem já salvou a cidade (sem km)
