@@ -5501,14 +5501,15 @@ function stepTuristas(b, dt) {
   b.espera -= dt;
   const ds = b.s - G.s;
   if (b.fotos < b.turistas.length && b.espera <= 0 && ds < 48 && ds > -4) {
-    tiraFoto(b, b.turistas[b.fotos]); b.turistas[b.fotos].luz.material.opacity = 1; b.fotos++; b.espera = 0.6;
+    if (!b.fotos) tiraFoto(b, b.turistas[0]); // os três disparam o flash, mas só uma foto por ônibus vai para o card (as três saíam iguais)
+    b.turistas[b.fotos].luz.material.opacity = 1; b.fotos++; b.espera = 0.6;
     G.flash = Math.max(G.flash || 0, 0.85); // clarão na tela: atrapalha a visão por um instante
     sfxNoise(0, 0.03, 0.3, 'highpass', 3000); sfxNoise(0.07, 0.04, 0.22, 'bandpass', 2000, 0, 2); // clique da câmera
     msgOnce('turistas', 'Olha o flash! Os turistas querem foto', 8, 1.2);
   }
 }
 // foto de verdade, do ponto de vista do turista: a cena é renderizada de cima do ônibus mirando no jet ski
-const FOTOS = []; // as duas mais recentes da partida: {cv, km}
+const FOTOS = []; // as duas mais recentes da partida, uma de cada ônibus: {cv, km}
 function tiraFoto(b, q) {
   const S2 = 360, rt = new THREE.WebGLRenderTarget(S2, S2); rt.texture.colorSpace = THREE.SRGBColorSpace;
   try {
@@ -5525,7 +5526,18 @@ function tiraFoto(b, q) {
     const [fx, fz] = trackAt(G.s + 8 + q.t.position.x * 0.2, Math.sign(b.off) * 3.2), de = new THREE.Vector3(fx, alvo.y + 2.1, fz);
     const fov = Math.max(14, Math.min(55, 2 * Math.atan(2.5 / de.distanceTo(alvo)) * 180 / Math.PI)); // zoom para a capivara encher a foto
     const cam = new THREE.PerspectiveCamera(fov, 1, 0.3, 2600); cam.position.copy(de); cam.lookAt(alvo);
+    // chapéu (e guarda-chuva, se estiver aberto) também cabe na foto: mede vértice por vértice (uma caixa em volta
+    // sobraria muito e deixaria a capivara pequena) e só abre o zoom se algo passar da margem
+    cam.updateMatrixWorld();
+    let borda = 0; const ponto = new THREE.Vector3(), mede = o => { const p = o.geometry && o.geometry.attributes.position; if (!p) return;
+      for (let i = 0; i < p.count; i++) { ponto.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(cam); borda = Math.max(borda, Math.abs(ponto.x), Math.abs(ponto.y)); } };
+    SKI_CAPI.traverse(mede); if (umbOnSki.visible) mede(umbOnSki);
+    if (borda > 0.9) { cam.fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * borda / 0.9) * 180 / Math.PI; cam.updateProjectionMatrix(); }
+    // flash da câmera: só nessa imagem a luz volta pelo menos ao nível do dia, senão à noite e no apagão a foto saía preta
+    const luzes = [sun.intensity, hemiLight ? hemiLight.intensity : 0, fogUniforms.uLight.value];
+    sun.intensity = Math.max(luzes[0], 2.2); if (hemiLight) hemiLight.intensity = Math.max(luzes[1], 1.3); fogUniforms.uLight.value = Math.max(luzes[2], 1);
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+    sun.intensity = luzes[0]; if (hemiLight) hemiLight.intensity = luzes[1]; fogUniforms.uLight.value = luzes[2];
     escondidos.forEach((o, i) => { if (o) o.visible = antes[i]; }); ski.visible = skiAntes; SKI_JET.scale.setScalar(escala);
     const px = new Uint8Array(S2 * S2 * 4); renderer.readRenderTargetPixels(rt, 0, 0, S2, S2, px);
     const cv = document.createElement('canvas'); cv.width = cv.height = S2; const cx = cv.getContext('2d'), img = cx.createImageData(S2, S2);
