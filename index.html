@@ -2637,10 +2637,11 @@ function buildChunk(k) {
   // postes de energia e fios pendurados entre eles
   {
     const WP = [], POLE_Y = 9.6, vaos = [];
+    const dePe = []; // [índice, matriz] dos postes deste pedaço
     const polePos = m => { const s = 26 * m + 23, sd = m % 2 ? 1 : -1, [x, z] = trackAt(s, sd * 7.6); return {s, sd, ok: !(insideAny(x, z, 0.6) || nearLandmark(x, z) || routeNear(x, z) < VIA_LIVRE)}; };
     for (let m = Math.max(0, Math.ceil((s0 - 23) / 26)); 26 * m + 23 < s1; m++) {
       const pa = polePos(m); if (!pa.ok) continue;
-      if (!FALLERS.has(m)) { const pm = new THREE.Mesh(GEO.poste, VC); placeOnTrack(pm, pa.s, pa.sd * 7.6); keep(pm); ch.slots.push(m); POLE_MESH.set(m, pm); }
+      if (!FALLERS.has(m)) { const o = placeOnTrack(new THREE.Object3D(), pa.s, pa.sd * 7.6); o.updateMatrix(); dePe.push([m, o.matrix]); }
       const pb = polePos(m + 2); if (!pb.ok) continue;
       const inicio = WP.length / 3;
       for (const xo of [-0.95, 0, 0.95]) {
@@ -2648,6 +2649,15 @@ function buildChunk(k) {
         for (let q = 0; q < 12; q++) for (const t of [q / 12, (q + 1) / 12]) WP.push(qa[0] + (qb[0] - qa[0]) * t, POLE_Y - 1.4 * 4 * t * (1 - t), qa[1] + (qb[1] - qa[1]) * t);
       }
       vaos.push({a: m, b: m + 2, inicio, n: WP.length / 3 - inicio});
+    }
+    if (dePe.length) { // os postes em pé do pedaço saem num desenho só; derrubar um é zerar a matriz dele
+      const im = new THREE.InstancedMesh(GEO.poste, VC, dePe.length), some = new THREE.Matrix4().makeScale(0, 0, 0);
+      dePe.forEach(([m, matriz], i) => {
+        im.setMatrixAt(i, matriz); ch.slots.push(m);
+        let visivel = true; // quem derruba, levanta ou confere o poste continua usando .visible, como numa malha
+        POLE_MESH.set(m, {get visible() { return visivel; }, set visible(v) { if (v === visivel) return; visivel = v; im.setMatrixAt(i, v ? matriz : some); im.instanceMatrix.needsUpdate = true; }});
+      });
+      im.computeBoundingSphere(); keep(im);
     }
     if (WP.length) {
       const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(WP, 3)); ch.geos.push(wg);
@@ -2738,7 +2748,7 @@ function buildChunk(k) {
     else if (r < .8) add('boia', s, side * 6.4, 0, 0.05);
     else add('canoa', s, side * 7, 0.3 * side, 0.1);
   }
-  for (let q = 0; q < GL.length; q += 3) { const sp = new THREE.Sprite(LAMP_GLOW); sp.position.set(GL[q], GL[q + 1], GL[q + 2]); sp.scale.setScalar(3.2); keep(sp); }
+  if (GL.length) { const gb = brilhosDasLuminarias(GL); ch.geos.push(gb); const bm = new THREE.Mesh(gb, LAMP_GLOW); bm.renderOrder = 1; keep(bm); }
   for (const [name, list] of Object.entries(buckets)) {
     const im = new THREE.InstancedMesh(GEO[name], VC, list.length);
     list.forEach((m, i) => im.setMatrixAt(i, m));
@@ -2816,8 +2826,25 @@ const SIDEWALK_MAT = new THREE.ShaderMaterial({
       gl_FragColor=vec4(mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vD)),mix(.38,1.,uSeco));
     }`
 });
-// brilho das luminárias em sprites (quadrados de verdade): Points dependia do tamanho máximo de ponto da GPU e bugava no celular
-const LAMP_GLOW = new THREE.SpriteMaterial({map: window.__glowTex, color: 0xffd9a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false});
+// brilho das luminárias: quadrados virados para a câmera (como um sprite), todos os de um pedaço num desenho só; com um
+// sprite por brilho eram ~100 chamadas de desenho à noite. Não usa Points, que dependia do tamanho máximo de ponto da GPU
+const LAMP_GLOW = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uMap: {value: window.__glowTex}, uCor: {value: new THREE.Color(0xffd9a0)}, uOp: {value: 0}},
+  vertexShader: `attribute vec3 aC; varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(aC, 1.); mv.xy += position.xy * 3.2; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform sampler2D uMap; uniform vec3 uCor; uniform float uOp; varying vec2 vUv;
+    void main(){ gl_FragColor = vec4(uCor, uOp) * texture2D(uMap, vUv);
+      #include <colorspace_fragment>
+    }`
+});
+LAMP_GLOW.opacity = 0;
+const LAMP_QUAD = new THREE.PlaneGeometry(1, 1);
+function brilhosDasLuminarias(centros) {
+  const g = new THREE.InstancedBufferGeometry(); g.setIndex(LAMP_QUAD.index.clone());
+  g.setAttribute('position', LAMP_QUAD.attributes.position.clone()); g.setAttribute('uv', LAMP_QUAD.attributes.uv.clone());
+  g.setAttribute('aC', new THREE.InstancedBufferAttribute(new Float32Array(centros), 3)); g.instanceCount = centros.length / 3;
+  g.boundingSphere = new THREE.Box3().setFromArray(centros).getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 2.5; // para a câmera saber quando o pedaço está fora da tela
+  return g;
+}
 const BED_MAT = new THREE.MeshBasicMaterial({color: 0x3f3e27, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide});
 function disposeChunk(k) {
   const ch = chunks.get(k); if (!ch) return;
@@ -3099,7 +3126,7 @@ function updateWeather(dt, running) {
     FOG.multiplyScalar(1 - 0.6 * ko); scene.fog.color.copy(FOG); scene.background.copy(FOG); window.__sky.material.uniforms.uTop.value.multiplyScalar(1 - 0.6 * ko);
     LAMP_GLOW.opacity *= 1 - ko;
   }
-  LAMP_GLOW.visible = LAMP_GLOW.opacity > 0.01; STAR_MAT.visible = STAR_MAT.opacity > 0.01; // invisíveis não viram chamadas de desenho (de dia eram ~160 sprites de luminária)
+  LAMP_GLOW.uniforms.uOp.value = LAMP_GLOW.opacity; LAMP_GLOW.visible = LAMP_GLOW.opacity > 0.01; STAR_MAT.visible = STAR_MAT.opacity > 0.01; // invisíveis não viram chamadas de desenho (de dia eram ~160 sprites de luminária)
   fogUniforms.uOut.value = ko; fogUniforms.uOutR.value = 1e5; // janelas da cidade apagadas
   // farol liga logo depois que a luz cai e desliga quando ela volta
   const hOn = BO.t > 0 && BO.t < BO_DUR - 0.3 ? 1 : 0; BO.head += (hOn - BO.head) * Math.min(1, dt * (hOn ? 10 : 4));
@@ -4229,10 +4256,10 @@ async function makeCard(km, score, rec, foto) {
     }
     if (foto) polaroidNoCard(g, foto, W / 2 - 280, 735, 560, 0, BS);
     else try {
-      g.drawImage(heroShot(155, null, {soJet: true, bici: !!G.vitoria}), -20, 820, 620, 620); // o jet ski da skin (ou a bicicleta, de quem salvou a cidade), estacionado ao lado
+      g.drawImage(heroShot(155, null, {soJet: true, bici: !!G.vitoria}), -20, 995, 620, 620); // o jet ski da skin (ou a bicicleta, de quem salvou a cidade), estacionado ao lado, apoiado na areia
       const S = 740; g.drawImage(feriasShot(185), W / 2 - S / 2 + 100, 1420 - S, S, S);
     } catch (e) {}
-    rodape(1470, INK, INK, PAPER, 'Sobreviva');
+    rodape(1570, INK, INK, PAPER, 'Sobreviva'); // mais baixo, para dar lugar ao veículo na areia
     moldura(INK);
     return c;
   }
@@ -5509,9 +5536,17 @@ function stepTuristas(b, dt) {
   }
 }
 // foto de verdade, do ponto de vista do turista: a cena é renderizada de cima do ônibus mirando no jet ski
-const FOTOS = []; // as duas mais recentes da partida, uma de cada ônibus: {cv, km}
+let fotoAlvo = null;
+const FOTOS = []; // as duas que a tela final oferece, uma de cada ônibus: {cv, km, bici}
+// em geral são as duas mais recentes. Quem salvou a cidade e foi fotografado de bicicleta escolhe entre a última de jet ski e a
+// última de bicicleta (nessa ordem, então a de bicicleta já vem marcada)
+function guardaFoto(f) {
+  FOTOS.push(f);
+  const jet = FOTOS.filter(x => !x.bici).pop(), bici = FOTOS.filter(x => x.bici).pop();
+  FOTOS.splice(0, FOTOS.length, ...(jet && bici ? [jet, bici] : FOTOS.slice(-2)));
+}
 function tiraFoto(b, q) {
-  const S2 = 360, rt = new THREE.WebGLRenderTarget(S2, S2); rt.texture.colorSpace = THREE.SRGBColorSpace;
+  const S2 = 360, rt = fotoAlvo || (fotoAlvo = new THREE.WebGLRenderTarget(S2, S2)); rt.texture.colorSpace = THREE.SRGBColorSpace;
   try {
     // a foto tem que pegar a capivara: ela aparece mesmo piscando (ou no meio da transformação), e o que poderia passar
     // na frente da lente (obstáculos, viaturas, itens) sai da cena só nesse instante
@@ -5544,9 +5579,9 @@ function tiraFoto(b, q) {
     for (let y = 0; y < S2; y++) img.data.set(px.subarray((S2 - 1 - y) * S2 * 4, (S2 - y) * S2 * 4), y * S2 * 4);
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
     cx.putImageData(img, 0, 0);
-    FOTOS.push({cv, km: G.s / 1000}); if (FOTOS.length > 2) FOTOS.shift();
+    guardaFoto({cv, km: G.s / 1000, bici: !!G.bici});
   } catch (e) { console.warn('foto', e); }
-  finally { renderer.setRenderTarget(null); rt.dispose(); }
+  finally { renderer.setRenderTarget(null); }
 }
 function escolheFoto(i) {
   if (i === fotoSel) return;
@@ -5754,8 +5789,14 @@ $('plantarBtn').addEventListener('click', plantaAgora);
 addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW') && G.plantio && G.plantio.fase === 'janela') { e.preventDefault(); plantaAgora(); } });
 const SEMENTE_FAIXA_LIVRE = 100; // metros sem obstáculo, na faixa do saco, depois dele
 
+// no máximo ~60 quadros por segundo em telas de 90 Hz ou mais (para o celular não esquentar desenhando além disso). Quem
+// sincroniza com a tela (vsync) é o requestAnimationFrame. A regra é só um intervalo mínimo entre quadros: em tela de 60 Hz
+// nenhum quadro é pulado, mesmo que o horário deles oscile alguns milissegundos (a regra anterior, por relógio, podia pular)
+const QUADRO_MIN_MS = 12;
+let ultimoQuadro = 0;
 // resolução adaptativa: mede o tempo real entre quadros durante a corrida; se passar de ~20 ms (abaixo de 50 fps)
-// por 1 s, baixa a resolução interna um degrau (até 50%); se ficar abaixo de ~15 ms por 5 s, sobe um degrau
+// por 1 s, baixa a resolução interna um degrau (até 50%); se segurar os 60 fps por 5 s, sobe um degrau (depois de uma
+// queda, espera 20 s antes de tentar subir, para não ficar indo e voltando)
 const RES = {acc: 0, n: 0, good: 0, last: 0};
 function stepRes() {
   const now = performance.now(), ft = now - RES.last; RES.last = now;
@@ -5764,16 +5805,18 @@ function stepRes() {
   if (RES.acc < 1000) return;
   const avg = RES.acc / RES.n; RES.acc = RES.n = 0;
   let q = QUAL;
-  if (avg > 20) { q = Math.max(0.5, QUAL - (avg > 30 ? 0.2 : 0.1)); RES.good = 0; } // muito devagar: desce dois degraus de uma vez
-  else if (avg < 15 && QUAL < 1) { if (++RES.good >= 5) { q = Math.min(1, QUAL + 0.1); RES.good = 0; } }
-  else RES.good = 0;
+  if (avg > 20) { q = Math.max(0.5, QUAL - (avg > 30 ? 0.2 : 0.1)); RES.good = -15; } // muito devagar: desce dois degraus de uma vez
+  else if (avg < 17.5 && QUAL < 1) { if (++RES.good >= 5) { q = Math.min(1, QUAL + 0.1); RES.good = 0; } }
+  else RES.good = Math.min(RES.good, 0);
   if (q !== QUAL) { QUAL = +q.toFixed(2); aplicaRes(); }
 }
 function aplicaRes() {
   renderer.setPixelRatio(ps2Ratio()); composer.setPixelRatio(ps2Ratio());
   renderer.setSize(SW(), SH()); composer.setSize(SW(), SH()); syncPs2();
 }
-function frame() {
+function frame(agora = performance.now()) {
+  if (agora - ultimoQuadro < QUADRO_MIN_MS) { requestAnimationFrame(frame); return; } // tela rápida: este pode ser pulado
+  ultimoQuadro = agora;
   stepRes();
   const dtBruto = clock.getDelta(), dt = Math.min(0.05, dtBruto);
   // câmera lenta enquanto a janela de plantar está aberta (1,5 s no relógio de verdade)
@@ -5806,10 +5849,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G.s
   const temp = [new THREE.MeshBasicMaterial({transparent: true, depthWrite: false}), new THREE.MeshLambertMaterial({vertexColors: true})];
   for (const m of [swirlMat, holeMat, METAL_MAT, ...temp]) fantasma.add(new THREE.Mesh(shadowG, m));
   fantasma.add(new THREE.Mesh(GEO.cone, VC_SINAL));
+  const asfalto = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide}); asfalto.onBeforeCompile = asfaltoSeco;
+  fantasma.add(new THREE.Mesh(GEO.cone, asfalto), new THREE.Mesh(GEO[LANDMARK_DEFS[0][0]], LMK_MAT));
   scene.add(fantasma);
-  const fim = () => { scene.remove(fantasma); temp.forEach(m => m.dispose()); };
-  try { (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).then(fim, fim); }
+  const fim = () => { scene.remove(fantasma); }; // os materiais temporários não são descartados: descartar um deles soltaria o shader que ele compilou
+  // o jogo desenha num alvo fora da tela (composer), e o shader muda conforme o destino: compilando "para a tela", como antes,
+  // preparava-se uma versão que nunca era usada, e a certa era compilada no meio da corrida
+  try { renderer.setRenderTarget(sceneRT); (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).then(fim, fim); }
   catch (e) { fim(); console.warn('pré-compilação', e); }
+  renderer.setRenderTarget(null);
 }
 frame();
 </script>
