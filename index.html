@@ -513,9 +513,16 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 #loja .lojatopo{display:grid;justify-items:center;gap:8px}
 #loja #lojaPrev{width:min(180px,23vh);height:min(180px,23vh)}
 #lojaNome{margin:0;min-height:1.2em;text-align:center;font:700 17px/1.2 var(--f-display);color:#14301f}
-#loja .abas{justify-content:center;flex-wrap:nowrap}
-#loja .abas button{white-space:nowrap;padding-inline:10px}
-#loja .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* nada muda de lugar: abas em três colunas iguais, nome numa linha só e as caixas sempre da mesma altura (o cartão fica
+   centralizado, então qualquer diferença de altura entre uma aba e outra empurraria tudo) */
+#loja .abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#loja .abas button{white-space:nowrap;padding-inline:2px;margin:3px;min-width:0}
+#lojaNome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#loja .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:112px;gap:8px}
+#loja .grade .item{align-content:center;overflow:hidden}
+#loja .lojatopo{grid-template-columns:minmax(0,1fr)}
+#loja>.card{grid-template-columns:minmax(0,1fr)} /* o cartão nunca fica mais largo que a tela */
+@media (max-width:360px){#loja>.card header.hx{padding-inline:12px;gap:6px} #loja .loja-saldo{font-size:12px;padding:6px 7px} #loja .loja-saldo b{font-size:15px} #loja>.card .body{padding-inline:10px} #loja .abas{gap:4px} #loja .abas button{font-size:13px;margin:3px 1px} #lojaNome{font-size:15px}}
 #loja .grade .item{padding:10px 2px 9px;gap:6px}
 #loja .grade .item .sw{width:40px;height:40px}
 #loja .grade .item b{font-size:13px}
@@ -625,6 +632,7 @@ ol.placar .pos{opacity:1;color:#5b6f52}
   <div class="card">
     <header class="hx"><h1>Como jogar</h1><button class="x" id="comoFecha" aria-label="Fechar como jogar"><svg class="px" viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="1" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="1" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="0" y="9" width="2" height="2"/></svg></button></header>
     <div class="body">
+      <p class="nota" id="comoControles"></p>
       <div class="pw" id="pw" role="list"></div>
       <p class="nota">Pinhões para a lojinha: 3 por km e 10 por pinhão pego.</p>
     </div>
@@ -4570,7 +4578,7 @@ $('shareBtn').addEventListener('click', shareCard);
 $('lojaBtn').addEventListener('click', abreLoja); $('lojaRes').addEventListener('click', abreLoja); $('lojaFecha').addEventListener('click', fechaLoja);
 $('lojaAbas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { LOJA.aba = b.dataset.aba; lojaRender(); } });
 $('lojaGrade').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) lojaClica(b.dataset.id); });
-$('comoBtn').addEventListener('click', () => { $('como').hidden = false; $('comoFecha').focus(); });
+$('comoBtn').addEventListener('click', () => { $('comoControles').textContent = $('hint').querySelector('span').textContent; $('como').hidden = false; $('comoFecha').focus(); });
 $('comoFecha').addEventListener('click', () => { $('como').hidden = true; $('comoBtn').focus(); });
 $('placarBtn').addEventListener('click', abrePlacar); $('placarFecha').addEventListener('click', () => { $('placar').hidden = true; });
 $('enviaBtn').addEventListener('click', enviaPlacar);
