@@ -2216,7 +2216,13 @@ function recolheFio(reg) {
 function derrubaFios(m) { const arr = FIOS.get(m); if (arr) for (const reg of arr) recolheFio(reg); }
 const WIRE_MAT = new THREE.LineBasicMaterial({color: 0x232a27});
 // estações-tubo: uma vaga a cada 60 m; mais frequentes nas vias exclusivas do biarticulado, raras nas outras ruas
-const TUBE_GLASS = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide});
+// materiais sem iluminação (chão verde, piso das praças, vidro das estações-tubo) não escureciam à noite e pareciam brilhar:
+// a cor sai multiplicada pela mesma luz do dia e da noite que o resto do chão usa (uLight)
+const comLuzDaCena = sh => {
+  sh.uniforms.uLight = fogUniforms.uLight;
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLight;').replace('#include <opaque_fragment>', 'outgoingLight *= uLight;\n#include <opaque_fragment>');
+};
+const TUBE_GLASS = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide}); TUBE_GLASS.onBeforeCompile = comLuzDaCena;
 const TUBE_CACHE = new Map();
 function tubeSlot(m) {
   if (TUBE_CACHE.has(m)) return TUBE_CACHE.get(m);
@@ -2508,27 +2514,27 @@ function ponteDoParque(ch, s0, s1, keep) {
   fazVC(tab, faixas, 0.125); fazVC(apoio, laterais, -0.9);
 }
 const MENOS_ARVORES = .2; // no percurso sem fim, fração das árvores do cenário que fica de fora
-const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide});
+const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide}); PISO_MAT.onBeforeCompile = comLuzDaCena;
 // áreas verdes que crescem com as árvores plantadas: o gramado fica no chão, como as ruas (meio submerso na enchente, cheio quando seca)
-const VERDE_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide});
+const VERDE_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide}); VERDE_MAT.onBeforeCompile = comLuzDaCena;
 const FLORES = [0xe85d75, 0xf2c230, 0xf6f3e6, 0xb86ad8, 0xff8a3d];
 // cerquinha de ferro preto das áreas verdes: hastes de 4 lados e arcos de meia volta em 7 passos (poucos triângulos, mas grossos para aparecer nos 720p)
 const FERRO_COR = 0x202428, FERRO_L = .8, FERRO_H = .55, FERRO_R = .04;
 const FERRO_HASTE = new THREE.CylinderGeometry(FERRO_R, FERRO_R, FERRO_H, 4, 1, true), FERRO_ARCO = new THREE.TorusGeometry(FERRO_L / 2, FERRO_R, 3, 7, Math.PI);
 // asfalto do endgame: com a rua seca (uSeco = 1) a pista ganha cor e granulado de asfalto de verdade, 
 function asfaltoSeco(sh) {
-  sh.uniforms.uSeco = fogUniforms.uSeco; sh.uniforms.uMolhado = fogUniforms.uMolhado; sh.uniforms.uTempo = uTime;
+  sh.uniforms.uSeco = fogUniforms.uSeco; sh.uniforms.uMolhado = fogUniforms.uMolhado; sh.uniforms.uTempo = uTime; sh.uniforms.uLight = fogUniforms.uLight;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
     .replace('#include <project_vertex>', '#include <project_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uSeco, uMolhado, uTempo; varying vec3 vWp;
+uniform float uSeco, uMolhado, uTempo, uLight; varying vec3 vWp;
 float hsA(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } // hash sem seno: dá o mesmo em qualquer placa de vídeo
 float vnA(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsA(i), hsA(i + vec2(1., 0.)), f.x), mix(hsA(i + vec2(0., 1.)), hsA(i + vec2(1., 1.)), f.x), f.y); }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
   if (uSeco > 0.) {
     float gr = hsA(floor(vWp.xz * 5.)), gr2 = hsA(floor(vWp.xz * 17.) + 3.);
     float mancha = .88 + .24 * vnA(vWp.xz / 7.) ;
-    vec3 asf = vec3(0.034, 0.035, 0.038) * (.82 + .22 * gr + .12 * gr2) * mancha;
+    vec3 asf = vec3(0.150, 0.152, 0.158) * (.82 + .22 * gr + .12 * gr2) * mancha; // cinza médio, como o asfalto de Curitiba (cerca de #6e6e70 ao sol)
     // chovendo: asfalto levemente molhado (mais escuro, com poças rasas e um brilho de céu na luz rasante)
     float poca = smoothstep(.5, .75, vnA(vWp.xz / 13. + 3.1));
     float umido = uMolhado * (.6 + .4 * poca);
@@ -2544,7 +2550,7 @@ float vnA(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); r
     pingo *= 1. - smoothstep(20., 38., length(cameraPosition - vWp));
     asf += vec3(0.16, 0.19, 0.23) * pingo * step(.01, uMolhado);
     diffuseColor.rgb = mix(diffuseColor.rgb, asf, uSeco);
-  }`);
+  }`).replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., uLight, uSeco);\n#include <opaque_fragment>'); // seco: escurece com a noite e o temporal como o resto do chão
 }
 function cidadeDoPedaco(k, ch, s0, s1, keep) {
   marcoDoPedaco(k, ch, s0, keep);
