@@ -248,33 +248,35 @@ p.append(cyl(LARANJA, (0, 0, 0.72), 0.42, 1.25, 8, r2=0.06))
 p.append(cyl(BRANCO, (0, 0, 0.75), 0.27, 0.2, 8, r2=0.23))
 asset('cone', p)
 
-# ---------------- biarticulado de Curitiba: 3 seções vermelhas articuladas, sanfonas pretas, frente com para-brisa
+# ---------------- biarticulado de Curitiba: 3 seções laranja-avermelhadas articuladas, janelas escuras, sanfonas cinza-prata, frente com para-brisa
 # grande e letreiro, portas à esquerda (embarque nas estações-tubo), ar-condicionado no teto.
 # Comprimento no eixo Y; a frente do ônibus fica em -Y (vira +Z no jogo, de frente para quem vem).
-VERM_BUS, VERM_ESC, PRATA_B = 0xd2322f, 0x9e2422, 0xb8bcc2
+# cores tiradas de fotos dos biarticulados reais: carroceria laranja-avermelhada, vidros quase pretos, sanfonas prateadas
+VERM_BUS, VERM_ESC, PRATA_B = 0xe4441f, 0xb53a1e, 0xb8bcc2
+PORTA_BUS, VIDRO_BUS, TETO_BUS, SANF_ESC, SANF_CLARA = 0xc93d1d, 0x151a1e, 0xee6a45, 0x848a90, 0xb6bbc0
 def secao_bus(front=False, rear=False, sanfona=True):
     p = []
     p.append(box(VERM_BUS, (0, 0, 0.15), (2.6, 9.2, 2.5), bevel=0.12))
     p.append(box(VERM_ESC, (0, 0, -1.05), (2.64, 9.0, 0.35)))
-    p.append(box(PRATA_B, (0, 0, 1.45), (2.5, 9.0, 0.22), bevel=0.06))
+    p.append(box(VERM_BUS, (0, 0, 1.45), (2.5, 9.0, 0.22), bevel=0.06))
     # faixa de janelas com colunas
     for sx in (-1, 1):
-        p.append(box(VIDRO, (sx * 1.31, 0, 0.45), (0.05, 8.6, 0.95)))
+        p.append(box(VIDRO_BUS, (sx * 1.31, 0, 0.45), (0.05, 8.6, 0.95)))
         for k in range(7): p.append(box(VERM_BUS, (sx * 1.33, -4.0 + k * 1.33, 0.45), (0.05, 0.14, 0.98)))
-        p.append(box(BRANCO, (sx * 1.33, 0, -0.55), (0.04, 8.8, 0.12)))
+        p.append(box(VERM_BUS, (sx * 1.33, 0, -0.55), (0.04, 8.8, 0.12)))
     # portas do lado esquerdo (x negativo), para as estações-tubo
     for y in (-2.2, 2.2):
-        p.append(box(PRATA_B, (-1.34, y, 0.0), (0.05, 1.5, 2.1)))
-        p.append(box(VIDRO, (-1.36, y - 0.38, 0.2), (0.04, 0.6, 1.5))); p.append(box(VIDRO, (-1.36, y + 0.38, 0.2), (0.04, 0.6, 1.5)))
+        p.append(box(PORTA_BUS, (-1.34, y, 0.0), (0.05, 1.5, 2.1)))
+        p.append(box(VIDRO_BUS, (-1.36, y - 0.38, 0.2), (0.04, 0.6, 1.5))); p.append(box(VIDRO_BUS, (-1.36, y + 0.38, 0.2), (0.04, 0.6, 1.5)))
     # ar-condicionado no teto
-    p.append(box(BRANCO, (0, 1.5 if front else 0, 1.72), (1.6, 2.6, 0.32), bevel=0.06))
+    p.append(box(TETO_BUS, (0, 1.5 if front else 0, 1.72), (1.6, 2.6, 0.32), bevel=0.06))
     # rodas
     for y in ((-3.0, 2.8) if (front or rear) else (2.8,)):
         for sx in (-1, 1):
             p.append(cyl(PRETO, (sx * 1.22, y, -1.05), 0.52, 0.32, 12, rot=(0, math.pi / 2, 0)))
             p.append(cyl(PRATA_B, (sx * 1.39, y, -1.05), 0.26, 0.04, 8, rot=(0, math.pi / 2, 0)))
     if front:
-        p.append(box(VIDRO, (0, -4.62, 0.55), (2.3, 0.08, 1.5), rot=(0.12, 0, 0)))
+        p.append(box(VIDRO_BUS, (0, -4.62, 0.55), (2.3, 0.08, 1.5), rot=(0.12, 0, 0)))
         p.append(box(PRETO, (0, -4.66, 1.42), (2.0, 0.06, 0.32)))
         p.append(box(AMARELO, (0, -4.69, 1.42), (1.5, 0.04, 0.18)))
         p.append(box(PRETO, (0, -4.66, -0.85), (2.6, 0.18, 0.4)))
@@ -282,11 +284,11 @@ def secao_bus(front=False, rear=False, sanfona=True):
             p.append(box(0xfff2c4, (sx * 0.95, -4.68, -0.45), (0.45, 0.04, 0.22)))
             p.append(box(PRETO, (sx * 1.38, -4.3, 0.95), (0.05, 0.35, 0.06)))
     if rear:
-        p.append(box(VIDRO, (0, 4.62, 0.5), (2.2, 0.06, 0.9)))
+        p.append(box(VIDRO_BUS, (0, 4.62, 0.5), (2.2, 0.06, 0.9)))
         for sx in (-1, 1): p.append(box(VERMELHO, (sx * 1.0, 4.66, -0.5), (0.35, 0.04, 0.45)))
         p.append(box(PRETO, (0, 4.62, -0.85), (2.6, 0.16, 0.38)))
     if sanfona:
-        for k in range(5): p.append(box(PRETO if k % 2 == 0 else CINZA_ESC, (0, 4.66 + k * 0.08, 0.2), (2.4 - (k % 2) * 0.1, 0.08, 2.5)))
+        for k in range(5): p.append(box(SANF_ESC if k % 2 == 0 else SANF_CLARA, (0, 4.66 + k * 0.08, 0.2), (2.4 - (k % 2) * 0.1, 0.08, 2.5)))
     return p
 asset('bi_frente', secao_bus(front=True))
 asset('bi_meio', secao_bus())

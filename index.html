@@ -73,7 +73,7 @@ canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 @media (prefers-reduced-motion:reduce){#alerta{transition:none}}
 #botHud{position:fixed;left:8px;top:8px;z-index:60;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;
   color:#dff3e2;background:rgba(10,28,22,.82);padding:7px 9px;border-radius:7px;pointer-events:none;letter-spacing:.2px}
-#skip{bottom:calc(env(safe-area-inset-bottom,0px) + 22px);left:50%;transform:translateX(-50%);font-weight:800;font-size:13px;color:#fff;background:rgba(30,94,52,.55);padding:6px 14px;border-radius:999px}
+#skip{bottom:calc(env(safe-area-inset-bottom,0px) + 126px);left:50%;transform:translateX(-50%);font-weight:800;font-size:13px;color:#fff;background:rgba(30,94,52,.55);padding:6px 14px;border-radius:999px}
 #toast.mid{top:58%;font-size:46px;padding:2px 8px} /* contagem regressiva no meio da tela */
 #overlay,#result,#pausa,#creditos,#como,#cardView,#loja,#placar{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(244,246,234,.55);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto}
 .card{max-width:540px;display:grid;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(30,94,52,.25)}
@@ -222,6 +222,11 @@ button.go:hover,button.go:focus-visible,a.go[href]:hover,a.go:focus-visible{back
 .screen:not(.menu) button.sec{border:3px solid #1d4a3c;color:#1d4a3c;background:#fff;border-radius:999px;box-shadow:0 4px 0 rgba(29,74,60,.2)}
 .screen:not(.menu) button.x{border-radius:50%}
 #cardView .cardbox p{color:#fff}
+/* a página do card no mesmo visual da tela final: papel #f2ecd3, faixa escura embaixo com a ondinha de dentes no topo, sem a linha verde-clara
+   (que cortava o card ao meio). O card fica por cima do fundo */
+#cardView{background:#f2ecd3 linear-gradient(#14301f,#14301f) bottom/100% 22% no-repeat}
+#cardView::before{bottom:22%;height:10px;background:linear-gradient(90deg,#14301f 50%,transparent 50%) 0 0/36px 10px}
+#cardView>.cardbox{position:relative;z-index:1}
 /* tela de fim: "Jogar de novo" e "Voltar ao menu principal" dividem a mesma linha */
 /* apelido e "Enviar pro placar" numa barra única */
 .envio[hidden]{display:none}
@@ -284,12 +289,12 @@ svg.px rect{shape-rendering:crispEdges}
 #hudKm .pinhao,#hudInfo .pinhao{transform:none;filter:none;image-rendering:pixelated}
 #hudInfo .pinhao.rec,#hudInfo .pinhao.moe{transform:none}
 #hudInfo .pinhao.rec::before{transform:none}
-#hudKm .pinhao{width:176px;height:64px}
+#hudKm .pinhao{width:176px;height:64px;padding:0 0 2px} /* sem folga só de um lado: o conteúdo fica no meio da caixa */
 #hudKm b{font:700 34px/1 var(--f-display)}
 #hudKm .pinhao small{font:700 16px/1 var(--f-display)}
 #hudInfo{gap:12px}
-#hudInfo .pinhao.rec{width:176px;height:44px;margin-right:6px}
-#hudInfo .pinhao.moe{width:150px;height:40px;margin-right:6px}
+#hudInfo .pinhao.rec{width:176px;height:44px;margin-right:6px;padding:0 0 2px}
+#hudInfo .pinhao.moe{width:150px;height:44px;margin-right:6px;padding:0 0 2px}
 #hudInfo .pinhao.rec span{font:600 14px/1.05 var(--f-display)}
 #hudInfo .pinhao.moe span{font:600 13px/1 var(--f-display)}
 #toast{font-family:var(--f-display);font-weight:700;letter-spacing:.02em;
@@ -354,7 +359,9 @@ button.x svg{width:18px;height:18px;fill:var(--pxi);stroke:none}
 .mn-links button{font:700 clamp(11px,calc(var(--mn-w) * .031),15px)/1 var(--f-display);height:52px;padding:0 4px;gap:5px;background:#f2ecd3;color:var(--pxi);border:0;
   box-shadow:var(--bd),inset 0 -6px 0 0 #cfc8a8,4px 8px 0 0 rgba(0,0,0,.35);transition:none;margin:4px}
 .mn-links button svg{width:18px;height:18px;fill:var(--pxi);stroke:none}
-.mn-links button:hover,.mn-links button:focus-visible{background:#fff;box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -6px 0 0 #cfc8a8}
+/* o destaque fica por cima do botão vizinho (que cobria parte do laranja à direita), e o outline garante os 4 px nas laterais:
+   as colunas caem em frações de pixel e só com a sombra os lados saíam mais finos que o topo e a base */
+.mn-links button:hover,.mn-links button:focus-visible{position:relative;z-index:1;background:#fff;outline:4px solid var(--orange);outline-offset:4px;box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -6px 0 0 #cfc8a8}
 .mn-links button:active{transform:translateY(4px);box-shadow:var(--bd),inset 0 -2px 0 0 #cfc8a8}
 /* --- loja, placar e fim de corrida --- */
 .abas button{font:600 14px var(--f-display);border:0;background:#fff;color:var(--pxi);box-shadow:var(--bd3),inset 0 -4px 0 0 #d9d4bd;margin:3px}
@@ -471,7 +478,7 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 @keyframes plantaBtn{0%,100%{box-shadow:var(--bd),inset 0 -8px 0 0 #7f9418,inset 0 5px 0 0 #dcee75,6px 10px 0 0 var(--pxs)}50%{box-shadow:var(--bd),0 0 0 8px var(--orange),inset 0 -8px 0 0 #7f9418,inset 0 5px 0 0 #dcee75,6px 10px 0 0 var(--pxs)}}
 #plantarBarra{position:absolute;left:50%;top:calc(57% + 100px);transform:translateX(-50%);width:132px;height:16px;background:#fbf7ea;box-shadow:var(--bd3)}
 #plantarBarra i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:left}
-#hudKm .pinhao.arv{width:150px;height:40px;margin-top:8px}
+#hudKm .pinhao.arv{width:176px;height:44px;margin-top:8px;padding:0 0 2px} /* da largura da caixa de km, com o texto numa linha só */
 /* quem já salvou a cidade: uma medalhinha com a frase, sem cara de recorde */
 .mn-salvou{justify-self:start;display:flex;align-items:center;gap:8px;margin:6px 0 2px 4px;font:700 15px/1.2 var(--f-display);color:var(--pxi)}
 .mn-salvou[hidden]{display:none}
@@ -479,7 +486,7 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 .mn-salvou span{max-width:8.5em} /* em duas linhas, para não encostar na capivara */
 .mn-ar{gap:8px}
 #hudKm .pinhao.arv::before{background:#bfe08a;box-shadow:inset 0 -6px 0 0 #8cc152,inset 0 4px 0 0 #d9f0b0,0 -4px 0 0 #2f5a1c,0 4px 0 0 #2f5a1c,-4px 0 0 0 #2f5a1c,4px 0 0 0 #2f5a1c,4px 8px 0 0 var(--pxs)}
-#hudKm .pinhao.arv span{font:700 14px/1 var(--f-display);color:#23461a}
+#hudKm .pinhao.arv span{font:700 13px/1 var(--f-display);color:#23461a;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){#plantarTexto,#plantarBtn{animation:none}}
 
 /* --- medalha de "cidade salva", dentro da tela final --- */
@@ -518,17 +525,17 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 #loja .abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #loja .abas button{white-space:nowrap;padding-inline:2px;margin:3px;min-width:0}
 #lojaNome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#loja .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:112px;gap:8px}
+/* mesma grade nas três abas (4 colunas, 2 linhas): as caixas não mudam de tamanho nem de lugar */
+#loja .grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,112px);grid-auto-rows:112px;gap:6px}
 #loja .grade .item{align-content:center;overflow:hidden}
 #loja .lojatopo{grid-template-columns:minmax(0,1fr)}
 #loja>.card{grid-template-columns:minmax(0,1fr)} /* o cartão nunca fica mais largo que a tela */
 @media (max-width:360px){#loja>.card header.hx{padding-inline:12px;gap:6px} #loja .loja-saldo{font-size:12px;padding:6px 7px} #loja .loja-saldo b{font-size:15px} #loja>.card .body{padding-inline:10px} #loja .abas{gap:4px} #loja .abas button{font-size:13px;margin:3px 1px} #lojaNome{font-size:15px}}
 #loja .grade .item{padding:10px 2px 9px;gap:6px}
 #loja .grade .item .sw{width:40px;height:40px}
-#loja .grade .item b{font-size:13px}
+#loja .grade .item b{font-size:12px}
 #loja .grade .item small{font-size:15px;font-weight:700}
-#loja .grade.quatro{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#loja .grade.quatro .item b{font-size:12px}
+@media (max-width:360px){#loja .grade .item b{font-size:10px} #loja .grade .item small{font-size:13px}}
 #loja .grade.so-cor .item b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #loja #lojaDica:empty{display:none}
 /* tela final com a cara do card: papel em cima, faixa verde com os botões embaixo */
@@ -578,7 +585,7 @@ ol.placar .pos{opacity:1;color:#5b6f52}
 <div class="hud" id="hint" hidden><svg class="px" viewBox="0 0 32 12" aria-hidden="true"><g fill="#14301f"><rect x="5" y="5" width="22" height="2"/><rect x="1" y="5" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="3" y="7" width="2" height="2"/><rect x="29" y="5" width="2" height="2"/><rect x="27" y="3" width="2" height="2"/><rect x="27" y="7" width="2" height="2"/></g><g class="dedo"><rect x="12" y="2" width="8" height="8" fill="#fff"/><rect x="13" y="3" width="6" height="6" fill="#f39a2b"/></g></svg><span>Deslize ou toque nos lados para mudar de faixa</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="plantar" hidden><div id="plantarTexto">Plante!</div><button id="plantarBtn" aria-label="Plantar a árvore"><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="5" width="2" height="6"/><rect x="2" y="4" width="3" height="2"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="3" width="3" height="2"/><rect x="7" y="2" width="2" height="1"/><rect x="2" y="10" width="8" height="2"/></svg><span>Plantar</span></button><div id="plantarBarra" aria-hidden="true"><i></i></div></div>
-<div class="hud" id="hudKm" hidden><div class="pinhao"><b id="kmNow">0,0</b><small>km</small></div><div class="pinhao arv" id="hudArv" hidden><span id="hudArvTxt">árvores 0/50</span></div></div>
+<div class="hud" id="hudKm" hidden><div class="pinhao"><b id="kmNow">0,0</b><small>km</small></div><div class="pinhao arv" id="hudArv" hidden><span id="hudArvTxt">árvores plantadas 0/10</span></div></div>
 <div class="hud" id="hudInfo" hidden><div class="pinhao rec"><span id="kmRec">primeira corrida</span></div><div class="pinhao moe"><span id="hudMoe">0 pinhões</span></div></div>
 <div class="hud" id="alerta" role="alert" aria-hidden="true"><svg class="px" viewBox="0 0 14 12" aria-hidden="true"><rect x="6" y="0" width="2" height="1" fill="#f2c230"/><rect x="6" y="1" width="2" height="1" fill="#f2c230"/><rect x="5" y="2" width="4" height="1" fill="#f2c230"/><rect x="5" y="3" width="4" height="1" fill="#f2c230"/><rect x="4" y="4" width="6" height="1" fill="#f2c230"/><rect x="4" y="5" width="6" height="1" fill="#f2c230"/><rect x="3" y="6" width="8" height="1" fill="#f2c230"/><rect x="3" y="7" width="8" height="1" fill="#f2c230"/><rect x="2" y="8" width="10" height="1" fill="#f2c230"/><rect x="2" y="9" width="10" height="1" fill="#f2c230"/><rect x="1" y="10" width="12" height="1" fill="#f2c230"/><rect x="1" y="11" width="12" height="1" fill="#f2c230"/><rect x="6" y="4" width="2" height="4" fill="#1e3a2e"/><rect x="6" y="9" width="2" height="1" fill="#1e3a2e"/></svg><div><div class="al-top"><b>Alerta de Apagão</b><span id="alertaHora"></span></div><p>A luz vai cair. Liga o farol!</p></div></div>
 <div class="hud" id="flash"></div>
@@ -2295,7 +2302,7 @@ function marcoDoPedaco(k, ch, s0, keep) {
 }
 // quanto o jogador já plantou: cada árvore soma 25% ao sorteio de árvores do cenário (função com try porque o primeiro pedaço do mundo
 // é montado antes de o estado do jogo existir)
-function arvMult() { try { return MUNDO ? 1 + 0.25 * Math.min(ARV_META, G.arv || 0) : 1; } catch (e) { return 1; } }
+function arvMult() { try { return MUNDO ? 1 + 5 * Math.min(1, (G.arv || 0) / ARV_META) : 1; } catch (e) { return 1; } }
 // ---------- parque: morrinhos de grama furando a água ----------
 const degrauJ = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 // altura do chão (m acima da água) em qualquer ponto perto deste pedaço: o relevo sorteado, rebaixado junto da pista e no fim do parque
@@ -2505,6 +2512,9 @@ const PISO_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: fa
 // áreas verdes que crescem com as árvores plantadas: o gramado fica no chão, como as ruas (meio submerso na enchente, cheio quando seca)
 const VERDE_MAT = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, fog: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide});
 const FLORES = [0xe85d75, 0xf2c230, 0xf6f3e6, 0xb86ad8, 0xff8a3d];
+// cerquinha de ferro preto das áreas verdes: hastes de 4 lados e arcos de meia volta em 7 passos (poucos triângulos, mas grossos para aparecer nos 720p)
+const FERRO_COR = 0x202428, FERRO_L = .8, FERRO_H = .55, FERRO_R = .04;
+const FERRO_HASTE = new THREE.CylinderGeometry(FERRO_R, FERRO_R, FERRO_H, 4, 1, true), FERRO_ARCO = new THREE.TorusGeometry(FERRO_L / 2, FERRO_R, 3, 7, Math.PI);
 // asfalto do endgame: com a rua seca (uSeco = 1) a pista ganha cor e granulado de asfalto de verdade, 
 function asfaltoSeco(sh) {
   sh.uniforms.uSeco = fogUniforms.uSeco; sh.uniforms.uMolhado = fogUniforms.uMolhado; sh.uniforms.uTempo = uTime;
@@ -2562,9 +2572,16 @@ function cidadeDoPedaco(k, ch, s0, s1, keep) {
       if (tipo !== 'jardim') quadro(-larg / 2 + 1, larg / 2 - 1, -1.1, 1.1, 0.325, lin(0xcfc6a8)); // caminho
       if (tipo === 'parque') { const l = aqui(larg * .18, prof * .22), r = 4.2 + H(1) * 1.5; for (let i = 0; i < 10; i++) { const a0 = i / 10 * Math.PI * 2, a1 = (i + 1) / 10 * Math.PI * 2; tri(l, [l[0] + Math.cos(a0) * r, l[1] + Math.sin(a0) * r], [l[0] + Math.cos(a1) * r, l[1] + Math.sin(a1) * r], 0.327, lin(0x4f8fb0)); } }
       const caixa = (w, h, p, u, v, cor) => { const [x, z] = aqui(u, v); vd.pecas.push([new THREE.BoxGeometry(w, h, p).rotateY(ang).translate(x, 0.322 + h / 2, z), cor]); };
-      const peca = 2.4; // cerca viva em volta
-      for (let u = -larg / 2 + peca / 2; u < larg / 2; u += peca) for (const v of [-prof / 2 + .4, prof / 2 - .4]) caixa(peca - .15, .5, .7, u, v, 0x2f6b2a);
-      for (let v = -prof / 2 + peca / 2 + .4; v < prof / 2 - .4; v += peca) for (const u of [-larg / 2 + .4, larg / 2 - .4]) caixa(.7, .5, peca - .15, u, v, 0x2f6b2a);
+      // cerquinha de ferro em volta, de hastes com arcos arredondados no topo (as peças são compartilhadas; cada trecho usa cópias)
+      const lado = (u0, v0, comp, th) => {
+        const n = Math.max(2, Math.round(comp / FERRO_L)), w = comp / n, [ox, oz] = aqui(u0, v0), pcs = [];
+        const poe = (g, x, y) => pcs.push([g.clone().translate(x, y, 0).rotateY(th).translate(ox, 0.322, oz), FERRO_COR]);
+        for (let i = 0; i < n; i++) { poe(FERRO_HASTE, i * w, FERRO_H / 2); pcs.push([FERRO_ARCO.clone().scale(w / FERRO_L, 1, 1).translate((i + .5) * w, FERRO_H, 0).rotateY(th).translate(ox, 0.322, oz), FERRO_COR]); }
+        poe(FERRO_HASTE, comp, FERRO_H / 2);
+        vd.pecas.push(...pcs, [new THREE.BoxGeometry(comp, .05, .05).translate(comp / 2, .22, 0).rotateY(th).translate(ox, 0.322, oz), FERRO_COR]);
+      };
+      for (const v of [-prof / 2 + .4, prof / 2 - .4]) lado(-larg / 2 + .4, v, larg - .8, ang);
+      for (const u of [-larg / 2 + .4, larg / 2 - .4]) lado(u, -prof / 2 + .4, prof - .8, ang - Math.PI / 2);
       const nFlor = tipo === 'parque' ? 16 : tipo === 'praca' ? 12 : 9;
       for (let i = 0; i < nFlor; i++) { const u = (H(i + 3) - .5) * (larg - 4), v = (H(i + 40) - .5) * (prof - 3); if (tipo !== 'jardim' && Math.abs(v) < 1.8) continue; caixa(.55, .32, .55, u, v, FLORES[Math.floor(H(i + 80) * FLORES.length)]); }
       return col;
@@ -4102,7 +4119,6 @@ function updateWave(t, dt) {
 
 // ---------- estado do jogo ----------
 const S = {x: 0, z: 0, a: 0, y: 0, roll: 0, pitch: 0, shake: 0};
-let camBici = 0; // 0 = câmera do jet ski, 1 = câmera mais perto, da bicicleta
 const G = {state: 'title', dist: 0, cps: 0, s: 0, speed: 0, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, cp: 0, t: 0, slow: 0, galhoT: 6, lastHit: '', lastSwitch: -9, paused: false, hint: 0, arv: 0, plantio: null, vitoria: null, tr: 0, bici: false};
 let best = null; try { best = parseFloat(localStorage.getItem('jetski-cwb-score')) || null; } catch (e) {}
 let melhorSalvou = null; try { melhorSalvou = parseFloat(localStorage.getItem('jetski-cwb-salvou-km')) || null; } catch (e) {} // menor distância (km) em que salvou a cidade
@@ -4145,7 +4161,7 @@ function shockSound() {
 }
 let corridas = 0;
 function startRun() {
-  Object.assign(G, {state: 'count', count: 3, lvl: 0, lastN: null, s: 0, speed: 24, waveVis: 13, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, umbN: 0, ligN: 0, cp: 0, cps: 0, t: 0, slow: 0, galhoT: 6, dist: 0, lastSwitch: -9, paused: false, hint: 10, arv: 0, plantio: null, vitoria: null, tr: 0, bici: false});
+  Object.assign(G, {state: 'count', count: 3, lvl: 0, solCentro: false, lastN: null, s: 0, speed: 24, waveVis: 13, lane: 0, off: 0, wave: 45, inv: 0, score: 0, pin: 0, lixo: 0, star: 0, boost: 0, umb: 0, ride: 0, lift: 0, umbN: 0, ligN: 0, cp: 0, cps: 0, t: 0, slow: 0, galhoT: 6, dist: 0, lastSwitch: -9, paused: false, hint: 10, arv: 0, plantio: null, vitoria: null, tr: 0, bici: false});
   zeraPlantio(); viraBicicleta(false);
   umbOnSki.visible = false; rideBus.visible = false; G.zap = 0; setZapLook(false); G.riv = 0; G.rioIn = false; DAY.t = 0; DAY.night = false; BO.t = 0; BO.cool = 6; BO.k = 0; BO.head = 0; BO.warned = false; BO.alertT = 0; $('alerta').classList.remove('on');
   WX.i = WX.prev = 0; WX.t = 0; AVISOS.length = 0; fechaPopups(); resetVida(); srvInicia(); try { speechSynthesis.cancel(); } catch (e) {}
@@ -4587,7 +4603,7 @@ $('cardClose').addEventListener('click', () => { $('cardView').hidden = true; })
 $('copyLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(GAME_URL); $('copyLink').textContent = 'Link copiado!'; } catch (e) { $('copyLink').textContent = GAME_URL; } });
 $('hint').querySelector('span').textContent = matchMedia('(pointer:coarse)').matches ? 'Deslize ou toque nos lados para mudar de faixa' : 'Use ← → para trocar de faixa';
 
-const ARV_META = 20, SEMENTE_A_CADA = [700, 1100], PLANTIO = {janela: 1.5, atraso: 2, lento: 0.3};
+const ARV_META = 10, SEMENTE_A_CADA = [900, 1400], PLANTIO = {janela: 1.5, atraso: 2, lento: 0.3};
 // o menu sempre abre com o saco de sementes já selecionado (com a explicação à mostra)
 // miniaturas dos power-ups, renderizadas dos próprios modelos
 {
@@ -4597,7 +4613,7 @@ const ARV_META = 20, SEMENTE_A_CADA = [700, 1100], PLANTIO = {janela: 1.5, atras
     ['ligeirinho', 'Ligeirinho', 'Te leva de um ponto ao outro, super eficiente.'],
   ];
   // o saco de sementes só existe no percurso sem fim
-  if (MUNDO) POWER.push(['saco_sementes', 'Sementes nativas', `Plante ${ARV_META} sementes para reflorestar a cidade e drenar a enchente!`]);
+  if (MUNDO) POWER.push(['saco_sementes', 'Sementes nativas', `Pegue e plante: cada árvore deixa a cidade mais verde e, com ${ARV_META}, a enchente seca!`]);
   // miniaturas desenhadas pelo próprio renderizador do jogo num alvo fora da tela (sem criar um segundo contexto WebGL,
   // que alguns navegadores recusam); cada ícone tem sua própria proteção e o erro vai para o console
   const urls = [];
@@ -4905,6 +4921,11 @@ function step(dt) {
     if (BOT.quadros % 20 === 0) { botConfere(); botPainel(); }
   }
   updateWeather(dt, running || G.state === 'count');
+  // a primeira chegada ao centro (depois do parque e do bairro de casas) abre o sol, seja qual for o tempo; depois o ciclo segue normalmente
+  if (running && MUNDO && !G.solCentro && !G.vitoria && G.s >= MUNDO.BAIRRO_FIM) {
+    G.solCentro = true;
+    if (WX.i !== 0) { WX.prev = WX.i; WX.i = 0; WX.t = 0; avisaClima(WEATHER[0]); }
+  }
   if (G.state === 'count') {
     G.count -= dt; const n = Math.ceil(G.count);
     if (n !== G.lastN) { G.lastN = n; if (n > 0) { toast(String(n), 0.8, true); blip([440], 0.12, 'square', 0.1); } }
@@ -5179,11 +5200,12 @@ function step(dt) {
   const sh = S.shake; S.shake = Math.max(0, S.shake - dt * 2.5);
   const portrait = camera.aspect < 1;
   camDir.lerp(tmpV.set(dx, 0, dz), 1 - Math.exp(-dt * 6)).normalize();
-  // a bicicleta é bem menor que o jet ski: no endgame a câmera chega mais perto (aos poucos, na hora da transformação)
-  camBici += ((G.bici ? 1 : 0) - camBici) * Math.min(1, dt * 2.5);
-  const back = ((camMode ? 20 : (portrait ? 11 : 9)) + G.speed * 0.04) * (1 - 0.25 * camBici), up = (camMode ? 13 : (portrait ? 6.4 : 4.6)) * (1 - 0.17 * camBici);
+  // a mesma câmera no jet ski e na bicicleta (endgame)
+  const back = (camMode ? 20 : (portrait ? 11 : 9)) + G.speed * 0.04, up = camMode ? 13 : (portrait ? 6.4 : 4.6);
   const [bx, bz] = trackAt(G.s, G.off * (portrait ? 0.45 : 0.6));
-  camPos.lerp(tmpV2.set(bx - camDir.x * back, up + S.y * 0.3, bz - camDir.z * back), 1 - Math.exp(-dt * 12));
+  // a suavização deixa a câmera para trás, e esse atraso crescia com a velocidade: o que passa do atraso da largada (28) é adiantado no alvo
+  const suave = 1 - Math.exp(-dt * 12), adianta = suave > 0 ? Math.max(0, G.speed - 28) * dt * (1 - suave) / suave : 0;
+  camPos.lerp(tmpV2.set(bx - camDir.x * (back - adianta), up + S.y * 0.3, bz - camDir.z * (back - adianta)), suave);
   camPos.x += (Math.random() - .5) * sh * 0.7; camPos.y += (Math.random() - .5) * sh * 0.7;
   camLook.set(S.x * 0.7 + bx * 0.3 + camDir.x * 12, 1.2, S.z * 0.7 + bz * 0.3 + camDir.z * 12);
   if (G.state === 'count') {
@@ -5342,7 +5364,7 @@ function lojaRender() {
   $('lojaAbas').innerHTML = LOJA_ABAS.map(([k, n]) => `<button class="${k === LOJA.aba ? 'on' : ''}" data-aba="${k}">${n}</button>`).join('');
   // caixas pequenas: cor, nome curto (nos coletes a cor já diz) e preço; o nome inteiro do item tocado vai embaixo da prévia
   const grade = $('lojaGrade'); let destaque = '';
-  grade.className = `grade${LOJA.aba === 'colete' ? ' so-cor' : ''}${LOJA_ITENS[LOJA.aba].length > 6 ? ' quatro' : ''}`;
+  grade.className = `grade${LOJA.aba === 'colete' ? ' so-cor' : ''}`;
   grade.innerHTML = LOJA_ITENS[LOJA.aba].map(([id, nome, v, preco]) => {
     const key = LOJA.aba + ':' + id, tem = LOJA.tem.includes(key), usa = LOJA.usa[LOJA.aba] === id, prev = LOJA.prev === key;
     const cor = LOJA.aba === 'colete' ? v : LOJA.aba === 'jet' ? v[1] : ({nenhum: 0xeee8d5, laranja: 0xf39a2b, touca: 0xc23b3b, capacete: 0xf2c230, bone: 0x3a6fd9, palha: 0xe7c77a, coroa: 0xf2c230}[id] || 0xf39a2b);
@@ -5483,7 +5505,7 @@ function stepHudKm(dt) {
   const rec = Math.max(bestKm, 0); $('kmRec').textContent = rec > 0 ? 'recorde ' + kmTxt(rec) + ' km' : 'primeira corrida';
   $('hudInfo').classList.toggle('novo', bestKm > 0 && km > bestKm);
   $('hudMoe').textContent = LOJA.moedas.toLocaleString('pt-BR') + (LOJA.moedas === 1 ? ' pinhão' : ' pinhões');
-  $('hudArv').hidden = !MUNDO; if (MUNDO) $('hudArvTxt').textContent = G.vitoria ? 'cidade salva!' : `árvores ${G.arv}/${ARV_META}`;
+  $('hudArv').hidden = !MUNDO; if (MUNDO) $('hudArvTxt').textContent = G.vitoria ? 'cidade salva!' : `árvores plantadas ${G.arv}/${ARV_META}`;
 }
 function salvaRecordeKm(km) { if (km > bestKm) { bestKm = km; try { localStorage.setItem('jetski-cwb-km', String(km)); } catch (e) {} } }
 
